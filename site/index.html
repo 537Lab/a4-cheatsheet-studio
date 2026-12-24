@@ -51,6 +51,7 @@ textarea { flex: 1; resize: none; width: 100%; border: 1px solid #d3dfe5; border
 }
 #sheet.bw { --ink: black; --accent: black; --warn: black; --tint: white; color: black; column-rule-color: black; font-weight: 600; }
 h1, h2, h3 { color: var(--ink); break-after: avoid; line-height: 1.25; margin: .4em 0 .22em; }
+p:has(+ .display) { break-after: avoid; -webkit-column-break-after: avoid; }
 h1 { column-span: all; font-size: 1.75em; margin: 0 0 .45em; border-bottom: 1.6pt solid; padding-bottom: .28em; }
 h2 { font-size: 1.22em; border-bottom: .7pt solid; padding-bottom: .1em; }
 h2::before { counter-increment: chapter; content: counter(chapter, decimal-leading-zero); margin-right: .45em; color: var(--accent); font: bold .9em ui-monospace, monospace; }
