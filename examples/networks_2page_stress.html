@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>计算机网络与分布式系统 · 2 页 A4 三栏高密考场速查卡</title>
+<style>
+@page { size: A4 portrait; margin: 7mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+main {
+  --accent: #000; --warning: #000; --rule: .55pt;
+  column-count: var(--cols); column-gap: 3mm; column-rule: .5pt solid var(--accent);
+  font-size: var(--font-pt); line-height: 1.2; color: #000; background: white;
+  overflow-wrap: break-word; orphans: 2; widows: 2;
+}
+main[data-theme="ink-blue"] { --accent: #063c78; --warning: #990e16; }
+main[data-theme="high-contrast"] { --rule: 1pt; font-weight: 600; --warning: #840000; }
+h1, h2, h3, header { color: var(--accent); margin: 0; line-height: 1.13; break-after: avoid-column; page-break-after: avoid; }
+h1 { column-span: all; font-size: 1.48em; border-bottom: 1.6pt solid; padding-bottom: .12em; margin-bottom: .25em; }
+h2 { font-size: 1.22em; border-bottom: var(--rule) solid; margin-top: .35em; }
+h3 { font-size: 1.08em; margin-top: .3em; }
+p, ul, ol, table, pre, .display { margin: .22em 0; }
+ul, ol { padding-left: 1.45em; }
+li, tr { break-inside: avoid; page-break-inside: avoid; }
+thead { display: table-header-group; }
+table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: .96em; font-variant-numeric: tabular-nums; }
+th, td { border: .5pt solid; text-align: left; vertical-align: top; padding: .13em .24em; }
+th { color: var(--accent); border-bottom: var(--rule) solid; }
+code { font: .95em/1.18 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: break-word; }
+pre, .display { white-space: pre-wrap; tab-size: 4; }
+pre { border-left: 1pt solid var(--accent); padding-left: .55em; font: .92em/1.16 ui-monospace, Menlo, Consolas, monospace; }
+.math { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.04em; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+.math sup, .math sub { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; }
+.math sup { top: -.38em; }
+.math sub { bottom: -.2em; margin-right: .06em; }
+.keep-pair, .compact-table { break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid; }
+.display { text-align: center; break-inside: avoid; page-break-inside: avoid; }
+.card { border: var(--rule) solid var(--accent); margin: .34em 0; padding: .26em .4em; break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid; }
+.card > :last-child { margin-bottom: 0; }
+header { font-weight: bold; }
+header b { border-right: var(--rule) solid; padding-right: .35em; margin-right: .2em; }
+.formula header { background: #eaeaea; margin: -.26em -.4em .22em; padding: .16em .4em; border-bottom: var(--rule) solid var(--accent); }
+.route { border-top: 1.6pt solid var(--accent); }
+.route header { background: var(--accent); color: #fff; margin: -.26em -.4em .22em; padding: .16em .4em; }
+.route header b { border-right-color: rgba(255,255,255,.8); }
+.trap { border-color: var(--warning); border-left: 2.5pt solid var(--warning); }
+.trap header { color: var(--warning); }
+.trap header::before { content: "!"; display: inline-block; background: var(--warning); color: #fff; padding: 0 .28em; margin-right: .28em; font-weight: 900; }
+.dg-fork, .dg-flow, .dg-exchange {
+  margin: .25em 0; color: #000; font-size: max(5.2pt, 1em); overflow-wrap: anywhere;
+  break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid;
+}
+:is(.dg-fork, .dg-flow, .dg-exchange) :is(code, .math) {
+  font-size: max(5.2pt, 1em); overflow-wrap: anywhere;
+}
+:is(.dg-fork, .dg-flow, .dg-exchange) .math :is(sup, sub) { font-size: max(5.2pt, .72em); }
+.dg-fork, .dg-exchange { border: var(--rule) solid #222; }
+.dg-fork > div, .dg-exchange > div {
+  display: grid; align-items: center; gap: .3em; padding: .1em .3em;
+}
+.dg-fork > div:first-child, .dg-exchange > div:first-child { border-bottom: var(--rule) solid #222; }
+.dg-fork > div + div { grid-template-columns: 1fr auto 2fr; }
+.dg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .2em; }
+.dg-flow > div { display: flex; align-items: center; gap: .2em; max-width: 100%; }
+.dg-flow > div > span { border: var(--rule) solid #222; padding: .1em .25em; }
+.dg-exchange { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.dg-exchange > div:first-child { grid-template-columns: 1fr 1fr; background: #f2f2f2; }
+.dg-exchange > div:first-child > :last-child { text-align: right; }
+.dg-exchange > div + div {
+  grid-template-columns: 1.15em 1fr 1.15em; gap: 0; text-align: center;
+  padding: .12em .35em .18em; position: relative;
+  background:
+    linear-gradient(#777, #777) .92em 0 / .6pt 100% no-repeat,
+    linear-gradient(#777, #777) calc(100% - .92em) 0 / .6pt 100% no-repeat;
+}
+.dg-exchange > div + div::before {
+  content: ""; position: absolute; left: 1.05em; right: 1.05em; bottom: .34em;
+  border-bottom: .8pt solid #111; z-index: 0;
+}
+.dg-exchange > div + div > span {
+  position: relative; z-index: 1; padding: 0 .25em .28em; line-height: 1.15;
+}
+.dg-exchange > div + div > b {
+  position: relative; z-index: 1; align-self: end; line-height: .95; font-weight: 900;
+}
+@media screen {
+  body { background: #e5ebf0; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 2; background: #112538; color: white;
+    display: flex; align-items: center; justify-content: center; gap: .75em;
+    padding: .75em; flex-wrap: wrap; font: 14px/1.4 system-ui, sans-serif;
+  }
+  select, input, button { font: inherit; border: none; padding: .28em .44em; border-radius: 4px; }
+  input { width: 4.8em; }
+  button { background: #84f1d2; cursor: pointer; color: #102439; font-weight: bold; }
+  output { color: #84f1d2; font-variant-numeric: tabular-nums; }
+  output.over { color: #ffb597; }
+  .paper { width: 210mm; min-height: 297mm; margin: 5mm auto; padding: 7mm;
+           background: white; box-shadow: 0 2px 16px #11253825; position: relative; }
+  .paper main {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(283mm - 1px),
+      rgba(217, 56, 30, .72) calc(283mm - 1px),
+      rgba(217, 56, 30, .72) 283mm
+    );
+  }
+}
+@media print {
+  .toolbar { display: none; }
+  .paper { padding: 0; margin: 0; width: auto; min-height: auto; box-shadow: none; }
+  main { print-color-adjust: exact; -webkit-print-color-adjust: exact; background-image: none; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+<strong>A4 / 速查排版</strong>
+<label>栏数 <select id="cols"><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>页数 <select id="pages"><option selected>1</option><option>2</option><option>4</option></select></label>
+<label>字号 (pt) <input id="font" type="number" min="0.1" step="0.1" value="6.5"></label>
+<label>主题 <select id="theme"><option selected>bw-print</option><option>ink-blue</option><option>high-contrast</option></select></label>
+<output id="usage" aria-live="polite"></output>
+<button id="print" type="button">打印 / 导出 PDF</button>
+</div>
+<div class="paper">
+<main data-theme="bw-print" data-pages="1" style="--cols: 3; --font-pt: 6.5pt">
+<h1>计算机网络与分布式系统 · 2 页 A4 三栏高密考场速查卡</h1>
+<section class="card route"><header><b>题型</b> 题型速判路由（看到题干关键词立刻定位）</header><table class="compact-table"><thead><tr><th>题干特征</th><th>定位方法</th><th>易错底线</th></tr></thead><tbody><tr><td>链路吞吐 / 时延带宽积 / ARQ 效率</td><td>传输时延 <span class="math">L/R</span> + 传播 <span class="math">d/v</span></td><td>注意单位 <code>bps</code> vs <code>B/s</code>（×8）</td></tr><tr><td>划分子网 / 最长前缀匹配</td><td>掩码 <code>32-k</code> + 广播地址全 1</td><td>可用主机数 = <span class="math">2<sup>32-p</sup>-2</span></td></tr><tr><td>TCP 窗口 / 慢启动 / 3-DupACK</td><td><code>cwnd</code> 与 <code>ssthresh</code> 状态机</td><td>超时 <code>cwnd=1</code>；快恢复 <code>ssthresh/2</code></td></tr><tr><td>路由表收敛 / 计数无穷大</td><td>DV Bellman-Ford vs LS Dijkstra</td><td>毒性逆转无法解决 3 节点环路</td></tr><tr><td>线性一致性 / 因果序 / 脑裂</td><td>向量时钟 + Quorum <span class="math">R+W&gt;N</span></td><td>物理时钟不可直接判因果</td></tr><tr><td>共识 / 选主 / 日志复制</td><td>Raft Term + Majority + Log Matching</td><td>Leader 绝不覆盖自身日志</td></tr></tbody></table></section>
+<h2>01 物理与链路层 · 吞吐与差错</h2>
+<section class="card formula"><header><b>公式</b> 传播、传输与 ARQ 利用率</header><ul><li><strong>适用条件</strong>：点对点恒定带宽 <span class="math">R</span>（bps）、距离 <span class="math">d</span>（m）、传播速率 <span class="math">v</span>（m/s）、帧长 <span class="math">L</span>（bits）。</li>
+<li>总时延：<span class="math">T = d<sub>proc</sub> + d<sub>queue</sub> + L/R + d/v</span>；单程传播 <span class="math">t<sub>p</sub> = d/v</span>，传输 <span class="math">t<sub>f</sub> = L/R</span>，归一化 <span class="math">a = t<sub>p</sub> / t<sub>f</sub></span>。</li>
+<li>停等协议利用率：<span class="math">U<sub>SW</sub> = 1 / (1 + 2a)</span>；滑动窗口 <span class="math">W</span>（GBN/SR）：<span class="math">U = min(1, W / (1 + 2a))</span>。</li></ul></section>
+<section class="card trap"><header><b>注意</b> 滑动窗口序号空间陷阱</header><ul><li><strong>GBN（回退 N 步）</strong>：发送窗口 <span class="math">W<sub>S</sub> ≤ 2<sup>k</sup> - 1</span>，接收窗口 <span class="math">W<sub>R</sub> = 1</span>（累计确认）。</li>
+<li><strong>SR（选择重传）</strong>：<span class="math">W<sub>S</sub> + W<sub>R</sub> ≤ 2<sup>k</sup></span>，对称时 <span class="math">W<sub>S</sub> = W<sub>R</sub> ≤ 2<sup>k-1</sup></span>；超限会导致新旧帧序号混叠。</li></ul></section>
+<h3>链路访问控制对比</h3>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>协议</th><th>碰撞处理</th><th>效率上限</th><th>适用场景</th></tr></thead><tbody><tr><td>Pure ALOHA</td><td>任意发，碰撞重传</td><td><span class="math">1/(2e) ≈ 18.4%</span></td><td>极轻载无线</td></tr><tr><td>Slotted ALOHA</td><td>时隙起点发</td><td><span class="math">1/e ≈ 36.8%</span></td><td>时钟同步轻载</td></tr><tr><td>CSMA/CD</td><td>载波监听+碰撞检测</td><td><span class="math">1/(1+5a)</span></td><td>有线以太网</td></tr><tr><td>CSMA/CA</td><td>RTS/CTS + NAV + 退避</td><td>受隐藏终端影响</td><td>802.11 Wi-Fi</td></tr></tbody></table>
+<ul><li><strong>最小帧长约束（CSMA/CD）</strong>：<span class="math">L<sub>min</sub> / R ≥ 2 · d / v</span>，确保发送完前能听到最远端碰撞。</li>
+<li><strong>CRC 多项式</strong>：<span class="math">r</span> 次生成多项式 <span class="math">G(x)</span> 需 <span class="math">r+1</span> 位；数据左移 <span class="math">r</span> 位做模 2 除（无借位异或），余数拼在末尾。</li></ul></div>
+<h2>02 网络层 · IP / CIDR / 路由</h2>
+<section class="card formula"><header><b>公式</b> CIDR 子网划分与聚合</header><ul><li><strong>符号与前提</strong>：IPv4 32 位，前缀 <code>/p</code> 表示高 <span class="math">p</span> 位为网络号，低 <span class="math">h = 32-p</span> 位为主机号；聚合要求连续地址块且对齐 <span class="math">2<sup>h</sup></span> 边界。</li>
+<li>块大小：<span class="math">2<sup>32-p</sup></span>；网络地址：主机位全 <code>0</code>；广播地址：主机位全 <code>1</code>；可用主机：<span class="math">2<sup>32-p</sup> - 2</span>（<code>/31</code> 点对点 RFC3021 例外）。</li></ul></section>
+<table class="compact-table"><thead><tr><th>前缀</th><th>掩码末字节</th><th>总 IP</th><th>可用主机</th><th>典型用途</th></tr></thead><tbody><tr><td><code>/24</code></td><td><code>.0</code></td><td>256</td><td>254</td><td>标准局域网</td></tr><tr><td><code>/25</code></td><td><code>.128</code></td><td>128</td><td>126</td><td>二分小网</td></tr><tr><td><code>/26</code></td><td><code>.192</code></td><td>64</td><td>62</td><td>四分部门网</td></tr><tr><td><code>/27</code></td><td><code>.224</code></td><td>32</td><td>30</td><td>小型子网</td></tr><tr><td><code>/28</code></td><td><code>.240</code></td><td>16</td><td>14</td><td>机柜管理网</td></tr><tr><td><code>/30</code></td><td><code>.252</code></td><td>4</td><td>2</td><td>路由器点对点</td></tr></tbody></table>
+<section class="card formula"><header><b>公式</b> IPv4 分片计算（极高频计算题）</header><ul><li><strong>适用条件</strong>：MTU 包含 20B 固定 IP 头，每片有效载荷必须是 <strong>8 字节整数倍</strong>（除最后一片）。</li>
+<li>每片最大数据量：<span class="math">D<sub>max</sub> = ⌊ (MTU - 20) / 8 ⌋ × 8</span>。</li>
+<li>第 <span class="math">i</span> 片（从 0 起）片偏移：<code>Offset = (i * D_max) / 8</code>；除末片外 <code>MF = 1</code>，末片 <code>MF = 0</code>。</li></ul></section>
+<pre><code># 例：原包总长 4000B（头20 + 数据3980），MTU=1500B
+D_max = floor(1480/8)*8 = 1480B
+片0: 总长1500, 数据0..1479,    Offset=0,   MF=1
+片1: 总长1500, 数据1480..2959, Offset=185, MF=1
+片2: 总长1040, 数据2960..3979, Offset=370, MF=0</code></pre>
+<h3>路由算法与自治系统</h3>
+<table class="compact-table"><thead><tr><th>协议</th><th>算法</th><th>度量 / 作用域</th><th>收敛与防环</th></tr></thead><tbody><tr><td>RIP</td><td>距离向量 DV</td><td>跳数（最大 15，16=∞），域内</td><td>慢收敛，水平分割+毒性逆转</td></tr><tr><td>OSPF</td><td>链路状态 LS</td><td>链路带宽代价，域内分区 Area</td><td>Dijkstra <span class="math">O(E log V)</span>，洪泛 LSA</td></tr><tr><td>BGP</td><td>路径向量 PV</td><td>AS-PATH + LocalPref，域间</td><td>路径含自身 AS 即丢弃防环</td></tr></tbody></table>
+<section class="card trap"><header><b>注意</b> BGP 选路优先级（从高到低）</header><ol><li><strong>Local Preference</strong>（最高，出站策略，仅 AS 内部传播）</li>
+<li><strong>最短 AS-PATH</strong>（跨 AS 跳数最少）</li>
+<li><strong>热土豆路由</strong>（最近 NEXT-HOP IGP 出口）</li>
+<li><strong>MED</strong>（入站建议，仅同邻 AS 比较）→ 最小 Router ID</li></ol></section>
+<h2>03 传输层 · TCP / UDP / 拥塞控制</h2>
+<section class="card formula"><header><b>公式</b> TCP 滑动窗口、RTT 与稳态吞吐</header><ul><li><strong>适用条件</strong>：连接已建立，MSS 为最大报文段载荷，忽略首部开销。</li>
+<li>发送上限：<code>LastByteSent - LastByteAcked &lt;= min(cwnd, rwnd)</code>。</li>
+<li>Jacobson RTT 估计（经典 <span class="math">α=0.125, β=0.25</span>）：</li>
+<li><span class="math">EstRTT = (1-α)EstRTT + α · SampleRTT</span></li>
+<li><span class="math">DevRTT = (1-β)DevRTT + β|SampleRTT-EstRTT|</span></li>
+<li><span class="math">Timeout = EstRTT + 4 · DevRTT</span>（重传样本因 Karn 算法<strong>不计入</strong> SampleRTT）。</li>
+<li>Mathis 稳态吞吐近似：<span class="math">T ≈ 1.22 · MSS / (RTT · √(L))</span>（<span class="math">L</span> 为丢包率）。</li></ul></section>
+<h3>TCP 拥塞控制状态转移（Reno vs Tahoe）</h3>
+<table class="compact-table"><thead><tr><th>事件</th><th>TCP Tahoe</th><th>TCP Reno（默认考点）</th></tr></thead><tbody><tr><td>慢启动收新 ACK</td><td><code>cwnd += 1 MSS</code>（每 RTT 翻倍）</td><td>同左，达 <code>ssthresh</code> 转拥塞避免</td></tr><tr><td>拥塞避免收新 ACK</td><td><code>cwnd += MSS/cwnd</code>（每 RTT +1）</td><td>同左（AIMD 线性增）</td></tr><tr><td><strong>3 次冗余 ACK</strong></td><td><code>ssthresh = cwnd/2; cwnd = 1</code></td><td><code>ssthresh = cwnd/2; cwnd = ssthresh</code>（快恢复）</td></tr><tr><td><strong>超时 Timeout</strong></td><td><code>ssthresh = cwnd/2; cwnd = 1</code></td><td><code>ssthresh = cwnd/2; cwnd = 1</code>（重进慢启动）</td></tr></tbody></table>
+<section class="card trap"><header><b>注意</b> TCP 三次握手与四次挥手边界</header><div class="dg-exchange"><div><strong>客户端</strong><strong>服务端</strong></div><div><b>●</b><span>SYN，seq=x</span><b>→</b></div><div><b>←</b><span>SYN+ACK，seq=y，ack=x+1</span><b>●</b></div><div><b>●</b><span>ACK，seq=x+1，ack=y+1</span><b>→</b></div></div>
+<ul><li><strong>SYN / FIN 各消耗 1 个序号</strong>（即使数据长度为 0）；纯 ACK 不消耗序号。</li>
+<li>主动关闭方最后进 <strong><code>TIME_WAIT</code>（持续 2 MSL）</strong>：① 保证最后一个 ACK 丢失时能响应重传 FIN；② 让本连接残留报文在网络中自然消亡，避免污染同四元组新连接。</li>
+<li>接收方窗口 <code>rwnd = 0</code> 时，发送方启动<strong>持续计时器（Persist Timer）</strong>周期发 1B 零窗探测，防窗口更新 ACK 丢失死锁。</li></ul></section>
+<h2>04 应用层 · DNS / HTTP / TLS</h2>
+<section class="card formula"><header><b>公式</b> HTTP 与 TLS 往返时延（RTT）核算</header><ul><li><strong>前提</strong>：不计传输时延，设单次往返为 1 RTT，本地 DNS 缓存未命中。</li>
+<li><strong>非持久 HTTP/1.0</strong>：每个对象 2 RTT（1 TCP + 1 HTTP），串行 <span class="math">N</span> 对象需 <span class="math">2N</span> RTT。</li>
+<li><strong>持久无流水 HTTP/1.1</strong>：1 TCP + <span class="math">N</span> 请求 = <span class="math">(N+1)</span> RTT；带流水线可压至 <span class="math">≈ 2</span> RTT（受队头阻塞 HOL 限制）。</li>
+<li><strong>HTTPS（TLS 1.2 vs TLS 1.3）</strong>：TLS 1.2 需 1 TCP + 2 TLS + 1 HTTP = 4 RTT；TLS 1.3 压缩至 1 TCP + 1 TLS + 1 HTTP = 3 RTT（0-RTT 复连可省 1 RTT，但不防重放，仅限幂等请求）。</li>
+<li><strong>HTTP/3 (QUIC)</strong>：基于 UDP，传输+加密合并 1 RTT，流独立彻底消除传输层队头阻塞。</li></ul></section>
+<h3>DNS 解析与记录类型</h3>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>记录</th><th>含义</th><th>常见考法</th></tr></thead><tbody><tr><td><code>A</code> / <code>AAAA</code></td><td>域名 → IPv4 / IPv6</td><td>最终主机地址</td></tr><tr><td><code>NS</code></td><td>权威域名服务器名称</td><td>迭代查询下跳指引</td></tr><tr><td><code>CNAME</code></td><td>别名 → 规范域名</td><td>CDN 调度核心</td></tr><tr><td><code>MX</code></td><td>邮件服务器规范名</td><td>需二次查对应 <code>A</code> 记录</td></tr></tbody></table>
+<ul><li><strong>递归 vs 迭代</strong>：主机到本地 DNS 多为<strong>递归</strong>；本地 DNS 到根/TLD/权威服务器多为<strong>迭代</strong>。</li></ul></div>
+<h2>05 分布式时间、快照与一致性</h2>
+<section class="card formula"><header><b>公式</b> Lamport 逻辑时钟与向量时钟</header><ul><li><strong>适用条件</strong>：异步消息传递系统，进程间无共享全局物理时钟。</li>
+<li><strong>Lamport 规则</strong>：本地事件 <span class="math">C<sub>i</sub> ← C<sub>i</sub> + 1</span>；发消息带 <span class="math">t = C<sub>i</sub></span>；收消息 <span class="math">C<sub>j</sub> ← max(C<sub>j</sub>, t) + 1</span>。</li>
+<li><strong>单向蕴含</strong>：<span class="math">a → b ⇒ C(a) &lt; C(b)</span>，但<strong>逆命题不成立</strong>（无法区分并发）。</li>
+<li><strong>向量时钟充要条件</strong>：<span class="math">a → b ⇔ V(a) &lt; V(b)</span>（逐分量 <span class="math">≤</span> 且至少一维严格 <span class="math">&lt;</span>）；若既不 <span class="math">V(a) ≤ V(b)</span> 也不 <span class="math">V(b) ≤ V(a)</span>，则 <span class="math">a ∥ b</span>（并发）。</li></ul></section>
+<section class="card formula"><header><b>公式</b> Chandy-Lamport 分布式全局快照</header><ul><li><strong>适用条件</strong>：<strong>FIFO 有向通道</strong>、无消息丢失、强连通图。</li>
+<li><strong>步骤</strong>：发起者先记本地状态并向所有出边发 <code>Marker</code>；进程首次收 <code>Marker</code> 时立刻记本地状态、标该入边通道为空、向所有出边发 <code>Marker</code>，并开始记录其余入边在收到各自 <code>Marker</code> 前到达的所有在途消息。</li>
+<li><strong>保证</strong>：得到的是一个<strong>一致割（Consistent Cut）</strong>，绝不会出现“记了收消息却没记发消息”的因果倒置。</li></ul></section>
+<h3>一致性模型强弱谱系</h3>
+<table class="compact-table"><thead><tr><th>模型</th><th>核心约束</th><th>容错/延迟代价</th></tr></thead><tbody><tr><td>线性一致性 Linearizability</td><td>存在全局实时全序，写完后任意读必见新值</td><td>强一致，受 CAP 制约，高延迟</td></tr><tr><td>顺序一致性 Sequential</td><td>所有节点见同一全局顺序，保持单进程程序序</td><td>无需跨节点实时对齐</td></tr><tr><td>因果一致性 Causal</td><td>仅因果相关操作有序，并发写各节点可见不同序</td><td>分区期间仍可高可用（CA+）</td></tr><tr><td>最终一致性 Eventual</td><td>停止写入后副本最终收敛（靠版本向量/CRDT/LWW）</td><td>最低延迟，可能读旧值或写冲突</td></tr></tbody></table>
+<h2>06 复制、Quorum 与共识协议（Raft / 2PC）</h2>
+<section class="card formula"><header><b>公式</b> Dynamo 风格 Quorum 读写与 CAP 权衡</header><ul><li><strong>适用条件</strong>：<span class="math">N</span> 副本，写成功需 <span class="math">W</span> 副本确认，读需查 <span class="math">R</span> 副本取最新版本。</li>
+<li><strong>强读交集条件</strong>：<span class="math">R + W &gt; N</span>（保证读集合与最新写集合至少重叠 1 节点）；写写交集防并发覆写需 <span class="math">W &gt; N/2</span>。</li>
+<li><strong>经典配置</strong>：<span class="math">N=3, W=2, R=2</span>（容 1 故障）；写优化 <span class="math">W=1, R=3</span>；读优化 <span class="math">W=3, R=1</span>。</li>
+<li><strong>CAP 定理</strong>：网络分区（P）在真实分布式系统不可避免，发生分区时只能在 <strong>CP</strong>（拒绝写保一致，如 Raft/ZooKeeper）与 <strong>AP</strong>（继续服务后收敛，如 Dynamo/Cassandra）间二选一。</li></ul></section>
+<section class="card trap"><header><b>注意</b> 2PC（两阶段提交）致命阻塞点</header><ul><li>阶段 1（Prepare）：协调者问能否提交，参与者写 WAL 并锁资源后答 <code>YES</code>/<code>NO</code>。</li>
+<li>阶段 2（Commit/Abort）：全部 <code>YES</code> 才发 <code>COMMIT</code>，否则 <code>ABORT</code>。</li>
+<li><strong>致命缺陷</strong>：参与者已答 <code>YES</code>（进入 Uncertain 状态）后若<strong>协调者宕机</strong>，参与者既不敢擅自提交也不敢擅自回滚，必须无限期持锁阻塞直到协调者恢复。</li></ul></section>
+<h3>Raft 共识核心安全不变量（对比 Paxos）</h3>
+<table class="compact-table"><thead><tr><th>机制</th><th>Raft 精确规则</th><th>违背后果</th></tr></thead><tbody><tr><td>选主投票限制</td><td>候选人日志必须<strong>至少一样新</strong>（先比最后条目的 Term，同 Term 比长度）</td><td>未包含已提交条目的节点当选 → 丢数据</td></tr><tr><td>提交判定</td><td>Leader 只能通过<strong>当前任期</strong>条目达到多数派来推进 <code>commitIndex</code>（Figure 8 陷阱）</td><td>直接按多数派提交旧任期日志可能被新主覆盖</td></tr><tr><td>日志匹配</td><td>两日志同 index 同 term <span class="math">⇒</span> 内容相同且<strong>此前全部前缀一致</strong></td><td>保证状态机确定性回放一致</td></tr><tr><td>多数派容错</td><td>容忍 <span class="math">f</span> 个崩溃节点至少需 <span class="math">2f + 1</span> 节点（拜占庭 PBFT 需 <span class="math">3f + 1</span>）</td><td>偶数节点（如 4 节点）容错与 3 节点同为 1</td></tr></tbody></table>
+<pre><code># Raft 选主日志新旧比较（决定是否投赞成票）
+def log_up_to_date(cand_last_term, cand_last_idx, my_last_term, my_last_idx):
+    if cand_last_term != my_last_term:
+        return cand_last_term &gt; my_last_term
+    return cand_last_idx &gt;= my_last_idx</code></pre>
+<section class="card trap"><header><b>注意</b> 分布式高频易混概念急救对比</header><ul><li><strong>拜占庭故障 vs 崩溃故障</strong>：崩溃故障（Raft/Paxos）仅宕机不作恶，需 <span class="math">2f+1</span>；拜占庭（PBFT）含恶意篡改/双重消息，需 <span class="math">3f+1</span>（3 轮通信）。</li>
+<li><strong>FLP 不可能定理</strong>：在<strong>完全异步网络</strong>中，哪怕只有 <strong>1 个节点可能崩溃</strong>，也不存在既确定性又同时满足安全性与活性（终结性）的共识算法。Raft/Paxos 靠<strong>保安全（Safety）、弱同步假设下保活性（Liveness，如随机选举超时）</strong>绕开 FLP。</li>
+<li><strong>租约（Lease）vs 心跳</strong>：租约依赖有界时钟漂移（物理时间上限），可本地无通信读；若 GC 停顿超过租约长度，旧主仍自以为是主导致脑裂 → 必须配 <strong>Fencing Token（单调递增任期号）</strong> 在存储层拒收旧令牌写入。</li></ul></section>
+<h2>07 网络安全与密码学速查</h2>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>目标</th><th>机制</th><th>典型算法 / 密钥归属</th></tr></thead><tbody><tr><td>机密性 Confidentiality</td><td>对称加密（数据通道）</td><td>AES-GCM、ChaCha20-Poly1305（共享会话密钥）</td></tr><tr><td>完整性 + 认证</td><td>MAC / AEAD</td><td>HMAC-SHA256、GCM Tag（防篡改与长度扩展）</td></tr><tr><td>不可否认性 Non-repudiation</td><td>数字签名</td><td>RSA-PSS / Ed25519（<strong>发方私钥签、公钥验</strong>）</td></tr><tr><td>密钥交换 + 前向安全 PFS</td><td>临时椭圆曲线 Diffie-Hellman</td><td><strong>ECDHE</strong>（每次会话临时密钥，长期私钥泄漏不解密历史流量）</td></tr></tbody></table>
+<ul><li><strong>证书链校验</strong>：验签名（CA 公钥）→ 验有效期 → 验域名（SAN）→ 验吊销状态（OCSP Stapling）。</li>
+<li><strong>SYN Flood 防护</strong>：<strong>SYN Cookie</strong>——服务器不在收 SYN 时分配半连接队列内存，而是用密钥哈希 <code>(源IP, 源端口, 目标IP, 目标端口, 时间戳)</code> 生成初始序号 <code>ISN</code>，仅当收到合法 <code>ACK = ISN + 1</code> 时才重建连接态。</li></ul></div>
+</main>
+</div>
+<script>
+const sheet = document.querySelector('main');
+const cols = document.getElementById('cols');
+const pagesSel = document.getElementById('pages');
+const font = document.getElementById('font');
+const theme = document.getElementById('theme');
+const usage = document.getElementById('usage');
+function measure() {
+  const pagePx = 283 * 96 / 25.4;
+  const targetPages = Number(pagesSel ? pagesSel.value : sheet.dataset.pages);
+  sheet.dataset.pages = String(targetPages);
+  const h = sheet.getBoundingClientRect().height;
+  const ratio = h / (pagePx * targetPages);
+  const overMm = Math.max(0, Math.round((h - pagePx * targetPages) * 25.4 / 96));
+  usage.classList.toggle('over', ratio > 1);
+  usage.textContent = '目标 ' + targetPages + ' 页 · 估占 ' + (ratio * 100).toFixed(1) + '%'
+    + (ratio > 1 ? '（超页约 ' + overMm + 'mm）' : '') + (font.valueAsNumber < 5.2 ? ' · 小字警告' : '');
+}
+document.querySelector('.toolbar').addEventListener('input', () => {
+  if (!(font.valueAsNumber > 0)) return;
+  sheet.style.setProperty('--cols', cols.value);
+  sheet.style.setProperty('--font-pt', font.valueAsNumber + 'pt');
+  sheet.dataset.theme = theme.value;
+  measure();
+});
+document.getElementById('print').addEventListener('click', () => window.print());
+document.fonts.ready.then(measure);
+measure();
+</script>
+</body>
+</html>

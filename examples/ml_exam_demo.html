@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ML 机器学习 · Exam map</title>
+<style>
+@page { size: A4 portrait; margin: 7mm; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Arial, "PingFang SC", "Microsoft YaHei", sans-serif; }
+main {
+  --accent: #000; --warning: #000; --rule: .55pt;
+  column-count: var(--cols); column-gap: 3mm; column-rule: .5pt solid var(--accent);
+  font-size: var(--font-pt); line-height: 1.2; color: #000; background: white;
+  overflow-wrap: break-word; orphans: 2; widows: 2;
+}
+main[data-theme="ink-blue"] { --accent: #063c78; --warning: #990e16; }
+main[data-theme="high-contrast"] { --rule: 1pt; font-weight: 600; --warning: #840000; }
+h1, h2, h3, header { color: var(--accent); margin: 0; line-height: 1.13; break-after: avoid-column; page-break-after: avoid; }
+h1 { column-span: all; font-size: 1.48em; border-bottom: 1.6pt solid; padding-bottom: .12em; margin-bottom: .25em; }
+h2 { font-size: 1.22em; border-bottom: var(--rule) solid; margin-top: .35em; }
+h3 { font-size: 1.08em; margin-top: .3em; }
+p, ul, ol, table, pre, .display { margin: .22em 0; }
+ul, ol { padding-left: 1.45em; }
+li, tr { break-inside: avoid; page-break-inside: avoid; }
+thead { display: table-header-group; }
+table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: .96em; font-variant-numeric: tabular-nums; }
+th, td { border: .5pt solid; text-align: left; vertical-align: top; padding: .13em .24em; }
+th { color: var(--accent); border-bottom: var(--rule) solid; }
+code { font: .95em/1.18 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: break-word; }
+pre, .display { white-space: pre-wrap; tab-size: 4; }
+pre { border-left: 1pt solid var(--accent); padding-left: .55em; font: .92em/1.16 ui-monospace, Menlo, Consolas, monospace; }
+.math { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.04em; overflow-wrap: break-word; font-variant-numeric: tabular-nums; }
+.math sup, .math sub { font-size: .72em; line-height: 0; vertical-align: baseline; position: relative; }
+.math sup { top: -.38em; }
+.math sub { bottom: -.2em; margin-right: .06em; }
+.keep-pair, .compact-table { break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid; }
+.display { text-align: center; break-inside: avoid; page-break-inside: avoid; }
+.card { border: var(--rule) solid var(--accent); margin: .34em 0; padding: .26em .4em; break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid; }
+.card > :last-child { margin-bottom: 0; }
+header { font-weight: bold; }
+header b { border-right: var(--rule) solid; padding-right: .35em; margin-right: .2em; }
+.formula header { background: #eaeaea; margin: -.26em -.4em .22em; padding: .16em .4em; border-bottom: var(--rule) solid var(--accent); }
+.route { border-top: 1.6pt solid var(--accent); }
+.route header { background: var(--accent); color: #fff; margin: -.26em -.4em .22em; padding: .16em .4em; }
+.route header b { border-right-color: rgba(255,255,255,.8); }
+.trap { border-color: var(--warning); border-left: 2.5pt solid var(--warning); }
+.trap header { color: var(--warning); }
+.trap header::before { content: "!"; display: inline-block; background: var(--warning); color: #fff; padding: 0 .28em; margin-right: .28em; font-weight: 900; }
+.dg-fork, .dg-flow, .dg-exchange {
+  margin: .25em 0; color: #000; font-size: max(5.2pt, 1em); overflow-wrap: anywhere;
+  break-inside: avoid; page-break-inside: avoid; -webkit-column-break-inside: avoid;
+}
+:is(.dg-fork, .dg-flow, .dg-exchange) :is(code, .math) {
+  font-size: max(5.2pt, 1em); overflow-wrap: anywhere;
+}
+:is(.dg-fork, .dg-flow, .dg-exchange) .math :is(sup, sub) { font-size: max(5.2pt, .72em); }
+.dg-fork, .dg-exchange { border: var(--rule) solid #222; }
+.dg-fork > div, .dg-exchange > div {
+  display: grid; align-items: center; gap: .3em; padding: .1em .3em;
+}
+.dg-fork > div:first-child, .dg-exchange > div:first-child { border-bottom: var(--rule) solid #222; }
+.dg-fork > div + div { grid-template-columns: 1fr auto 2fr; }
+.dg-flow { display: flex; flex-wrap: wrap; align-items: center; gap: .2em; }
+.dg-flow > div { display: flex; align-items: center; gap: .2em; max-width: 100%; }
+.dg-flow > div > span { border: var(--rule) solid #222; padding: .1em .25em; }
+.dg-exchange > div:first-child { grid-template-columns: 1fr 1fr; }
+.dg-exchange > div:first-child > :last-child { text-align: right; }
+.dg-exchange > div + div { grid-template-columns: 1.2em 1fr 1.2em; text-align: center; }
+@media screen {
+  body { background: #e5ebf0; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 2; background: #112538; color: white;
+    display: flex; align-items: center; justify-content: center; gap: .75em;
+    padding: .75em; flex-wrap: wrap; font: 14px/1.4 system-ui, sans-serif;
+  }
+  select, input, button { font: inherit; border: none; padding: .28em .44em; border-radius: 4px; }
+  input { width: 4.8em; }
+  button { background: #84f1d2; cursor: pointer; color: #102439; font-weight: bold; }
+  output { color: #84f1d2; font-variant-numeric: tabular-nums; }
+  output.over { color: #ffb597; }
+  .paper { width: 210mm; min-height: 297mm; margin: 5mm auto; padding: 7mm;
+           background: white; box-shadow: 0 2px 16px #11253825; position: relative; }
+  .paper main {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent calc(283mm - 1px),
+      rgba(217, 56, 30, .72) calc(283mm - 1px),
+      rgba(217, 56, 30, .72) 283mm
+    );
+  }
+}
+@media print {
+  .toolbar { display: none; }
+  .paper { padding: 0; margin: 0; width: auto; min-height: auto; box-shadow: none; }
+  main { print-color-adjust: exact; -webkit-print-color-adjust: exact; background-image: none; }
+}
+</style>
+</head>
+<body>
+<div class="toolbar">
+<strong>A4 / 速查排版</strong>
+<label>栏数 <select id="cols"><option>2</option><option selected>3</option><option>4</option></select></label>
+<label>页数 <select id="pages"><option selected>1</option><option>2</option><option>4</option></select></label>
+<label>字号 (pt) <input id="font" type="number" min="0.1" step="0.1" value="7.0"></label>
+<label>主题 <select id="theme"><option selected>bw-print</option><option>ink-blue</option><option>high-contrast</option></select></label>
+<output id="usage" aria-live="polite"></output>
+<button id="print" type="button">打印 / 导出 PDF</button>
+</div>
+<div class="paper">
+<main data-theme="bw-print" data-pages="1" style="--cols: 3; --font-pt: 7.0pt">
+<h1>ML 机器学习 · Exam map</h1>
+<p><strong>先圈题干</strong>　样本单位 → 预测时点 → 输出类型 → 损失 / 评分。默认样本按行，<span class="math">X ∈ ℝ<sup>n×d</sup></span>，单样本 <span class="math">x</span> 为列向量，<span class="math">y</span> 为标签。log 默认自然对数。</p>
+<section class="card route"><header><b>题型</b> 看到什么，先算什么？ Decision guide</header><table><thead><tr><th>题干信号 Cue</th><th>首选工具</th><th>第一步 Check</th></tr></thead><tbody><tr><td>患病率 + 阳性</td><td>Bayes 后验</td><td>按真实类别分母拆开</td></tr><tr><td>连续值 + 平方损失</td><td>OLS / Ridge</td><td>看秩与截距惩罚</td></tr><tr><td>二分类 + 概率</td><td>Logistic</td><td>区分 logit 和概率</td></tr><tr><td>漏检代价大</td><td>代价阈值</td><td>明确谁是正类</td></tr><tr><td>节点类别计数</td><td>决策树分裂</td><td>子节点按人数加权</td></tr><tr><td>支持向量 + 间隔</td><td>SVM</td><td>先查标签是否 ±1</td></tr><tr><td>高维 + 最大方差</td><td>PCA</td><td>训练集中心化</td></tr><tr><td>无标签 + 簇中心</td><td>K-means</td><td>用平方欧氏距离</td></tr><tr><td>训练好，验证差</td><td>方差 / 分布漂移</td><td>检查划分和泄漏</td></tr></tbody></table></section>
+<h2>01　概率与判决 Probability</h2>
+<section class="card formula"><header><b>公式</b> Bayes · 由检测结果反推真实类别</header><div class="math display">P(Y=1|+) = sπ / [sπ + f(1−π)]</div>
+<p><strong>前提</strong>　两类互斥且穷尽，<span class="math">P(+)&gt;0</span>。<span class="math">π=P(Y=1)</span> 为先验，<span class="math">s=P(+|Y=1)</span> 为灵敏度，<span class="math">f=P(+|Y=0)</span> 为假阳性率。</p>
+<ul><li>例　<span class="math">π=1%, s=90%, f=5%</span>。万人中真阳 90，假阳 495，故阳性者患病率 <span class="math">90/585≈15.4%</span>。</li></ul></section>
+<section class="card formula"><header><b>公式</b> 最小风险阈值 Cost-sensitive threshold</header><div class="math display">预测正类 ⇔ p ≥ C<sub>FP</sub>/(C<sub>FP</sub>+C<sub>FN</sub>)</div>
+<p><strong>适用</strong>　<span class="math">p=P(Y=1|x)</span> 为目标人群后验，误判代价为正常数，判对代价为零，平局选正。报正风险 <span class="math">C<sub>FP</sub>(1−p)</span>，报负风险 <span class="math">C<sub>FN</sub>p</span>。</p>
+<div class="dg-fork"><div><strong>漏检代价是误报的 4 倍，如何判决？</strong></div><div><strong><span class="math">p ≥ 0.2</span></strong><b>→</b><span>报正（含平局）</span></div><div><strong><span class="math">p &lt; 0.2</span></strong><b>→</b><span>报负</span></div></div>
+<p>阈值下调，召回不减，精确率未必单调。</p></section>
+<h3>混淆矩阵 Confusion matrix</h3>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>真实 ↓ / 预测 →</th><th>正 +</th><th>负 −</th></tr></thead><tbody><tr><td>正 +</td><td>TP 命中</td><td>FN 漏检</td></tr><tr><td>负 −</td><td>FP 误报</td><td>TN 真负</td></tr></tbody></table>
+<ul><li>Precision 查准 <span class="math">P=TP/(TP+FP)</span>；Recall 查全 <span class="math">R=TP/(TP+FN)</span>。</li>
+<li><span class="math">F<sub>1</sub>=2TP/(2TP+FP+FN)</span>，Specificity <span class="math">=TN/(TN+FP)</span>。分母为零时按题设约定。</li>
+<li>Macro 先逐类再等权平均，Micro 先累加计数。单标签多分类覆盖全类别时 Micro-F1 等于准确率。</li></ul></div>
+<section class="card trap"><header><b>注意</b> 类别不平衡 Imbalance</header><p>正例占 1% 时全报负也有 99% accuracy，但召回为 0。看 PR 曲线时以正例率为随机排序的参考线。ROC 横轴是 FPR，纵轴是 TPR。</p></section>
+<h2>02　线性模型 Linear models</h2>
+<section class="card formula"><header><b>公式</b> 最小二乘与岭回归 OLS / Ridge</header><div class="math display">J = ‖Xw−y‖²/(2n) + λ‖w‖²/2</div>
+<div class="math display">∇J = Xᵀ(Xw−y)/n + λw</div>
+<div class="math display">(XᵀX+nλI)w = Xᵀy</div>
+<p><strong>条件</strong>　特征和目标已中心化，截距单独恢复。<span class="math">λ&gt;0</span> 时解唯一，<span class="math">λ=0</span> 需满列秩才唯一。秩亏可用伪逆求最小范数解。</p>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>符号</th><th>含义</th><th>维度</th></tr></thead><tbody><tr><td><span class="math">y, Xw</span></td><td>目标、预测</td><td><span class="math">n×1</span></td></tr><tr><td><span class="math">w, ∇J</span></td><td>权重、梯度</td><td><span class="math">d×1</span></td></tr><tr><td><span class="math">XᵀX, I</span></td><td>Gram、单位阵</td><td><span class="math">d×d</span></td></tr><tr><td><span class="math">λ</span></td><td>正则强度</td><td>非负标量</td></tr></tbody></table>
+<ul><li>截距 <span class="math">b=ȳ−x̄ᵀw</span>。数值求解用 <code>solve</code> 或 QR，避免显式求逆。</li></ul></div></section>
+<section class="card trap"><header><b>注意</b> 正则化系数别背错 Scaling</header><p>若题目改用 <span class="math">‖Xw−y‖²+λ‖w‖²</span>，正规方程里变成 <span class="math">λI</span>。L1 在零处用次梯度 <span class="math">[−1,1]</span>，常产生稀疏解。L2 缩小权重，通常保留非零项。</p></section>
+<section class="card formula"><header><b>公式</b> Logistic · 二元交叉熵 BCE</header><div class="math display">z=wᵀx+b,　p=σ(z)=1/(1+e<sup>−z</sup>)</div>
+<div class="math display">ℓ=−y log p−(1−y)log(1−p)</div>
+<div class="math display">∂ℓ/∂z=p−y,　∇<sub>w</sub> ℓ=(p−y)x</div>
+<p><strong>适用</strong>　单样本 <span class="math">y∈{0,1}</span>，伯努利似然，未加正则。均值损失再对样本梯度求平均。稳定实现用 <code>logaddexp(0,z)-y*z</code>。</p></section>
+<h3>维度追踪 Shape trace · NumPy</h3>
+<p>批量 <span class="math">B</span>，特征 <span class="math">d</span>，互斥类 <span class="math">K</span>。<code>Y</code> 每行 one-hot，<code>W</code> 为权重，<code>b</code> 为偏置。</p>
+<pre><code># X (B,d)  W (d,K)  b (K,)
+Z = X @ W + b             # (B,K)
+S = Z - Z.max(1, keepdims=True)
+E = np.exp(S)
+P = E / E.sum(1, keepdims=True)
+G = (P - Y) / len(X)      # (B,K)
+dW = X.T @ G              # (d,K)
+db = G.sum(axis=0)        # (K,)
+dX = G @ W.T              # (B,d)</code></pre>
+<p><strong>反查</strong>　均值交叉熵的 <code>G</code> 每行和约为零。<code>dW.shape == W.shape</code>。减行最大值保持 softmax 比例不变。</p>
+<section class="card trap"><header><b>注意</b> 广播 Broadcasting</header><p>二分类若 <code>p.shape=(B,1)</code>、<code>y.shape=(B,)</code>，直接相减得到 <code>(B,B)</code>。先用 <code>y[:,None]</code> 对齐。多分类按行归一化，保留长度为 1 的类轴。</p></section>
+<h2>03　手算题 Worked problems</h2>
+<section class="card formula"><header><b>公式</b> 决策树 Decision tree · 选最佳切分</header><div class="math display">G(t)=1−Σ<sub>c</sub> p<sub>c</sub>²,　H(t)=−Σ<sub>c</sub> p<sub>c</sub> log₂ p<sub>c</sub></div>
+<div class="math display">ΔI=I(t)−Σ<sub>j</sub> (n<sub>j</sub>/n<sub>t</sub>) I(t<sub>j</sub>)</div>
+<p><strong>前提</strong>　分类树。<span class="math">p<sub>c</sub></span> 为当前节点内类别频率，<span class="math">0 log₂ 0=0</span>。<span class="math">n<sub>t</sub></span> 为父节点样本数，<span class="math">n<sub>j</sub></span> 为各子节点样本数，<span class="math">I</span> 统一取 Gini 或熵。选增益最大者。</p>
+<ul><li>例　父节点 6 正 4 负，<span class="math">G=0.48</span>。左 4 正 0 负，右 2 正 4 负。加权后 <span class="math">0.4×0+0.6×4/9≈0.267</span>，增益约 0.213。</li>
+<li>连续特征先排序，候选阈值取相邻不同值的中点。回归树叶预测均值，比较分裂前后残差平方和。</li></ul></section>
+<section class="card formula"><header><b>公式</b> 支持向量机 SVM · 离边界多远</header><div class="math display">f(x)=wᵀx+b,　m=yf(x)</div>
+<div class="math display">J=‖w‖²/2 + C Σ<sub>i</sub> max(0,1−m<sub>i</sub>)</div>
+<p><strong>条件</strong>　<span class="math">y∈{−1,+1}</span>，<span class="math">C&gt;0</span>，线性软间隔，<span class="math">m</span> 为函数间隔。<span class="math">w≠0</span> 时点到超平面距离为 <span class="math">|f(x)|/‖w‖</span>。</p>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>m 取值</th><th>分类状态</th><th>Hinge loss</th></tr></thead><tbody><tr><td>m ≥ 1</td><td>在间隔边缘或更远，判对</td><td>0</td></tr><tr><td>0 &lt; m &lt; 1</td><td>间隔内，判对</td><td>1−m</td></tr><tr><td>m &lt; 0</td><td>判错</td><td>1−m &gt; 1</td></tr></tbody></table>
+<ul><li><span class="math">m=0</span> 在决策面上，损失 1。<span class="math">f=±1</span> 两面相距 <span class="math">2/‖w‖</span>。<span class="math">C</span> 越大越重罚违反间隔的样本。</li>
+<li>例　<span class="math">w=(3,4)ᵀ</span>，<span class="math">b=−1</span>，<span class="math">x=(1,0)ᵀ</span>，<span class="math">y=−1</span>。<span class="math">f=2</span>，距离 0.4，<span class="math">m=−2</span>，损失 3。</li></ul></div></section>
+<section class="card formula"><header><b>公式</b> 朴素贝叶斯 Naive Bayes · 离散特征</header><div class="math display">score(c)=log π<sub>c</sub>+Σ<sub>j</sub> log P(x<sub>j</sub>|c)</div>
+<div class="math display">P(x<sub>j</sub>=v|c)=(N<sub>cjv</sub>+α)/(N<sub>c</sub>+αK<sub>j</sub>)</div>
+<p><strong>假设</strong>　特征给定类别后相互独立，训练表无缺失。<span class="math">π<sub>c</sub></span> 为类先验，<span class="math">N<sub>c</sub></span> 为该类样本数，<span class="math">N<sub>cjv</sub></span> 为类内取值 <span class="math">v</span> 的计数，<span class="math">K<sub>j</sub></span> 为该特征可能取值总数。</p>
+<ul><li>加一平滑 <span class="math">α=1</span>。选得分最大类。要后验概率则对各类得分做 softmax。平滑分母用特征取值数，别误用类别数。</li></ul></section>
+<h3>集成学习 Ensembles</h3>
+<div class="keep-pair"><table class="compact-table"><thead><tr><th>方法</th><th>如何生成成员</th><th>主要调节项</th></tr></thead><tbody><tr><td>Bagging</td><td>有放回抽样，独立拟合</td><td>树数、基模型深度</td></tr><tr><td>Random forest</td><td>Bagging + 每次切分随机抽特征</td><td>候选特征数</td></tr><tr><td>Gradient boosting</td><td>顺序拟合损失负梯度</td><td>学习率、轮数、深度</td></tr></tbody></table>
+<ul><li>从 <span class="math">n</span> 条记录有放回抽 <span class="math">n</span> 次，某条完全未入样概率 <span class="math">(1−1/n)<sup>n</sup>≈0.368</span>。OOB 预测仅汇总未抽到该记录的树。</li>
+<li>若各基模型输出方差相同为 <span class="math">σ²</span>、两两相关为 <span class="math">ρ</span>，则 <span class="math">M</span> 个输出的均值方差为 <span class="math">σ²[ρ+(1−ρ)/M]</span>。相关性高时加树收益小。</li></ul></div>
+<h2>04　降维与聚类 Unsupervised</h2>
+<section class="card formula"><header><b>公式</b> PCA · 投影与重建</header><div class="math display">X<sub>c</sub>=X−1μᵀ,　S=X<sub>c</sub>ᵀX<sub>c</sub>/(n−1)</div>
+<div class="math display">Z=X<sub>c</sub> V<sub>k</sub>,　X̂=Z V<sub>k</sub>ᵀ+1μᵀ</div>
+<p><strong>条件</strong>　<span class="math">n&gt;1</span>，<span class="math">μ</span> 是训练均值，<span class="math">V<sub>k</sub></span> 为样本协方差 <span class="math">S</span> 最大的 <span class="math">k</span> 个特征值对应的正交单位向量，形状 <span class="math">d×k</span>。</p>
+<ul><li>解释方差比 <span class="math">Σ<sub>j≤k</sub>λ<sub>j</sub> / Σ<sub>j</sub>λ<sub>j</sub></span>，总方差须非零。丢弃部分的平方误差和为 <span class="math">(n−1)Σ<sub>j&gt;k</sub>λ<sub>j</sub></span>。</li>
+<li>各列量纲悬殊且应同权时先标准化。特征向量整体反号仍是同一主轴。</li></ul></section>
+<h3>K-means · Lloyd 迭代</h3>
+<ol><li>固定中心，将每点指派给平方欧氏距离最小的簇。</li>
+<li>固定指派，非空簇用均值更新中心。例 <span class="math">1,2,9</span> 分为 <span class="math">{1,2},{9}</span> 时新中心为 1.5 与 9。</li>
+<li>簇内平方和不增，可能停在局部最优。多次初始化取最低目标，空簇需重置。增大 <span class="math">K</span> 可降低最优误差，不能只凭训练误差选 <span class="math">K</span>。</li></ol>
+<h2>05　优化与反传 Optimization</h2>
+<section class="card formula"><header><b>公式</b> 梯度下降 GD · 一步更新</header><div class="math display">θ<sub>t+1</sub>=θ<sub>t</sub>−η∇J(θ<sub>t</sub>)</div>
+<p><strong>适用</strong>　最小化可微损失，<span class="math">η</span> 为正学习率。对一维二次函数 <span class="math">J=aθ²/2</span> 且 <span class="math">a&gt;0</span>，更新乘子为 <span class="math">1−ηa</span>。任意初值收敛到 0 需 <span class="math">0&lt;η&lt;2/a</span>。</p>
+<ul><li>例　<span class="math">a=4</span>，<span class="math">θ<sub>0</sub>=3</span>，<span class="math">η=0.1</span>，则 <span class="math">θ<sub>1</sub>=1.8</span>。若 <span class="math">η=0.5</span>，非零初值会等幅振荡。</li></ul></section>
+<h3>链式法则 Backprop · 先画计算图</h3>
+<ol><li>前向存输入与激活值。设 <span class="math">A=XW+b</span>，<span class="math">H=ReLU(A)</span>，按行广播偏置。</li>
+<li>反向从标量损失开始。记 <span class="math">dH=∂L/∂H</span>，则 <span class="math">dA=dH⊙1[A&gt;0]</span>，此处零点导数取 0。</li>
+<li><span class="math">dX=dA Wᵀ</span>，<span class="math">dW=XᵀdA</span>，<span class="math">db</span> 沿批次求和。同一变量有多条下游路径时梯度相加。</li>
+<li>数值验算第 <span class="math">j</span> 维用 <span class="math">[L(θ+εe<sub>j</sub>)−L(θ−εe<sub>j</sub>)]/(2ε)</span>。固定随机性，避开 ReLU 折点。</li></ol>
+<section class="card trap"><header><b>注意</b> 训练模式与推理模式 Train / eval</header><p>Inverted dropout 训练时按保留率 <span class="math">q</span> 采样，保留激活除以 <span class="math">q</span>，推理时直接通过。常规 BatchNorm 训练用当前批统计，推理用累计统计。验证前切换推理模式。</p></section>
+<h2>06　验证与诊断 Validation</h2>
+<section class="card route"><header><b>题型</b> 划分方式由部署场景决定 Split</header><table class="compact-table"><thead><tr><th>预测目标</th><th>划分</th><th>泄漏检查</th></tr></thead><tbody><tr><td>新独立样本</td><td>分层随机</td><td>重复记录去重</td></tr><tr><td>从未见过的患者</td><td>按患者分组</td><td>同人多次记录同折</td></tr><tr><td>未来时间窗</td><td>向前滚动验证</td><td>标签可用时间、滞后特征</td></tr></tbody></table></section>
+<h3>偏差与方差 Bias / variance</h3>
+<ul><li>训练、验证误差都高 → 先排查欠拟合或优化未收敛。试更多特征、减弱正则，观察学习曲线。</li>
+<li>训练低、验证高 → 固定分布下优先查过拟合。加数据、加强正则、早停，复查分组与分布变化。</li>
+<li>固定 <span class="math">x</span>，独立同分布训练集与测试噪声，平方损失的期望测试误差 = 偏差² + 方差 + 不可约噪声方差。</li></ul>
+<section class="card trap"><header><b>注意</b> 先切分，再拟合 Fit on train only</header><p>插补、标准化、特征筛选、PCA 都在每个训练折内拟合；验证折只做 <code>transform</code>。用验证分数挑超参和阈值，锁定方案后才在测试集评一次。需要同时调参与估计泛化表现时用嵌套交叉验证。</p></section>
+<p><strong>交卷前 10 秒</strong>　<em>分母是谁？</em>　损失求和还是均值？截距是否惩罚？梯度形状对不对？是否偷看了测试标签？</p>
+</main>
+</div>
+<script>
+const sheet = document.querySelector('main');
+const cols = document.getElementById('cols');
+const pagesSel = document.getElementById('pages');
+const font = document.getElementById('font');
+const theme = document.getElementById('theme');
+const usage = document.getElementById('usage');
+function measure() {
+  const pagePx = 283 * 96 / 25.4;
+  const targetPages = Number(pagesSel ? pagesSel.value : sheet.dataset.pages);
+  sheet.dataset.pages = String(targetPages);
+  const h = sheet.getBoundingClientRect().height;
+  const ratio = h / (pagePx * targetPages);
+  const overMm = Math.max(0, Math.round((h - pagePx * targetPages) * 25.4 / 96));
+  usage.classList.toggle('over', ratio > 1);
+  usage.textContent = '目标 ' + targetPages + ' 页 · 估占 ' + (ratio * 100).toFixed(1) + '%'
+    + (ratio > 1 ? '（超页约 ' + overMm + 'mm）' : '') + (font.valueAsNumber < 5.2 ? ' · 小字警告' : '');
+}
+document.querySelector('.toolbar').addEventListener('input', () => {
+  if (!(font.valueAsNumber > 0)) return;
+  sheet.style.setProperty('--cols', cols.value);
+  sheet.style.setProperty('--font-pt', font.valueAsNumber + 'pt');
+  sheet.dataset.theme = theme.value;
+  measure();
+});
+document.getElementById('print').addEventListener('click', () => window.print());
+document.fonts.ready.then(measure);
+measure();
+</script>
+</body>
+</html>
