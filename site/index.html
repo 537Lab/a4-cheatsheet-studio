@@ -566,7 +566,7 @@ function mathML(source, display) {
   }
 }
 
-const inlineMathPattern = String.raw`\$(?!\s)(?:\\.|[^$\\])*?(?:\\.|[^\s$\\])\$(?!\d)`;
+const inlineMathPattern = String.raw`\$(?!\s)(?!\d[\d,.]*\s*[，。；、：！？）】》\u3400-\u9fff])(?:\\.|[^$\\])*?(?:\\.|[^\s$\\])\$(?!\d)`;
 // A nested opener or backtick ends the attempt, so an unclosed \( cannot swallow later formulas or code.
 const parenMathPattern = String.raw`\\\((?:\\(?![()]).|[^\\\x60\n])*\\\)`;
 const escapedSlash = String.raw`\\\\(?=[()\[\]])`;

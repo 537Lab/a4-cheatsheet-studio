@@ -51,6 +51,8 @@ class StudioHardeningTests(unittest.TestCase):
                 "price_range": "价格 $5-$10，原价 $20/$30",
                 "price_tight": "售价$5到$10元",
                 "price_plus_math": "花 $5 买 $x+1$ 个",
+                "price_tight_plus_math": "成本$100，利润$x+1$",
+                "price_tight_cn_unit": "价格$100元，折扣$0.8$",
                 "escaped_price": r"成本 \$5，利润 $p \le \alpha$",
                 "spaced_open_close": "不是公式 $ x+1 $",
                 "valid_all": (
@@ -68,6 +70,10 @@ class StudioHardeningTests(unittest.TestCase):
         self.assertIn("$100", res["price_cn"])
         self.assertIn("$5", res["price_plus_math"])
         self.assertEqual(res["price_plus_math"].count("<math "), 1)
+        self.assertIn("成本$100，利润<math ", res["price_tight_plus_math"])
+        self.assertEqual(res["price_tight_plus_math"].count("<math "), 1)
+        self.assertIn("价格$100元，折扣<math ", res["price_tight_cn_unit"])
+        self.assertEqual(res["price_tight_cn_unit"].count("<math "), 1)
         self.assertIn("$5", res["escaped_price"])
         self.assertEqual(res["escaped_price"].count("<math "), 1)
         self.assertEqual(res["valid_all"].count("<math "), 10)
