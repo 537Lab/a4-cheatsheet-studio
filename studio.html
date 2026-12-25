@@ -35,6 +35,9 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .templates { gap: 6px; }
 .templates button { font-size: 13px; padding: 8px 3px; flex: 1; }
 textarea { flex: 1; resize: none; width: 100%; border: 1px solid #d3dfe5; border-radius: 8px; background: #f9fbfc; color: #1b3348; padding: 14px; tab-size: 4; font: 14px/1.8 ui-monospace, Menlo, Consolas, monospace; }
+.editor-meta { display: flex; align-items: center; gap: 8px; }
+#export-md { font-size: 12px; padding: 3px 8px; border-radius: 5px; font-weight: 600; color: #00645d; border-color: #b3d6d2; }
+#export-md:hover { background: #e3f5f0; }
 .hint { color: #536a7b; font-size: 12px; }
 .preview { min-width: 0; min-height: 0; }
 .status { padding: 13px 22px; }
@@ -126,9 +129,9 @@ math[display=block] { margin: .35em auto; }
       <button aria-pressed="false">计算机网络</button>
       <button aria-pressed="false">法学 / 管理</button>
     </div>
-    <div class="caption"><label for="source"><b>Markdown 编辑</b></label><span id="count"></span></div>
+    <div class="caption"><label for="source"><b>Markdown 编辑</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="export-md">导出 .md</button></span></div>
     <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
-    <div class="hint">用 # 分节，$…$ 写公式，:::trap 标记易错点。关闭页面前请复制保存原稿。</div>
+    <div class="hint">用 # 分节，$…$ 写公式，:::trap 标记易错点。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
   </aside>
   <div class="preview">
     <div class="caption status"><b>A4 预览</b><output id="usage" aria-live="polite"></output></div>
@@ -442,7 +445,9 @@ function mathML(source, display) {
   }
 }
 
-const spans = /`[^`]+`|\\\$|\$(?:\\.|[^$\\])+\$/g;
+const inlineMathPattern = String.raw`\$(?!\s)(?:\\.|[^$\\])*?(?:\\.|[^\s$\\])\$(?!\d)`;
+const spans = new RegExp("`[^`]+`|\\\\\\$|" + inlineMathPattern, "g");
+const cellTokens = new RegExp("`[^`]+`|" + inlineMathPattern + "|\\\\\\||\\\\\\$|.", "g");
 function inline(text) {
   const saved = [];
   const plain = text.replaceAll("\0", "�").replace(spans, token => {
@@ -451,13 +456,15 @@ function inline(text) {
     return "\0";
   });
   let index = 0;
-  return escapeHTML(plain).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\0/g, () => saved[index++]);
+  return escapeHTML(plain)
+    .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(\S(?:[^*]*?\S)?)\*/g, "<em>$1</em>")
+    .replace(/\0/g, () => saved[index++]);
 }
 
 function cells(text) {
   const values = [""];
-  for (const token of text.trim().replace(/^\||\|$/g, "").match(/`[^`]+`|\$(?:\\.|[^$\\])+\$|\\\||./g) || []) {
+  for (const token of text.trim().replace(/^\||\|$/g, "").match(cellTokens) || []) {
     if (token === "|") values.push("");
     else values[values.length - 1] += token === "\\|" ? "|" : token;
   }
@@ -502,18 +509,32 @@ function markdown(text) {
     const item = line.match(items);
     if (fence) {
       const start = i;
-      while (i < lines.length && lines[i].trim() !== fence[1]) i++;
+      const closeFence = new RegExp("^" + fence[1][0] + "{" + fence[1].length + ",}\\s*$");
+      while (i < lines.length && !closeFence.test(lines[i].trim())) i++;
       html += "<pre><code>" + escapeHTML(lines.slice(start, i).join("\n")) + "</code></pre>";
-      i++;
+      if (i < lines.length) i++;
     } else if (line.startsWith("$$")) {
-      const start = i - 1;
-      while ((i === start + 1 && line.length === 2) || !lines[i - 1].trim().endsWith("$$")) {
-        if (i === lines.length) break;
-        i++;
+      if (line.length > 4 && line.endsWith("$$")) {
+        html += '<div class="display">' + mathML(line, true) + '</div>';
+      } else if (line.length <= 4 && line.endsWith("$$") && line !== "$$") {
+        html += '<div class="display"><code class="raw">' + escapeHTML(line) + '</code></div>';
+      } else {
+        const start = i - 1;
+        let end = -1;
+        for (let j = i; j < lines.length; j++) {
+          const probe = lines[j].trim();
+          if (/^(#{1,3}\s+|:::|`{3,}|~{3,})/.test(probe)) break;
+          if (probe.endsWith("$$")) { end = j; break; }
+        }
+        if (end !== -1) {
+          i = end + 1;
+          const block = lines.slice(start, i).join("\n").trim();
+          const content = block.length > 4 && block.endsWith("$$") ? mathML(block, true) : escapeHTML(block);
+          html += '<div class="display">' + content + '</div>';
+        } else {
+          html += '<div class="display"><code class="raw">' + escapeHTML(line) + '（未闭合 $$）</code></div>';
+        }
       }
-      const block = lines.slice(start, i).join("\n").trim();
-      const content = block.length > 4 && block.endsWith("$$") ? mathML(block, true) : escapeHTML(block);
-      html += '<div class="display">' + content + '</div>';
     } else if (card) {
       const label = {route:"题型", trap:"易错", formula:"公式"}[card[1]];
       html += `<section class="card ${card[1]}"><header>${label} ｜ ${inline(card[2] || "")}</header>`;
@@ -569,18 +590,76 @@ const area = document.getElementById("area");
 const paper = document.getElementById("paper");
 const frame = document.getElementById("frame");
 const font = document.getElementById("font");
+const bw = document.getElementById("bw");
+const exportMd = document.getElementById("export-md");
 const usage = document.getElementById("usage");
 const printButton = document.getElementById("print");
 const templates = document.querySelectorAll(".templates button");
 const columns = document.querySelectorAll("#columns button");
+const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
 let active = 0;
+
+function currentCols() {
+  const selected = [...columns].find(b => b.getAttribute("aria-pressed") === "true");
+  return selected ? selected.value : "3";
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      active,
+      drafts,
+      text: source.value,
+      cols: currentCols(),
+      font: font.value,
+      bw: bw.checked
+    }));
+  } catch {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return false;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== "object") return false;
+    if (Array.isArray(saved.drafts) && saved.drafts.length === drafts.length) {
+      saved.drafts.forEach((d, idx) => {
+        if (typeof d === "string") drafts[idx] = d;
+      });
+    }
+    if (Number.isInteger(saved.active) && saved.active >= 0 && saved.active < drafts.length) {
+      active = saved.active;
+    }
+    if (typeof saved.text === "string") drafts[active] = saved.text;
+    if (["2", "3", "4"].includes(String(saved.cols))) {
+      const colVal = String(saved.cols);
+      columns.forEach(b => b.setAttribute("aria-pressed", b.value === colVal));
+      sheet.style.setProperty("--cols", colVal);
+    }
+    const parsedFont = Number(saved.font);
+    if (saved.font !== undefined && Number.isFinite(parsedFont) &&
+        parsedFont >= Number(font.min) && parsedFont <= Number(font.max)) {
+      font.value = String(parsedFont);
+    }
+    if (typeof saved.bw === "boolean") {
+      bw.checked = saved.bw;
+      sheet.classList.toggle("bw", saved.bw);
+    }
+    templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === active));
+    source.value = drafts[active];
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 // The columns balance at their natural height. Only their parent is fixed to A4.
 function overflow() {
   if (sheet.scrollHeight > area.clientHeight || sheet.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom)
     return "已超 1 页，请精简内容";
   if (sheet.scrollWidth > area.clientWidth ||
-      [...sheet.querySelectorAll("p, li, header, .display, td, th, .diagram, h1, h2, h3")].some(
+      [...sheet.querySelectorAll("p, li, header, .display, td, th, .diagram, h1, h2, h3, pre, code, table")].some(
         el => el.scrollWidth > el.clientWidth + 1))
     return "内容超出栏宽，请拆分长公式或减少栏数";
   return "";
@@ -611,13 +690,15 @@ function autoFit() {
   }
   font.value = best / 10;
   measure();
+  saveState();
 }
 
-function render() {
+function render(persist = true) {
   drafts[active] = source.value;
   document.getElementById("count").textContent = source.value.length + " 字符";
   sheet.innerHTML = markdown(source.value);
   measure();
+  if (persist) saveState();
 }
 
 templates.forEach((button, index) => {
@@ -633,13 +714,26 @@ columns.forEach(button => {
     columns.forEach(b => b.setAttribute("aria-pressed", b === button));
     sheet.style.setProperty("--cols", button.value);
     measure();
+    saveState();
   };
 });
-source.oninput = render;
-font.oninput = measure;
-document.getElementById("bw").onchange = event => {
+source.oninput = () => render();
+font.oninput = () => {
+  measure();
+  saveState();
+};
+bw.onchange = event => {
   sheet.classList.toggle("bw", event.target.checked);
   measure();
+  saveState();
+};
+exportMd.onclick = () => {
+  const link = document.createElement("a");
+  link.href = "data:text/markdown;charset=utf-8," + encodeURIComponent(source.value);
+  link.download = "a4-cheatsheet.md";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 };
 document.getElementById("fit").onclick = autoFit;
 printButton.onclick = () => window.print();
@@ -651,8 +745,8 @@ new ResizeObserver(([entry]) => {
   frame.style.height = scale * paper.offsetHeight + "px";
   paper.style.transform = `scale(${scale})`;
 }).observe(document.querySelector(".canvas"));
-source.value = drafts[0];
-render();
+if (!loadState()) source.value = drafts[0];
+render(false);
 document.fonts.ready.then(measure);
 </script>
 </body>
