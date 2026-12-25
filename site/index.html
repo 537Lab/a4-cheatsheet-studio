@@ -29,15 +29,16 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 #fit { color: #00645d; border-color: #86b9b3; }
 #print { background: #00776e; color: white; border-color: #00776e; }
 #print:hover { background: #005d56; }
-.caption { justify-content: space-between; gap: 10px; color: #536a7b; font-size: 12px; font-variant-numeric: tabular-nums; }
+.mobile-note { display: none; }
+.caption { justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; color: #536a7b; font-size: 12px; font-variant-numeric: tabular-nums; }
 .caption b { color: #233e53; font-size: 14px; }
 .editor { background: white; padding: 18px; border-right: 1px solid #ccd7df; display: flex; flex-direction: column; gap: 13px; min-height: 0; }
 .templates { gap: 6px; }
 .templates button { font-size: 13px; padding: 8px 3px; flex: 1; }
 textarea { flex: 1; resize: none; width: 100%; border: 1px solid #d3dfe5; border-radius: 8px; background: #f9fbfc; color: #1b3348; padding: 14px; tab-size: 4; font: 14px/1.8 ui-monospace, Menlo, Consolas, monospace; }
 .editor-meta { display: flex; align-items: center; gap: 8px; }
-#export-md { font-size: 12px; padding: 3px 8px; border-radius: 5px; font-weight: 600; color: #00645d; border-color: #b3d6d2; }
-#export-md:hover { background: #e3f5f0; }
+.editor-meta button { font-size: 12px; padding: 3px 8px; border-radius: 5px; color: #00645d; border-color: #b3d6d2; }
+.editor-meta button:hover { background: #e3f5f0; }
 .hint { color: #536a7b; font-size: 12px; }
 .preview { min-width: 0; min-height: 0; }
 .status { padding: 13px 22px; }
@@ -81,6 +82,7 @@ pre { padding-left: .5em; border-left: 1.4pt solid var(--ink); }
 .display { text-align: center; }
 math { font-family: "Cambria Math", "STIX Two Math", math, serif; font-size: 1.06em; }
 math[display=block] { margin: .35em auto; }
+.cases mtd { text-align: left; }
 @media screen {
   body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   .workspace { display: grid; grid-template-columns: clamp(340px, 34vw, 610px) 1fr; flex: 1; min-height: 0; }
@@ -90,6 +92,7 @@ math[display=block] { margin: .35em auto; }
   #paper.over { outline: 3px solid #cb2626; }
   @media (max-width: 760px) {
     body { height: auto; }
+    .mobile-note { display: block; padding: 4px 8px; background: #eef7f5; color: #3d6660; font-size: 11px; text-align: center; }
     .workspace { display: block; }
     .tools { gap: 10px; }
     .editor { height: 58vh; min-height: 320px; }
@@ -121,6 +124,7 @@ math[display=block] { margin: .35em auto; }
     <button id="print">打印 / 存为 A4 PDF</button>
   </div>
 </div>
+<div class="mobile-note">手机端可先预览和改稿，正式排版打印建议用电脑浏览器打开</div>
 <div class="workspace">
   <aside class="editor">
     <div class="caption"><b>学科模板</b><span>切换保留本次编辑</span></div>
@@ -129,9 +133,9 @@ math[display=block] { margin: .35em auto; }
       <button aria-pressed="false">计算机网络</button>
       <button aria-pressed="false">法学 / 管理</button>
     </div>
-    <div class="caption"><label for="source"><b>Markdown 编辑</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="export-md">导出 .md</button></span></div>
+    <div class="caption"><label for="source"><b>Markdown 编辑</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="import-md">导入 .md</button><input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden><button type="button" id="export-md">导出 .md</button><button type="button" id="reset-template">恢复默认</button></span></div>
     <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
-    <div class="hint">用 # 分节，$…$ 写公式，:::trap 标记易错点。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
+    <div class="hint">用 # 分节，$…$ 或 \(…\) 写公式，:::trap 标记易错点。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
   </aside>
   <div class="preview">
     <div class="caption status"><b>A4 预览</b><output id="usage" aria-live="polite"></output></div>
@@ -313,18 +317,35 @@ const greek = new Map();
     greek.set(name, letter);
     greek.set(name[0].toUpperCase() + name.slice(1), letter.toUpperCase());
   });
+greek.set("varepsilon", "ϵ").set("varphi", "ϕ").set("vartheta", "ϑ");
+const pairs = new Map([
+  ["(", ")"], ["[", "]"], ["\\{", "\\}"], ["\\lfloor", "\\rfloor"], ["\\lceil", "\\rceil"], ["\\langle", "\\rangle"]
+]);
+const delimiters = new Map([
+  [".", ""], ["(", "("], [")", ")"], ["[", "["], ["]", "]"], ["\\{", "{"], ["\\}", "}"],
+  ["|", "|"], ["\\vert", "|"], ["\\|", "‖"], ["\\Vert", "‖"], ["\\lfloor", "⌊"], ["\\rfloor", "⌋"],
+  ["\\lceil", "⌈"], ["\\rceil", "⌉"], ["\\langle", "⟨"], ["\\rangle", "⟩"]
+]);
+const spaces = new Map([[":", ".222em"], ["!", "-.167em"], [" ", ".333em"], ["qquad", "2em"]]);
+// Unicode start of each styled run. Letters encoded elsewhere are listed in "special".
+const alphabets = {
+  mathbb: {A:0x1D538, a:0x1D552, 0:0x1D7D8, special:{C:"ℂ", H:"ℍ", N:"ℕ", P:"ℙ", Q:"ℚ", R:"ℝ", Z:"ℤ"}},
+  mathbf: {A:0x1D400, a:0x1D41A, 0:0x1D7CE, "Α":0x1D6A8, "α":0x1D6C2, special:{}},
+  mathcal: {A:0x1D49C, special:{B:"ℬ", E:"ℰ", F:"ℱ", H:"ℋ", I:"ℐ", L:"ℒ", M:"ℳ", R:"ℛ"}}
+};
 const symbols = new Map(Object.entries({
+  propto:"∝", mp:"∓", ldots:"…", perp:"⊥", parallel:"∥", vert:"|", Vert:"‖",
   le:"≤", leq:"≤", ge:"≥", geq:"≥", ne:"≠", neq:"≠", approx:"≈", equiv:"≡", sim:"∼",
   times:"×", div:"÷", pm:"±", cdot:"⋅", infty:"∞", partial:"∂", nabla:"∇", to:"→",
   rightarrow:"→", leftarrow:"←", implies:"⇒", iff:"⇔", cap:"∩", cup:"∪", in:"∈", notin:"∉",
   subset:"⊂", subseteq:"⊆", forall:"∀", exists:"∃", dots:"…", cdots:"⋯", mid:"∣",
-  "{":"{", "}":"}", "%":"%", "&":"&amp;", "|":"‖", ",":" ", ";":" ", quad:" "
+  "%":"%", "&":"&amp;", "|":"‖", ",":" ", ";":" ", quad:" "
 }));
 
 function mathML(source, display) {
-  const n = display ? 2 : 1;
+  const n = display || source.startsWith("\\(") ? 2 : 1;
   const tokens = source.slice(n, -n).match(/\\(?:[a-zA-Z]+|.)|\d+(?:\.\d+)?|\s+|./gs) || [];
-  let i = 0;
+  let i = 0, font = "";
   function invalid() { throw new SyntaxError("公式语法未支持"); }
   function peek() {
     while (i < tokens.length && /^\s+$/.test(tokens[i])) i++;
@@ -342,12 +363,41 @@ function mathML(source, display) {
     take("}");
     return body;
   }
+  function rawText() {
+    take("{");
+    let text = "";
+    while (tokens[i] !== "}") {
+      const token = tokens[i++];
+      if (!token || token === "{" || token === "$") invalid();
+      if (token[0] === "\\" && !/^\\[%_&{}$# ]$/.test(token)) invalid();
+      text += token[0] === "\\" ? token[1] : token;
+    }
+    i++;
+    return escapeHTML(text);
+  }
+  function styled(char) {
+    const start = [["A", /[A-Z]/], ["a", /[a-z]/], ["0", /\d/], ["Α", /[Α-Ω]/], ["α", /[α-ω]/]]
+      .find(([, range]) => range.test(char))?.[0];
+    const base = alphabets[font][start];
+    if (!base) invalid();
+    return alphabets[font].special[char] ||
+      String.fromCodePoint(base + char.codePointAt(0) - start.codePointAt(0));
+  }
+  function identifier(char) {
+    return font ? `<mi mathvariant="normal">${styled(char)}</mi>` : "<mi>" + char + "</mi>";
+  }
+  function sizedDelimiter() {
+    const token = take();
+    if (!delimiters.has(token)) invalid();
+    const char = delimiters.get(token);
+    return char && `<mo stretchy="true">${char}</mo>`;
+  }
   function matrix() {
     take("{");
     let name = "";
     while (peek() !== "}") name += take();
     take("}");
-    const fences = {matrix:"", bmatrix:"[]", pmatrix:"()", vmatrix:"||", Bmatrix:"{}", Vmatrix:"‖‖"};
+    const fences = {matrix:"", bmatrix:"[]", pmatrix:"()", vmatrix:"||", Bmatrix:"{}", Vmatrix:"‖‖", cases:"{"};
     if (!Object.hasOwn(fences, name)) invalid();
     let rows = "", cells = "", width = 0, count = 0;
     while (true) {
@@ -355,10 +405,15 @@ function mathML(source, display) {
       count++;
       const sep = take();
       if (sep === "&") continue;
-      if (width && count !== width) invalid();
+      // A case may omit its condition. Matrix rows must have equal widths.
+      if (name !== "cases" && width && count !== width) invalid();
       width = count;
       rows += "<mtr>" + cells + "</mtr>";
       if (sep === "\\end") break;
+      if (peek() === "\\end") {
+        take();
+        break;
+      }
       count = 0;
       cells = "";
     }
@@ -366,28 +421,45 @@ function mathML(source, display) {
     for (const letter of name) take(letter);
     take("}");
     const table = "<mtable>" + rows + "</mtable>";
+    if (name === "cases") return `<mrow class="cases"><mo stretchy="true">{</mo>${table}</mrow>`;
     const pair = fences[name];
     return pair ? `<mrow><mo>${pair[0]}</mo>${table}<mo>${pair[1]}</mo></mrow>` : table;
   }
   function atom() {
     if (peek() === "{") return group();
     const t = take();
-    if (/^\d/.test(t)) return "<mn>" + t + "</mn>";
-    if (/^\p{L}$/u.test(t)) return "<mi>" + t + "</mi>";
-    if (t === "(" || t === "[") {
-      const end = t === "(" ? ")" : "]";
+    if (/^\d/.test(t)) return "<mn>" + (font ? t.replace(/\d/g, styled) : t) + "</mn>";
+    if (/^\p{L}$/u.test(t)) return identifier(t);
+    if (pairs.has(t)) {
+      const end = pairs.get(t);
       const inner = row([end]);
       take(end);
-      return `<mrow><mo>${t}</mo>${inner}<mo>${end}</mo></mrow>`;
+      return `<mrow><mo>${delimiters.get(t)}</mo>${inner}<mo>${delimiters.get(end)}</mo></mrow>`;
     }
     if (!t.startsWith("\\")) {
       if ("}_^$&#%)]".includes(t)) invalid();
       return "<mo>" + escapeHTML(t === "-" ? "−" : t) + "</mo>";
     }
     const cmd = t.slice(1);
-    if (greek.has(cmd)) return "<mi>" + greek.get(cmd) + "</mi>";
+    if (greek.has(cmd)) return identifier(greek.get(cmd));
     if (symbols.has(cmd)) return "<mo>" + symbols.get(cmd) + "</mo>";
+    if (spaces.has(cmd)) return `<mspace width="${spaces.get(cmd)}"/>`;
+    if (cmd === "left") {
+      const open = sizedDelimiter();
+      const inner = row(["\\right"]);
+      take("\\right");
+      return "<mrow>" + open + inner + sizedDelimiter() + "</mrow>";
+    }
+    if (Object.hasOwn(alphabets, cmd)) {
+      const outer = font;
+      font = cmd;
+      const body = atom();
+      font = outer;
+      return body;
+    }
     if (cmd === "frac") return "<mfrac>" + group() + group() + "</mfrac>";
+    if (cmd === "binom")
+      return `<mrow><mo>(</mo><mfrac linethickness="0">${group()}${group()}</mfrac><mo>)</mo></mrow>`;
     if (cmd === "sqrt") {
       if (peek() !== "[") return "<msqrt>" + group() + "</msqrt>";
       take("[");
@@ -400,20 +472,15 @@ function mathML(source, display) {
       const op = {sum:"∑", prod:"∏", int:"∫", lim:"lim"}[cmd];
       return `<mo movablelimits="false">${op}</mo>`;
     }
-    if (/^(sin|cos|tan|arctan|arcsin|arccos|log|ln|exp|det|min|max|Pr)$/.test(cmd))
+    if (/^(sin|cos|tan|arctan|arcsin|arccos|log|ln|exp|det|min|max|Pr|arg|gcd|mod|Var|Cov|E)$/.test(cmd))
       return `<mi mathvariant="normal">${cmd}</mi>`;
-    if (/^(bar|hat|vec)$/.test(cmd))
-      return "<mover>" + atom() + "<mo>" + {bar:"¯", hat:"^", vec:"→"}[cmd] + "</mo></mover>";
-    if (cmd === "text" || cmd === "mathrm") {
-      take("{");
-      const start = i;
-      while (peek() !== "}") {
-        if (/[{\\]/.test(take())) invalid();
-      }
-      const text = tokens.slice(start, i).join("");
-      take("}");
-      return "<mtext>" + escapeHTML(text) + "</mtext>";
-    }
+    if (/^(bar|hat|vec|tilde)$/.test(cmd))
+      return "<mover>" + atom() + "<mo>" + {bar:"¯", hat:"^", vec:"→", tilde:"~"}[cmd] + "</mo></mover>";
+    if (cmd === "overline") return "<mover>" + atom() + '<mo stretchy="true">¯</mo></mover>';
+    if (cmd === "operatorname") return `<mi mathvariant="normal">${rawText()}</mi>`;
+    // MathML trims edge spaces, so \text{ if } needs non-breaking ones.
+    if (cmd === "text" || cmd === "mathrm")
+      return "<mtext>" + rawText().replace(/^\s+|\s+$/g, "\u00a0") + "</mtext>";
     invalid();
   }
   function row(stops) {
@@ -440,19 +507,24 @@ function mathML(source, display) {
   try {
     return `<math display="${display ? "block" : "inline"}">${row([])}</math>`;
   } catch (error) {
-    if (!(error instanceof SyntaxError)) throw error;
+    // Extremely deep nesting exhausts the stack and raises RangeError.
+    if (!(error instanceof SyntaxError || error instanceof RangeError)) throw error;
     return '<code class="raw">' + escapeHTML(source) + '</code>';
   }
 }
 
 const inlineMathPattern = String.raw`\$(?!\s)(?:\\.|[^$\\])*?(?:\\.|[^\s$\\])\$(?!\d)`;
-const spans = new RegExp("`[^`]+`|\\\\\\$|" + inlineMathPattern, "g");
-const cellTokens = new RegExp("`[^`]+`|" + inlineMathPattern + "|\\\\\\||\\\\\\$|.", "g");
+// A nested opener or backtick ends the attempt, so an unclosed \( cannot swallow later formulas or code.
+const parenMathPattern = String.raw`\\\((?:\\(?![()]).|[^\\\x60\n])*\\\)`;
+const escapedSlash = String.raw`\\\\(?=[()\[\]])`;
+const displayMath = /^(\\\[(?:\\(?![\[\]])[^]|[^\\])*\\\])(.*)$/s;
+const spans = new RegExp(["`[^`]+`", String.raw`\\\$`, escapedSlash, parenMathPattern, inlineMathPattern].join("|"), "g");
+const cellTokens = new RegExp(["`[^`]+`", escapedSlash, parenMathPattern, inlineMathPattern, String.raw`\\\||\\\$|.`].join("|"), "g");
 function inline(text) {
   const saved = [];
   const plain = text.replaceAll("\0", "�").replace(spans, token => {
     saved.push(token[0] === "`" ? "<code>" + escapeHTML(token.slice(1, -1)) + "</code>"
-      : token === "\\$" ? "$" : mathML(token, false));
+      : token === "\\$" ? "$" : token === "\\\\" ? "\\" : mathML(token, false));
     return "\0";
   });
   let index = 0;
@@ -498,6 +570,7 @@ function diagram(kind, lines) {
 function markdown(text) {
   const lines = text.split(/\r?\n/);
   const items = /^([-+*]|\d+[.)])\s+(.+)$/;
+  const boundary = /^(#{1,3}\s+|:::|`{3,}|~{3,})/;
   let html = "", cards = 0, i = 0;
   while (i < lines.length) {
     const line = lines[i++].trim();
@@ -523,7 +596,7 @@ function markdown(text) {
         let end = -1;
         for (let j = i; j < lines.length; j++) {
           const probe = lines[j].trim();
-          if (/^(#{1,3}\s+|:::|`{3,}|~{3,})/.test(probe)) break;
+          if (boundary.test(probe)) break;
           if (probe.endsWith("$$")) { end = j; break; }
         }
         if (end !== -1) {
@@ -534,6 +607,19 @@ function markdown(text) {
         } else {
           html += '<div class="display"><code class="raw">' + escapeHTML(line) + '（未闭合 $$）</code></div>';
         }
+      }
+    } else if (line.startsWith("\\[")) {
+      let block = line, end = i, match = block.match(displayMath);
+      while (!match && end < lines.length && !boundary.test(lines[end].trim())) {
+        block += "\n" + lines[end++].trim();
+        match = block.match(displayMath);
+      }
+      if (match) {
+        i = end;
+        html += '<div class="display">' + mathML(match[1], true) + '</div>';
+        if (match[2].trim()) html += "<p>" + inline(match[2].trim()) + "</p>";
+      } else {
+        html += '<div class="display"><code class="raw">' + escapeHTML(line) + '（未闭合 \\[）</code></div>';
       }
     } else if (card) {
       const label = {route:"题型", trap:"易错", formula:"公式"}[card[1]];
@@ -592,11 +678,13 @@ const frame = document.getElementById("frame");
 const font = document.getElementById("font");
 const bw = document.getElementById("bw");
 const exportMd = document.getElementById("export-md");
+const importFile = document.getElementById("import-file");
 const usage = document.getElementById("usage");
 const printButton = document.getElementById("print");
 const templates = document.querySelectorAll(".templates button");
 const columns = document.querySelectorAll("#columns button");
 const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
+const originals = [...drafts];
 let active = 0;
 
 function currentCols() {
@@ -674,6 +762,7 @@ function measure() {
   usage.classList.toggle("over", !!message);
   paper.classList.toggle("over", !!message);
   printButton.disabled = !!message;
+  printButton.title = message || "打印或存为 A4 PDF（弹窗中请选「实际大小」）";
 }
 
 function autoFit() {
@@ -734,6 +823,21 @@ exportMd.onclick = () => {
   document.body.appendChild(link);
   link.click();
   link.remove();
+};
+document.getElementById("import-md").onclick = () => importFile.click();
+importFile.onchange = async () => {
+  const [file] = importFile.files;
+  importFile.value = ""; // Allow choosing the same file again.
+  if (!file) return;
+  const text = await file.text();
+  if (source.value !== originals[active] && !confirm("导入会覆盖当前模板里的内容，确定继续吗？")) return;
+  source.value = text;
+  render();
+};
+document.getElementById("reset-template").onclick = () => {
+  if (!confirm("把当前模板恢复为内置示例？你在此模板里的修改会丢失，另外两个模板不受影响。")) return;
+  source.value = originals[active];
+  render();
 };
 document.getElementById("fit").onclick = autoFit;
 printButton.onclick = () => window.print();
