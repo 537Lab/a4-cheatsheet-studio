@@ -78,6 +78,15 @@ FORMULAS = [
     (r"\left[\frac{x^2}{2}\right]_0^1", "msubsup", "]"),
     (r"\left\{x\in\mathbb{R}|x>0\right\}", "mo", "{"),
     (r"\Omega=2\pi f", "mi", "Ω"),
+    (r"\dfrac{a}{b}+\tfrac{c}{d}", "mfrac", "d"),
+    (r"\binom{n}{k}", "mfrac", "("),
+    (r"\begin{cases}1&x>0\\0\end{cases}", "mtable", "{"),
+    (r"\begin{aligned}y&=x\\&=1\end{aligned}", "mtable", "="),
+    (r"\operatorname{Var}(X)", "mi", "Var"),
+    (r"\operatorname*{arg\,max}_\theta L", "munder", "arg max"),
+    (r"\underset{x}{\min}f", "munder", "min"),
+    (r"X_n\overset{d}{\to}X", "mover", "→"),
+    (r"A=\{1,2\}", "mo", "}"),
 ]
 
 
@@ -121,6 +130,49 @@ class MathMLTests(unittest.TestCase):
         for commands, expected in [(names, text), (names.title(), text.upper())]:
             xml = render_math("$\\" + commands.replace(" ", "\\") + "$")
             self.assertEqual("".join(ET.fromstring(xml).itertext()), expected)
+
+    def test_environment_rows_and_alignment(self):
+        source = "$$\n\\begin{align*}\na&=b&c&=d\\\\[6pt]\n&=\\dfrac{1}{2}\\\\\n\\end{align*}\n$$"
+        errors = []
+        table = ET.fromstring(render_math(source, errors)).find(NS + "mtable")
+        self.assertEqual(errors, [])
+        first, second = table
+        self.assertEqual([c.get("style").split(";")[0] for c in first],
+                         ["text-align:right", "text-align:left"] * 2)
+        self.assertEqual("".join(first.itertext()), "a=bc=d")
+        self.assertEqual("".join(second.itertext()), "=12")
+        cases = ET.fromstring(render_math(r"$$\begin{cases}1&x>0\\0\end{cases}$$"))
+        self.assertEqual([len(row) for row in cases.iter(NS + "mtr")], [2, 1])
+
+    def test_operator_limits_and_stack_order(self):
+        for source, tag, expected in (
+            (r"$\operatorname*{argmin}_x$", "munder", ["argmin", "x"]),
+            (r"$\operatorname{Var}_x$", "msub", ["Var", "x"]),
+            (r"$\underset{a}{b}$", "munder", ["b", "a"]),
+            (r"$\overset{a}{b}$", "mover", ["b", "a"]),
+        ):
+            with self.subTest(source=source):
+                root = ET.fromstring(render_math(source))
+                self.assertEqual([node.text for node in root.find(NS + tag)], expected)
+
+    def test_unpaired_set_braces(self):
+        for source, text in ((r"$x=\{1$", "x={1"), (r"$1\}$", "1}"), (r"$\{\{1\}$", "{{1}"),
+                             (r"$\{\left.x\right\}\}$", "{x}}")):
+            with self.subTest(source=source):
+                errors = []
+                self.assertEqual("".join(ET.fromstring(render_math(source, errors)).itertext()), text)
+                self.assertEqual(errors, [])
+
+    def test_new_commands_escape_html_and_reject_bad_input(self):
+        xml = render_math(r"$\operatorname*{<img src=x>}$")
+        self.assertNotIn("<img", xml)
+        self.assertIn("&lt;img", xml)
+        for source in (r"$\begin{aligned}a&=b\end{align*}$", r"$\begin{cases}1$", r"$\underset{a}$",
+                       r"$\begin{<img>}x\end{<img>}$"):
+            with self.subTest(source=source):
+                errors = []
+                self.assertEqual(render_math(source, errors), escape(source))
+                self.assertEqual(len(errors), 1)
 
     def test_safe_whole_formula_fallback(self):
         for source in (

@@ -311,6 +311,180 @@ class StudioHardeningTests(unittest.TestCase):
                 self.assertTrue(res[key].startswith('<code class="raw">'))
                 self.assertNotIn("<math", res[key])
 
+    def test_fraction_variants_operators_and_stacks(self):
+        res = self._run_js({
+            "inline": {
+                "frac": r"\(\frac{a}{b}\)",
+                "dfrac": r"\(\dfrac{a}{b}\)",
+                "tfrac": r"\(\tfrac{a}{b}\)",
+                "star": r"\(\operatorname*{arg\,max}_{\theta} L\)",
+                "star_both": r"\(\operatorname*{lim}_a^b x\)",
+                "plain": r"\(\operatorname{Var}_x\)",
+                "under": r"\(\underset{x\in A}{\max}\)",
+                "over": r"\(A\overset{d}{\to}B\)",
+                "xss": r"\(\operatorname*{<img src=x>}\)",
+                "missing": r"\(\underset{a}\)",
+            },
+        })
+        self.assertEqual(res["dfrac"], res["frac"])
+        self.assertEqual(res["tfrac"], res["frac"])
+        self.assertIn('<munder><mi mathvariant="normal">arg max</mi><mrow><mi>θ</mi></mrow></munder>', res["star"])
+        self.assertIn('<munderover><mi mathvariant="normal">lim</mi>', res["star_both"])
+        self.assertIn('<msub><mi mathvariant="normal">Var</mi>', res["plain"])
+        self.assertIn('<munder><mrow><mi mathvariant="normal">max</mi></mrow><mrow><mi>x</mi>', res["under"])
+        self.assertIn("<mover><mrow><mo>→</mo></mrow><mrow><mi>d</mi></mrow></mover>", res["over"])
+        self.assertNotIn("<img", res["xss"])
+        self.assertIn("&lt;img", res["xss"])
+        self.assertTrue(res["missing"].startswith('<code class="raw">'))
+
+    def test_aligned_environments(self):
+        res = self._run_js({
+            "markdown": {
+                "aligned": "$$\n\\begin{aligned}\nf(x) &= (x+1)^2 \\\\[6pt]\n&= \\dfrac{a}{b} \\\\\n\\end{aligned}\n$$",
+                "star": "\\[\n\\begin{align*}a&=b&c&=d\\\\e&=f\\end{align*}\n\\]",
+                "nested": r"$$\begin{aligned}f&=\begin{cases}1&x\\0\end{cases}\end{aligned}$$",
+                "mismatch": r"$$\begin{aligned}a&=b\end{align*}$$",
+                "xss": r"$$\begin{aligned}\text{<img src=x>}&=1\end{aligned}$$",
+            },
+        })
+        opening = '<mtable class="aligned" displaystyle="true">'
+        for key, rows, cells in (("aligned", 2, 4), ("star", 2, 6), ("nested", 3, 5)):
+            with self.subTest(key=key):
+                self.assertIn(opening, res[key])
+                self.assertEqual(res[key].count("<mtr>"), rows)
+                self.assertEqual(res[key].count("<mtd>"), cells)
+        self.assertIn("<mtr><mtd><mrow></mrow></mtd>", res["aligned"])
+        self.assertNotIn("<mn>6</mn>", res["aligned"])
+        self.assertIn('<code class="raw">', res["mismatch"])
+        self.assertNotIn("<img", res["xss"])
+
+    def test_set_braces_paired_and_alone(self):
+        res = self._run_js({
+            "inline": {
+                "set": r"$\{1, 2, 3\}$",
+                "nested": r"$\{\{1\},2\}^2$",
+                "open": r"$x=\{1$",
+                "close": r"$1\}$",
+                "open_then_pair": r"$\{\{1\}$",
+                "sized": r"$\left\{x\right.$",
+                "sized_inside": r"$\{\left.x\right\}+1\}$",
+            },
+            "markdown": {
+                "cell": r"$$\begin{aligned}\{a&b\}\end{aligned}$$",
+            },
+        })
+        alone = '<mo stretchy="false">{}</mo>'.format
+        self.assertIn("<mrow><mo>{</mo><mrow><mn>1</mn>", res["set"])
+        self.assertIn("<msup><mrow><mo>{</mo>", res["nested"])
+        self.assertIn(alone("{"), res["open"])
+        self.assertIn(alone("}"), res["close"])
+        self.assertIn(alone("{") + "<mrow><mo>{</mo>", res["open_then_pair"])
+        self.assertIn('<mo stretchy="true">{</mo>', res["sized"])
+        self.assertIn("<mrow><mo>{</mo><mrow><mrow>", res["sized_inside"])
+        self.assertIn(alone("{"), res["cell"])
+        self.assertIn(alone("}"), res["cell"])
+
+    def test_page_break_markers(self):
+        mark = '<hr class="pagebreak">'
+        res = self._run_js({
+            "markdown": {
+                "equals": "甲\n===\n乙",
+                "comment": "甲\n<!-- pagebreak -->\n乙",
+                "named": "甲\n---page---\n乙",
+                "divider": "甲\n---\n乙",
+                "code": "```\n===\n```",
+                "unclosed_math": "$$\nx\n===\n乙",
+            },
+        })
+        for key in ("equals", "comment", "named"):
+            self.assertEqual(res[key], "<p>甲</p>" + mark + "<p>乙</p>", key)
+        self.assertNotIn(mark, res["divider"])
+        self.assertEqual(res["code"], "<pre><code>===</code></pre>")
+        self.assertTrue(res["unclosed_math"].endswith(mark + "<p>乙</p>"))
+
+    def _measure_pages(self, pages: int, blocks: list) -> dict:
+        """Run the real paging code on stub blocks of (kind, height) and pages 100 high."""
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node is required to execute studio.html paging checks")
+        paging = "function duplex()" + self.html.split("function duplex()")[1].split("function autoFit()")[0]
+        runner = r"""
+const blocks = INPUT.map(([kind, h]) => ({h, matches: s => s.split(", ").includes(kind)}));
+const over = [false, false];
+const faces = ["正面", "背面"].map((name, i) => ({
+  name,
+  paper: {classList: {toggle: (_, on) => { over[i] = on; }}},
+  area: {clientHeight: 100, clientWidth: 100, getBoundingClientRect: () => ({bottom: 100})},
+  sheet: {
+    style: {}, kids: [], scrollWidth: 100,
+    replaceChildren(...kids) { this.kids = kids; },
+    get scrollHeight() { return this.kids.reduce((sum, b) => sum + b.h, 0); },
+    getBoundingClientRect() { return {bottom: this.scrollHeight}; },
+    querySelectorAll: () => []
+  }
+}));
+const frame = {classList: {contains: () => PAGES === 2}};
+const font = {value: "8.5"}, usage = {classList: {toggle() {}}}, printButton = {};
+const document = {getElementById: () => ({})};
+""".replace("INPUT", json.dumps(blocks)).replace("PAGES", str(pages)) + paging + r"""
+measure();
+process.stdout.write(JSON.stringify({
+  usage: usage.textContent, over, disabled: printButton.disabled, counts: faces.map(f => f.sheet.kids.length)
+}));
+"""
+        proc = subprocess.run([node, "-e", runner], capture_output=True, text=True, check=True)
+        return json.loads(proc.stdout)
+
+    def test_two_page_split_and_independent_overflow(self):
+        cases = (
+            # pages, blocks, blocks per side, status, red frames
+            (1, [("p", 40), ("p", 40)], [2, 0], "1 页 · 已用 80%", [False, False]),
+            (1, [("p", 60), ("p", 60)], [2, 0], "已超 1 页，请精简内容", [True, False]),
+            (2, [], [0, 0], "2 页 · 正面 0% / 背面 0%", [False, False]),
+            (2, [("p", 40)] * 3, [2, 1], "2 页 · 正面 80% / 背面 40%", [False, False]),
+            # A heading or a formula lead-in moves over with what follows it.
+            (2, [("p", 80), ("h2", 10), ("p", 40)], [1, 2], "2 页 · 正面 80% / 背面 50%", [False, False]),
+            (2, [("p", 90), ("p", 5), (".display", 20)], [1, 2], "2 页 · 正面 90% / 背面 25%", [False, False]),
+            (2, [("p", 10), (".pagebreak", 0), ("p", 20)], [1, 2], "2 页 · 正面 10% / 背面 20%", [False, False]),
+            (2, [("p", 10), (".pagebreak", 0), ("p", 120)], [1, 2],
+             "2 页 · 正面 10% / 背面 120% · 背面已超页，请精简内容", [False, True]),
+            (2, [("p", 120), (".pagebreak", 0), ("p", 10)], [1, 2],
+             "2 页 · 正面 120% / 背面 10% · 正面已超页，请精简内容", [True, False]),
+        )
+        for pages, blocks, counts, status, over in cases:
+            with self.subTest(pages=pages, blocks=blocks):
+                res = self._measure_pages(pages, blocks)
+                self.assertEqual(res["counts"], counts)
+                self.assertEqual(res["usage"], status)
+                self.assertEqual(res["over"], over)
+                self.assertEqual(res["disabled"], any(over))
+
+    def test_page_and_margin_controls(self):
+        self.assertRegex(self.html, re.compile(
+            r'id="pages".*?aria-pressed="true" value="1">1 页（单面）</button>'
+            r'<button aria-pressed="false" value="2">2 页（双面）</button>', re.S))
+        self.assertIn('<button id="fit">自动缩放到 1 页</button>', self.html)
+        self.assertIn("fit.textContent = `自动缩放到 ${value} 页`;", self.html)
+        self.assertIn('<option value="7">标准 7mm</option><option value="5">紧凑 5mm</option>', self.html)
+        self.assertIn("padding: var(--pad, 7mm);", self.html)
+        save = self.html.split("function saveState()")[1].split("function loadState()")[0]
+        self.assertIn('pages: duplex() ? "2" : "1"', save)
+        self.assertIn("pad: pad.value", save)
+        # Older saves have neither field and keep the defaults in the markup.
+        load = self.html.split("function loadState()")[1].split("function duplex()")[0]
+        self.assertIn('if (["1", "2"].includes(saved.pages)) setPages(saved.pages);', load)
+        self.assertIn('if (["5", "7"].includes(saved.pad)) setPad(saved.pad);', load)
+        solver = self.html.split("function autoFit()")[1].split("function render(")[0]
+        self.assertLess(solver.index("paginate();"), solver.index("if (overflow())"))
+        rules = self.html.split("@media print")[1].split("</style>")[0]
+        self.assertIn(".duplex #paper { break-after: page; }", rules)
+
+    def test_file_drop_shares_the_guarded_import(self):
+        self.assertIn("source.ondrop = importFile.onchange = async event => {", self.html)
+        self.assertIn('event.dataTransfer.types.includes("Files")', self.html)
+        self.assertIn('source.classList.add("dragging");', self.html)
+        self.assertIn("textarea.dragging {", self.html)
+
     def test_import_reset_print_hint_and_mobile_note(self):
         self.assertIn('id="import-md">导入 .md</button>', self.html)
         self.assertIn('<input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden>', self.html)

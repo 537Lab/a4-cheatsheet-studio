@@ -29,6 +29,9 @@ PAIRS = {"(": ")", "[": "]", r"\{": r"\}", r"\lfloor": r"\rfloor",
 ACCENTS = {"hat": "^", "bar": "¯", "tilde": "~", "vec": "→"}
 SPACES = {",": ".167em", ":": ".222em", ";": ".278em", "!": "-.167em",
           " ": ".333em", "quad": "1em", "qquad": "2em"}
+ENVIRONMENTS = ("cases", "aligned", "align*")
+# Row spacing such as \\[4pt] has no use here and must not show up as text.
+ROW_SPACING = re.compile(r"\\\\\[-?[\d.]+\s*(?:pt|em|ex|mm|cm)\]")
 TOKEN = re.compile(r"\\(?:[a-zA-Z]+|.)|\d+(?:\.\d+)?|\s+|.", re.S)
 
 
@@ -38,7 +41,7 @@ class UnsupportedMath(ValueError):
 
 class _Parser:
     def __init__(self, source):
-        self.tokens = TOKEN.findall(source)
+        self.tokens = TOKEN.findall(ROW_SPACING.sub(lambda _: "\\\\", source))
         self.pos = 0
         self.font = None
 
@@ -60,9 +63,17 @@ class _Parser:
         return self.row("}")
 
     def row(self, end=""):
+        content = self.until((end,))
+        if end:
+            self.take()
+        return content
+
+    def until(self, stops, allow_empty=False):
         parts = []
-        while self.peek() != end:
+        while self.peek() not in stops:
             token = self.take()
+            large = token in (r"\sum", r"\prod", r"\int", r"\lim") or (
+                token == r"\operatorname" and self.peek() == "*")
             base = self.atom(token)
             scripts = {}
             while self.peek() in ("_", "^"):
@@ -77,7 +88,6 @@ class _Parser:
                     arg = arg[0]
                 scripts[mark] = self.atom(arg)
             if scripts:
-                large = token in (r"\sum", r"\prod", r"\int", r"\lim")
                 tag = "m"
                 if "_" in scripts:
                     tag += "under" if large else "sub"
@@ -85,11 +95,73 @@ class _Parser:
                     tag += "over" if large else "sup"
                 base = f'<{tag}>{base}{scripts.get("_", "")}{scripts.get("^", "")}</{tag}>'
             parts.append(base)
-        if end:
-            self.take()
-        if not parts:
+        if not parts and not allow_empty:
             raise UnsupportedMath("空公式或空参数")
         return parts[0] if len(parts) == 1 else "<mrow>" + "".join(parts) + "</mrow>"
+
+    def environment_name(self):
+        if self.take() != "{":
+            raise UnsupportedMath("环境名需要 {...}")
+        name = ""
+        while (token := self.take()) != "}":
+            name += token
+        return name
+
+    def environment(self):
+        name = self.environment_name()
+        if name not in ENVIRONMENTS:
+            raise UnsupportedMath("不支持的环境 " + name)
+        aligned = name != "cases"
+        rows, cells = "", ""
+        column = 0
+        while True:
+            style = "text-align:left"
+            if aligned:
+                # Columns alternate right and left. Later pairs start after a gap.
+                gap = "0 0 0 1em" if column and column % 2 == 0 else "0"
+                style = f"text-align:{'left' if column % 2 else 'right'};padding:{gap}"
+            cell = self.until(("&", "\\\\", r"\end"), allow_empty=aligned)
+            cells += f'<mtd style="{style}">{cell}</mtd>'
+            column += 1
+            separator = self.take()
+            if separator == "&":
+                continue
+            rows += f"<mtr>{cells}</mtr>"
+            cells, column = "", 0
+            if separator == r"\end":
+                break
+            if self.peek() == r"\end":
+                self.take()
+                break
+        if self.environment_name() != name:
+            raise UnsupportedMath("环境首尾不匹配 " + name)
+        if aligned:
+            return f'<mtable displaystyle="true">{rows}</mtable>'
+        return f'<mrow><mo stretchy="true">{{</mo><mtable>{rows}</mtable></mrow>'
+
+    def brace_closes(self):
+        r"""Whether the \{ just taken has its \} before the current group or cell ends."""
+        depth, opened = 0, 1
+        tokens = iter([t for t in self.tokens[self.pos:] if not t.isspace()])
+        for token in tokens:
+            if token in ("{", r"\begin", r"\left"):
+                depth += 1
+            elif token in ("}", r"\end", r"\right"):
+                if not depth:
+                    return False
+                depth -= 1
+            elif not depth:
+                if token in ("&", "\\\\"):
+                    return False
+                if token == r"\{":
+                    opened += 1
+                elif token == r"\}":
+                    opened -= 1
+                    if not opened:
+                        return True
+            if token in (r"\left", r"\right"):
+                next(tokens, None)  # Skip the delimiter, which may itself be a brace.
+        return False
 
     def fence(self, token):
         sized = token == r"\left"
@@ -113,19 +185,19 @@ class _Parser:
 
     def text(self):
         if self.take() != "{":
-            raise UnsupportedMath(r"\text 需要 {...}")
+            raise UnsupportedMath("文本参数需要 {...}")
         parts = []
         while self.pos < len(self.tokens):
             token = self.tokens[self.pos]
             self.pos += 1
             if token == "}":
-                return "<mtext>" + escape("".join(parts)) + "</mtext>"
+                return escape("".join(parts))
             if token in ("{", "$") or token.startswith("\\"):
-                if len(token) != 2 or token[1] not in "%&#{}$_":
+                if len(token) != 2 or token[1] not in "%&#{}$_,":
                     raise UnsupportedMath("不支持的文本语法 " + token)
-                token = token[1]
+                token = " " if token == r"\," else token[1]
             parts.append(token)
-        raise UnsupportedMath(r"\text 缺少 }")
+        raise UnsupportedMath("文本参数缺少 }")
 
     def identifier(self, char):
         if not self.font:
@@ -144,6 +216,8 @@ class _Parser:
     def atom(self, token):
         if token == "{":
             return self.row("}")
+        if token == r"\}" or (token == r"\{" and not self.brace_closes()):
+            return f'<mo stretchy="false">{token[1]}</mo>'
         if token in PAIRS or token == r"\left":
             return self.fence(token)
         if token in PAIRS.values():
@@ -157,8 +231,21 @@ class _Parser:
                 raise UnsupportedMath("意外的符号或括号 " + token)
             return "<mo>" + escape("−" if token == "-" else token) + "</mo>"
         cmd = token[1:]
-        if cmd == "frac":
+        if cmd in ("frac", "dfrac", "tfrac"):
             return f"<mfrac>{self.group()}{self.group()}</mfrac>"
+        if cmd == "binom":
+            return (f'<mrow><mo>(</mo><mfrac linethickness="0">{self.group()}{self.group()}</mfrac>'
+                    "<mo>)</mo></mrow>")
+        if cmd in ("underset", "overset"):
+            tag = "munder" if cmd == "underset" else "mover"
+            script = self.group()
+            return f"<{tag}>{self.group()}{script}</{tag}>"
+        if cmd == "begin":
+            return self.environment()
+        if cmd == "operatorname":
+            if self.peek() == "*":
+                self.take()
+            return f'<mi class="op" mathvariant="normal">{self.text()}</mi>'
         if cmd == "sqrt":
             if self.peek() == "[":
                 self.take()
@@ -166,7 +253,7 @@ class _Parser:
                 return f"<mroot>{self.group()}{index}</mroot>"
             return f"<msqrt>{self.group()}</msqrt>"
         if cmd == "text":
-            return self.text()
+            return f"<mtext>{self.text()}</mtext>"
         if cmd in ("mathrm", "mathbf", "mathbb"):
             previous = self.font
             self.font = cmd
