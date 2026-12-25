@@ -11,25 +11,52 @@ GREEK = dict(zip(
 ))
 GREEK.update({name.title(): char.upper() for name, char in GREEK.items()})
 GREEK.update(varepsilon="ϵ", vartheta="ϑ", varphi="ϕ", varpi="ϖ", varrho="ϱ", varsigma="ς")
-OPERATORS = "sin cos tan log ln exp min max arg lim det Pr gcd mod".split()
-LARGE = {"sum": "∑", "prod": "∏", "int": "∫"}
+OPERATORS = (
+    "sin cos tan sec csc cot sinh cosh tanh arcsin arccos arctan "
+    "log ln lg exp min max arg lim det Pr gcd mod "
+    "deg dim ker rank tr sup inf liminf limsup argmin argmax sgn diag"
+).split()
+LARGE_OPS = {
+    "sum": "∑", "prod": "∏", "int": "∫", "iint": "∬", "iiint": "∭", "oint": "∮",
+    "bigcup": "⋃", "bigcap": "⋂", "bigvee": "⋁", "bigwedge": "⋀",
+}
+LIMIT_OPS = {"lim", "sup", "inf", "liminf", "limsup", "argmin", "argmax"}
+LAYOUT_HINTS = {"displaystyle", "textstyle", "scriptstyle"}
+SCRIPT_LIMIT_HINTS = {"limits", "nolimits"}
+BIG_DELIMS = {"big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "Biggl", "Biggr"}
 SYMBOLS = {
-    "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "neq": "≠", "approx": "≈",
-    "equiv": "≡", "propto": "∝", "pm": "±", "mp": "∓", "times": "×", "cdot": "⋅",
-    "div": "÷", "to": "→", "rightarrow": "→", "leftarrow": "←", "implies": "⇒",
-    "iff": "⇔", "in": "∈", "notin": "∉", "subset": "⊂", "subseteq": "⊆",
-    "cup": "∪", "cap": "∩", "forall": "∀", "exists": "∃", "infty": "∞",
-    "partial": "∂", "nabla": "∇", "parallel": "∥", "perp": "⊥",
-    "dots": "…", "ldots": "…", "cdots": "⋯", "|": "‖", "vert": "|", "Vert": "‖",
+    "le": "≤", "leq": "≤", "leqslant": "≤", "ge": "≥", "geq": "≥", "geqslant": "≥",
+    "neq": "≠", "ne": "≠", "approx": "≈", "equiv": "≡", "sim": "∼", "simeq": "≃", "cong": "≅",
+    "ll": "≪", "gg": "≫", "propto": "∝", "pm": "±", "mp": "∓", "times": "×", "cdot": "⋅",
+    "ast": "∗", "star": "⋆", "div": "÷", "to": "→", "rightarrow": "→", "leftarrow": "←",
+    "longrightarrow": "→", "longleftarrow": "←", "leftrightarrow": "↔", "uparrow": "↑", "downarrow": "↓",
+    "mapsto": "↦", "longmapsto": "↦", "implies": "⇒", "Rightarrow": "⇒", "Leftarrow": "⇐",
+    "Longrightarrow": "⇒", "iff": "⇔", "Leftrightarrow": "⇔", "Longleftrightarrow": "⇔",
+    "in": "∈", "notin": "∉", "nmid": "∤", "mid": "∣", "subset": "⊂", "subseteq": "⊆",
+    "supset": "⊃", "supseteq": "⊇", "cup": "∪", "cap": "∩", "setminus": "∖",
+    "emptyset": "∅", "varnothing": "∅", "oplus": "⊕", "otimes": "⊗",
+    "wedge": "∧", "vee": "∨", "neg": "¬", "lnot": "¬",
+    "forall": "∀", "exists": "∃", "therefore": "∴", "because": "∵",
+    "infty": "∞", "partial": "∂", "nabla": "∇", "parallel": "∥", "perp": "⊥",
+    "circ": "∘", "degree": "°", "triangle": "△", "angle": "∠",
+    "dots": "…", "ldots": "…", "cdots": "⋯", "vdots": "⋮", "ddots": "⋱",
+    "|": "‖", "vert": "|", "Vert": "‖",
     "lfloor": "⌊", "rfloor": "⌋", "lceil": "⌈", "rceil": "⌉",
     "langle": "⟨", "rangle": "⟩", "{": "{", "}": "}",
 }
+DELIMITERS_MAP = {
+    ".": "", "(": "(", ")": ")", "[": "[", "]": "]", r"\{": "{", r"\}": "}",
+    "|": "|", r"\vert": "|", r"\|": "‖", r"\Vert": "‖",
+    r"\lfloor": "⌊", r"\rfloor": "⌋", r"\lceil": "⌈", r"\rceil": "⌉",
+    r"\langle": "⟨", r"\rangle": "⟩",
+}
 PAIRS = {"(": ")", "[": "]", r"\{": r"\}", r"\lfloor": r"\rfloor",
          r"\lceil": r"\rceil", r"\langle": r"\rangle"}
-ACCENTS = {"hat": "^", "bar": "¯", "tilde": "~", "vec": "→"}
+ACCENTS = {"hat": "^", "bar": "¯", "tilde": "~", "vec": "→",
+           "dot": "˙", "ddot": "¨", "widehat": "^", "widetilde": "~"}
 SPACES = {",": ".167em", ":": ".222em", ";": ".278em", "!": "-.167em",
           " ": ".333em", "quad": "1em", "qquad": "2em"}
-ENVIRONMENTS = ("cases", "aligned", "align*")
+ENVIRONMENTS = ("cases", "aligned", "align*", "align", "array")
 # Row spacing such as \\[4pt] has no use here and must not show up as text.
 ROW_SPACING = re.compile(r"\\\\\[-?[\d.]+\s*(?:pt|em|ex|mm|cm)\]")
 TOKEN = re.compile(r"\\(?:[a-zA-Z]+|.)|\d+(?:\.\d+)?|\s+|.", re.S)
@@ -62,6 +89,16 @@ class _Parser:
             raise UnsupportedMath("参数需要 {...}")
         return self.row("}")
 
+    def arg(self):
+        if self.peek() == "{":
+            return self.group()
+        token = self.take()
+        if len(token) > 1 and token[0].isdigit():
+            self.pos -= 1
+            self.tokens[self.pos] = token[1:]
+            token = token[0]
+        return self.atom(token)
+
     def row(self, end=""):
         content = self.until((end,))
         if end:
@@ -71,10 +108,16 @@ class _Parser:
     def until(self, stops, allow_empty=False):
         parts = []
         while self.peek() not in stops:
+            if self.peek() in ("\\" + h for h in LAYOUT_HINTS):
+                self.take()
+                continue
             token = self.take()
-            large = token in (r"\sum", r"\prod", r"\int", r"\lim") or (
+            cmd = token[1:] if token.startswith("\\") else ""
+            large = cmd in LARGE_OPS or cmd in LIMIT_OPS or cmd in ("underbrace", "overbrace") or (
                 token == r"\operatorname" and self.peek() == "*")
             base = self.atom(token)
+            while self.peek() in ("\\" + h for h in SCRIPT_LIMIT_HINTS):
+                self.take()
             scripts = {}
             while self.peek() in ("_", "^"):
                 mark = self.take()
@@ -87,6 +130,8 @@ class _Parser:
                     self.tokens[self.pos] = arg[1:]
                     arg = arg[0]
                 scripts[mark] = self.atom(arg)
+                while self.peek() in ("\\" + h for h in SCRIPT_LIMIT_HINTS):
+                    self.take()
             if scripts:
                 tag = "m"
                 if "_" in scripts:
@@ -107,20 +152,43 @@ class _Parser:
             name += token
         return name
 
+    def consume_array_spec(self):
+        if self.take() != "{":
+            raise UnsupportedMath("array 缺少列对齐参数 {...}")
+        depth = 1
+        aligns = []
+        while depth > 0:
+            token = self.take()
+            if token == "{":
+                depth += 1
+            elif token == "}":
+                depth -= 1
+            elif depth == 1:
+                for ch in token:
+                    if ch in ("l", "c", "r"):
+                        aligns.append({"l": "left", "c": "center", "r": "right"}[ch])
+        return aligns
+
     def environment(self):
         name = self.environment_name()
         if name not in ENVIRONMENTS:
             raise UnsupportedMath("不支持的环境 " + name)
-        aligned = name != "cases"
+        aligned = name in ("aligned", "align*", "align")
+        is_array = name == "array"
+        array_aligns = self.consume_array_spec() if is_array else []
         rows, cells = "", ""
         column = 0
         while True:
-            style = "text-align:left"
             if aligned:
                 # Columns alternate right and left. Later pairs start after a gap.
                 gap = "0 0 0 1em" if column and column % 2 == 0 else "0"
                 style = f"text-align:{'left' if column % 2 else 'right'};padding:{gap}"
-            cell = self.until(("&", "\\\\", r"\end"), allow_empty=aligned)
+            elif is_array:
+                col_align = array_aligns[column] if column < len(array_aligns) else "center"
+                style = f"text-align:{col_align}"
+            else:
+                style = "text-align:left"
+            cell = self.until(("&", "\\\\", r"\end"), allow_empty=aligned or is_array)
             cells += f'<mtd style="{style}">{cell}</mtd>'
             column += 1
             separator = self.take()
@@ -137,11 +205,14 @@ class _Parser:
             raise UnsupportedMath("环境首尾不匹配 " + name)
         if aligned:
             return f'<mtable displaystyle="true">{rows}</mtable>'
+        if is_array:
+            return f'<mtable class="array">{rows}</mtable>'
         return f'<mrow><mo stretchy="true">{{</mo><mtable>{rows}</mtable></mrow>'
 
     def brace_closes(self):
         r"""Whether the \{ just taken has its \} before the current group or cell ends."""
         depth, opened = 0, 1
+        skip_tokens = {r"\left", r"\right"} | {"\\" + b for b in BIG_DELIMS}
         tokens = iter([t for t in self.tokens[self.pos:] if not t.isspace()])
         for token in tokens:
             if token in ("{", r"\begin", r"\left"):
@@ -159,9 +230,16 @@ class _Parser:
                     opened -= 1
                     if not opened:
                         return True
-            if token in (r"\left", r"\right"):
+            if token in skip_tokens:
                 next(tokens, None)  # Skip the delimiter, which may itself be a brace.
         return False
+
+    def sized_delimiter(self):
+        token = self.take()
+        if token not in DELIMITERS_MAP:
+            raise UnsupportedMath("无效分隔符 " + token)
+        char = DELIMITERS_MAP[token]
+        return "" if not char else f'<mo stretchy="true">{char}</mo>'
 
     def fence(self, token):
         sized = token == r"\left"
@@ -231,15 +309,38 @@ class _Parser:
                 raise UnsupportedMath("意外的符号或括号 " + token)
             return "<mo>" + escape("−" if token == "-" else token) + "</mo>"
         cmd = token[1:]
+        if cmd in LAYOUT_HINTS or cmd in SCRIPT_LIMIT_HINTS:
+            return ""
+        if cmd in BIG_DELIMS:
+            return self.sized_delimiter()
         if cmd in ("frac", "dfrac", "tfrac"):
-            return f"<mfrac>{self.group()}{self.group()}</mfrac>"
+            return f"<mfrac>{self.arg()}{self.arg()}</mfrac>"
         if cmd == "binom":
-            return (f'<mrow><mo>(</mo><mfrac linethickness="0">{self.group()}{self.group()}</mfrac>'
+            return (f'<mrow><mo>(</mo><mfrac linethickness="0">{self.arg()}{self.arg()}</mfrac>'
                     "<mo>)</mo></mrow>")
         if cmd in ("underset", "overset"):
             tag = "munder" if cmd == "underset" else "mover"
             script = self.group()
             return f"<{tag}>{self.group()}{script}</{tag}>"
+        if cmd == "underbrace":
+            return f'<munder>{self.group()}<mo stretchy="true">⏟</mo></munder>'
+        if cmd == "overbrace":
+            return f'<mover>{self.group()}<mo stretchy="true">⏞</mo></mover>'
+        if cmd == "boxed":
+            return f'<menclose notation="box">{self.group()}</menclose>'
+        if cmd == "xrightarrow":
+            if self.peek() == "[":
+                self.take()
+                below = self.row("]")
+                return f'<munderover><mo stretchy="true">→</mo>{below}{self.group()}</munderover>'
+            return f'<mover><mo stretchy="true">→</mo>{self.group()}</mover>'
+        if cmd == "pmod":
+            return f'<mrow><mspace width=".5em"/><mo>(</mo><mi class="op">mod</mi><mspace width=".22em"/>{self.arg()}<mo>)</mo></mrow>'
+        if cmd == "tag":
+            if self.peek() == "*":
+                self.take()
+            label = self.text()
+            return f'<mspace width="1em"/><mtext>({label})</mtext>'
         if cmd == "begin":
             return self.environment()
         if cmd == "operatorname":
@@ -250,25 +351,27 @@ class _Parser:
             if self.peek() == "[":
                 self.take()
                 index = self.row("]")
-                return f"<mroot>{self.group()}{index}</mroot>"
-            return f"<msqrt>{self.group()}</msqrt>"
+                return f"<mroot>{self.arg()}{index}</mroot>"
+            return f"<msqrt>{self.arg()}</msqrt>"
         if cmd == "text":
             return f"<mtext>{self.text()}</mtext>"
-        if cmd in ("mathrm", "mathbf", "mathbb"):
+        if cmd == "textbf":
+            return f'<mtext style="font-weight:bold">{self.text()}</mtext>'
+        if cmd in ("mathrm", "mathbf", "mathbb", "bm", "boldsymbol"):
             previous = self.font
-            self.font = cmd
-            content = self.group()
+            self.font = "mathbf" if cmd in ("bm", "boldsymbol") else cmd
+            content = self.arg()
             self.font = previous
             return content
         if cmd in ACCENTS:
-            stretchy = "false" if cmd == "bar" else "true"
-            return f'<mover accent="true">{self.atom(self.take())}<mo stretchy="{stretchy}">{ACCENTS[cmd]}</mo></mover>'
+            stretchy = "false" if cmd in ("bar", "dot", "ddot") else "true"
+            return f'<mover accent="true">{self.arg()}<mo stretchy="{stretchy}">{ACCENTS[cmd]}</mo></mover>'
         if cmd in GREEK:
             return self.identifier(GREEK[cmd])
         if cmd in OPERATORS:
-            return f'<mo movablelimits="false">{cmd}</mo>' if cmd == "lim" else f'<mi class="op">{cmd}</mi>'
-        if cmd in LARGE:
-            return f'<mo largeop="true" movablelimits="false">{LARGE[cmd]}</mo>'
+            return f'<mo movablelimits="false">{cmd}</mo>' if cmd in LIMIT_OPS else f'<mi class="op">{cmd}</mi>'
+        if cmd in LARGE_OPS:
+            return f'<mo largeop="true" movablelimits="false">{LARGE_OPS[cmd]}</mo>'
         if cmd in SPACES:
             return f'<mspace width="{SPACES[cmd]}"/>'
         if cmd in SYMBOLS:

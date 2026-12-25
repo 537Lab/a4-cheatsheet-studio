@@ -35,6 +35,8 @@ class StudioHardeningTests(unittest.TestCase):
             + "for (const [k, v] of Object.entries(input.inline || {})) out[k] = inline(v);\n"
             + "for (const [k, v] of Object.entries(input.markdown || {})) out[k] = markdown(v);\n"
             + "for (const [k, v] of Object.entries(input.cells || {})) out[k] = cells(v);\n"
+            + "for (const [k, v] of Object.entries(input.normalize || {})) out[k] = normalizeAI(v);\n"
+            + "for (const [k, v] of Object.entries(input.norm_md || {})) out[k] = markdown(normalizeAI(v));\n"
             + "process.stdout.write(JSON.stringify(out));\n"
         )
         proc = subprocess.run([node, "-e", runner], capture_output=True, text=True, check=True)
@@ -526,3 +528,180 @@ process.stdout.write(JSON.stringify({
         self.assertIn("导出 .md", self.html)
         self.assertIn("data:text/markdown;charset=utf-8,", self.html)
         self.assertIn("自动保存", self.html)
+
+    def test_normalize_ai_realistic_outputs(self):
+        deepseek = (
+            "\ufeff<think>\n用户要整理概率论速查，先列出重点。\n</think>\n\n"
+            "好的，已为你整理如下：\n\n"
+            "```markdown\n"
+            "# 概率论速查\n"
+            "## 3. 条件概率\n"
+            "- 公式：$$P(A|B)=\\frac{P(A\\cap B)}{P(B)}$$\n"
+            "$$E(X)=\\mu$$，其中 $\\sigma > 0$，预算 $50 到 $100。\n"
+            "1、第一条\n"
+            "（2）第二条\n"
+            "(3) 第三条\n"
+            "• 项目一\n"
+            "· 项目二\n"
+            "```text\n"
+            "<think>代码里保留</think>\n"
+            "```\n"
+            "```\n\n"
+            "祝你考试顺利！\n"
+            "如需调整请随时告诉我。\n"
+        )
+        unclosed = (
+            "以下是整理好的高数速查：\n"
+            "~~~md\n"
+            "# 高数速查\n"
+            "当 $ x^2 + 1 $ 时，有 \\[f(x)=\\frac12\\] 其中 $x>0$。\n"
+            "价格 $ 50 $ 不动，区间 $ 5 - $ 10 也不动。\n"
+        )
+        res = self._run_js({"normalize": {"deepseek": deepseek, "unclosed": unclosed}})
+        ds = res["deepseek"]
+        self.assertNotIn("\ufeff", ds)
+        self.assertNotIn("用户要整理概率论速查", ds)
+        self.assertIn("<think>代码里保留</think>", ds)
+        self.assertNotIn("好的，已为你整理如下", ds)
+        self.assertNotIn("祝你考试顺利", ds)
+        self.assertNotIn("如需调整请随时告诉我", ds)
+        self.assertFalse(ds.startswith("```markdown"))
+        self.assertIn("## 3. 条件概率", ds)
+        self.assertIn("- 公式：\n$$P(A|B)=\\frac{P(A\\cap B)}{P(B)}$$", ds)
+        self.assertIn("$$E(X)=\\mu$$\n其中 $\\sigma > 0$", ds)
+        self.assertIn("$50 到 $100", ds)
+        for line in ("1. 第一条", "2. 第二条", "3. 第三条", "- 项目一", "- 项目二"):
+            self.assertIn(line, ds)
+
+        uc = res["unclosed"]
+        self.assertNotIn("以下是整理好的高数速查", uc)
+        self.assertFalse(uc.startswith("~~~md"))
+        self.assertIn("$x^2 + 1$", uc)
+        self.assertIn("\\[f(x)=\\frac12\\]\n其中 $x>0$", uc)
+        self.assertIn("$ 50 $", uc)
+        self.assertIn("$ 5 - $ 10", uc)
+
+    def test_v120_markdown_extensions(self):
+        md = (
+            "## 1. 极限与导数\n"
+            "## 一、积分法\n"
+            "## 第一章 总览\n"
+            "## 普通标题\n"
+            "#### 四级标题\n"
+            "##### 五级标题\n"
+            "###### 六级标题\n"
+            "> 普通引用第一行\n"
+            "> 普通引用第二行\n"
+            "\n"
+            "> 易错：洛必达前先判 0/0 型\n"
+            "\n"
+            "易错：独立不等于不相关（正态除外）\n"
+            "---\n"
+            "***\n"
+            "| 项 | 内容 |\n"
+            "| --- | --- |\n"
+            "| 换行 | 甲<br>乙<br/>丙<br />丁 |\n"
+            "| 代码 | `<br>` |\n"
+            "$$x^2$$，其中 $x>0$\n"
+        )
+        res = self._run_js({"markdown": {"doc": md}})
+        html = res["doc"]
+        self.assertIn('<h2 class="numbered">1. 极限与导数</h2>', html)
+        self.assertIn('<h2 class="numbered">一、积分法</h2>', html)
+        self.assertIn('<h2 class="numbered">第一章 总览</h2>', html)
+        self.assertIn("<h2>普通标题</h2>", html)
+        self.assertIn("<h3>四级标题</h3>", html)
+        self.assertIn("<h3>五级标题</h3>", html)
+        self.assertIn("<h3>六级标题</h3>", html)
+        self.assertNotIn("####", html)
+        self.assertIn('<blockquote class="quote"><p>普通引用第一行<br>普通引用第二行</p></blockquote>', html)
+        self.assertIn('<blockquote class="quote trap"><p>易错：洛必达前先判 0/0 型</p></blockquote>', html)
+        self.assertIn('<section class="card trap"><header>易错提醒</header><p>独立不等于不相关（正态除外）</p></section>', html)
+        self.assertEqual(html.count('<hr class="rule">'), 2)
+        self.assertNotIn('<hr class="pagebreak">', html)
+        self.assertIn("<td>甲<br>乙<br>丙<br>丁</td>", html)
+        self.assertIn("<td><code>&lt;br&gt;</code></td>", html)
+        self.assertIn('<div class="display"><math display="block"><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow></math></div><p>其中 <math display="inline">', html)
+        self.assertNotIn("未闭合", html)
+
+    def test_v120_ai_latex_and_4_cheatsheet_stress(self):
+        cases = {
+            "shorthand": r"$\frac12 + \dfrac13 + \sqrt2 + \sqrt[3]8$",
+            "hints": r"$\displaystyle\sum\limits_{i=1}^n x_i + \textstyle\int\nolimits_0^1 f(x)\,dx$",
+            "big": r"$\bigl(\frac{a}{b}\bigr) + \Big[x\Big] + \bigg\{y\bigg\} + \Bigg|z\Bigg|$",
+            "bold_accents": r"$\bm{x} + \boldsymbol{\alpha} + \textbf{粗} + \dot{x} + \ddot{y} + \widehat{AB} + \widetilde{C}$",
+            "box_brace": r"$$\boxed{E=mc^2} + \underbrace{a+b}_{n} + \overbrace{c+d}^{m}$$",
+            "arrow_mod_tag": r"$$x_n \xrightarrow{d} x + x_n \xrightarrow[\text{弱}]{P} x + a \equiv b \pmod{n} \tag{1}$$",
+            "envs": r"$$\begin{align}x&=1\\y&=2\end{align}$$ $$\begin{array}{l|c|r}a&b&c\\d&e&f\end{array}$$",
+            "ops": r"$\sec x + \csc x + \cot x + \sinh x + \cosh x + \tanh x + \lg x + \deg f + \dim V + \ker T + \rank A + \tr A + \sup_x + \inf_x + \liminf_n + \limsup_n + \argmin_\theta + \argmax_\theta + \sgn x + \diag(a,b)$",
+            "large": r"$\iint_D + \iiint_\Omega + \oint_C + \bigcup_i + \bigcap_i + \bigvee_i + \bigwedge_i$",
+            "syms": r"$x\leqslant y\geqslant z \Rightarrow \Leftarrow \Leftrightarrow \Longrightarrow \Longleftrightarrow \longrightarrow \longleftarrow \mapsto \longmapsto \leftrightarrow \uparrow \downarrow \emptyset \varnothing \therefore \because f\circ g 90^\circ 45\degree p\wedge q\vee\neg r\lnot s A\oplus B\otimes C\setminus D \supset \supseteq \simeq \cong \ll \gg \ast \star \triangle \angle \vdots \ddots \nmid \sim$",
+        }
+        sheets = {
+            "prob": (
+                "```markdown\n# 概率论速查\n## 1. 条件与贝叶斯\n- 公式：$$P(A|B)=\\frac{P(A\\cap B)}{P(B)}$$\n"
+                "易错：条件概率 $P(A|B)$ 与 $P(B|A)$ 不可混用。\n"
+                "1、期望：$\\displaystyle E[X]=\\sum\\limits_i x_i p_i$\n"
+                "2、方差：$D(X) = E[X^2] - (E[X])^2 \\geqslant 0$\n"
+                "3、收敛：$X_n \\xrightarrow{P} X$，$X_n \\xrightarrow{d} X$\n"
+                "---\n"
+                "## 2. 常见分布\n| 分布 | 期望 | 方差 |\n| --- | --- | --- |\n"
+                "| 正态 | $\\mu$ | $\\sigma^2$ |\n| 指数 | $1/\\lambda$ | $1/\\lambda^2$ |\n"
+                "```"
+            ),
+            "calc": (
+                "<think>整理微积分</think>\n好的，整理如下：\n# 高等数学微积分\n"
+                "## 一、极限与微分\n"
+                "#### 重要极限\n"
+                "$$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1$$，其中 $x \\neq 0$。\n"
+                "$$\\boxed{\\int_a^b f(x)\\,dx = F(b)-F(a)}$$\n"
+                "$$\\iint_D f(x,y)\\,dx\\,dy + \\oint_C P\\,dx+Q\\,dy$$\n"
+                "\\begin{align}f'(x)&=\\sec^2 x - \\csc^2 x\\\\g'(x)&=\\sinh x + \\cosh x\\end{align}\n"
+                "祝你高分！\n"
+            ).replace("\\begin{align}", "$$\\begin{align}").replace("\\end{align}", "\\end{align}$$"),
+            "linalg": (
+                "# 线性代数\n## 第一章 矩阵与空间\n"
+                "- 秩与零度：$\\rank(A)+\\dim(\\ker A)=n$\n"
+                "- 迹与特征值：$\\tr(A)=\\sum\\limits_{i=1}^n \\lambda_i$\n"
+                "- 分块矩阵：$$\\begin{array}{c|c}A&B\\\\C&D\\end{array}$$\n"
+                "- 向量与正交：$\\bm{x}^T \\bm{y}=0 \\iff \\bm{x} \\perp \\bm{y}$，$\\boldsymbol{\\alpha}\\in\\mathbb{R}^n$\n"
+                "> 注意：矩阵乘法一般不满足交换律，即 $AB \\neq BA$。\n"
+                "| 性质 | 说明 |\n| --- | --- |\n| 对称 | $A^T=A$<br>特征值为实数 |\n"
+            ),
+            "discrete": (
+                "# 离散数学与算法\n## 1. 逻辑与集合\n"
+                "• 摩根律：$\\neg(p\\wedge q)\\equiv \\lnot p\\vee\\neg q$\n"
+                "• 集合：$\\emptyset=\\varnothing$，$A\\setminus B$，$A\\oplus B$\n"
+                "• 推导：$p\\Longrightarrow q$，$\\therefore q$，$\\because p$\n"
+                "## 2. 数论与最优化\n"
+                "（1）同余：$a\\equiv b\\pmod{m}$，$a\\nmid b$\n"
+                "（2）最优解：$\\theta^*=\\argmin_\\theta \\mathcal{L}(\\theta)$，$\\limsup_{n\\to\\infty} a_n \\geqslant \\liminf_{n\\to\\infty} a_n$\n"
+                "（3）复杂度：$T(n)=\\underbrace{c+\\cdots+c}_{\\log n}=O(\\log n)$\n"
+                "（4）三角形：$\\triangle ABC$ 中 $\\angle A=60^\\circ$，$\\frac12 ab\\sin C$\n"
+            ),
+        }
+        res = self._run_js({"norm_md": {**cases, **sheets}})
+        for key, html in res.items():
+            with self.subTest(case=key):
+                self.assertNotIn('<code class="raw">', html, f"raw math leak in {key}: {html}")
+                self.assertNotIn("####", html, key)
+                self.assertNotIn("&lt;br&gt;", html, key)
+        self.assertIn('<mrow class="boxed">', res["box_brace"])
+        self.assertIn('<mtable class="aligned"', res["envs"])
+        self.assertIn('<mtable class="array"', res["envs"])
+        self.assertIn("font-weight:bold", res["bold_accents"])
+        self.assertIn("<munder>", res["ops"])
+        self.assertIn("<munderover>", res["hints"])
+        for sheet_key in sheets:
+            self.assertNotIn("<p>&gt;", res[sheet_key], sheet_key)
+            self.assertNotIn("<p>```", res[sheet_key], sheet_key)
+
+    def test_v120_ui_and_controls_present(self):
+        for token in (
+            'id="copy-ai-prompt"', 'id="paste-ai"', 'id="rescue"',
+            'id="print-tip"', 'id="mathml-banner"', 'id="copy-fallback"',
+            '<option value="9">宽松 9mm</option>', '看示例',
+            '你的笔记（直接贴 AI 回复或改示例）', 'scaleDisplayMath',
+            'replaceEditorText', 'selectSectionByIndex', 'h2.numbered::before',
+        ):
+            self.assertIn(token, self.html, token)

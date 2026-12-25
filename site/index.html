@@ -43,6 +43,29 @@ textarea.dragging { border-color: #00877e; background: #eef7f5; }
 .editor-meta button:hover { background: #e3f5f0; }
 .hint { color: #536a7b; font-size: 12px; }
 .preview { min-width: 0; min-height: 0; }
+[hidden] { display: none !important; }
+.ai-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 16px; background: #fff8e6; border-bottom: 1px solid #edd294; color: #714800; font-size: 12px; }
+.ai-banner button { font-size: 12px; padding: 3px 9px; }
+.ai-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 9px; background: #eef7f5; border: 1px solid #cfe4df; border-radius: 8px; font-size: 12px; }
+.ai-bar span { color: #244a47; font-weight: 600; margin-right: auto; }
+.ai-bar button { font-size: 12px; padding: 5px 10px; }
+.ai-primary { background: #00776e; color: white; border-color: #00776e; }
+.ai-primary:hover { background: #005d56; border-color: #005d56; }
+#paste-ai { color: #00645d; border-color: #86b9b3; }
+.ai-toast { font-size: 12px; color: #00645d; background: #f2fbf8; border: 1px solid #cfe4df; border-radius: 6px; padding: 5px 9px; }
+.copy-fallback { background: #fff9ee; border: 1px solid #e7c98f; border-radius: 8px; padding: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.copy-fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #7c4d00; font-weight: 600; }
+.copy-fallback-head button { font-size: 11px; padding: 2px 7px; }
+.copy-fallback textarea { flex: none; font-size: 11px; line-height: 1.4; padding: 6px; background: white; }
+.rescue { margin: 0 22px 8px; padding: 8px 11px; border-radius: 8px; background: #fff5f5; border: 1px solid #f0baba; color: #7f1d1d; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.rescue.warn-only { background: #fff8eb; border-color: #f0d090; color: #7c4d00; }
+.rescue-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.rescue-row button { font-size: 12px; padding: 3px 8px; border-radius: 5px; }
+.rescue-chip { background: white; border-color: #e4a3a3; color: #8c1d1d; font-weight: 500; }
+.rescue-chip:hover { background: #fee2e2; border-color: #c81e1e; }
+.rescue-action { color: #00645d; border-color: #86b9b3; background: white; }
+.rescue-action.warn { color: #7c4d00; border-color: #d9b060; }
+.print-tip { font-size: 12px; color: #8c4f00; background: #fff8e6; border-radius: 5px; padding: 2px 7px; }
 .status { padding: 13px 22px; }
 #usage { color: #00665c; font-weight: 600; }
 #usage.over { color: #ac1b20; }
@@ -65,15 +88,25 @@ p:has(+ .display) { break-after: avoid; -webkit-column-break-after: avoid; }
 h1 { column-span: all; font-size: 1.75em; margin: 0 0 .45em; border-bottom: 1.6pt solid; padding-bottom: .28em; }
 h2 { font-size: 1.22em; border-bottom: .7pt solid; padding-bottom: .1em; }
 h2::before { counter-increment: chapter; content: counter(chapter, decimal-leading-zero); margin-right: .45em; color: var(--accent); font: bold .9em ui-monospace, monospace; }
+h2.numbered::before { content: none; }
 h3 { font-size: 1.08em; }
-p, ul, ol, table, pre, .display, .diagram, .card { margin: .38em 0; }
+hr.rule { border: 0; border-top: .5pt solid #c8d3da; margin: .45em 0; }
+.bw hr.rule { border-top-color: black; }
+.quote { margin: .38em 0; padding: .24em .48em; border-left: 2pt solid var(--accent); background: var(--tint); color: #1b3348; }
+.quote p { margin: .18em 0; }
+.quote > :first-child { margin-top: 0; }
+.quote > :last-child { margin-bottom: 0; }
+.quote.trap { border-left-color: var(--warn); background: transparent; border-top: .5pt solid var(--warn); border-right: .5pt solid var(--warn); border-bottom: .5pt solid var(--warn); }
+.bw .quote { color: black; background: white; }
+.boxed { border: .65pt solid currentColor; padding: .08em .22em; }
+p, ul, ol, table, pre, blockquote, .display, .diagram, .card { margin: .38em 0; }
 ul, ol { padding-left: 1.6em; }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; vertical-align: top; border: .55pt solid var(--ink); padding: .18em .32em; }
 th, .route, .formula { background: var(--tint); }
 code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; tab-size: 4; }
 pre { padding-left: .5em; border-left: 1.4pt solid var(--ink); }
-.card, .diagram, .display, pre, table, tr, li { break-inside: avoid; -webkit-column-break-inside: avoid; }
+.card, .diagram, .display, pre, blockquote, table, tr, li { break-inside: avoid; -webkit-column-break-inside: avoid; }
 .card, .diagram { border: .65pt solid var(--accent); padding: .36em .5em; }
 .card > :last-child { margin-bottom: 0; }
 .card header { color: var(--accent); font-weight: bold; }
@@ -100,6 +133,9 @@ math[display=block] { margin: .35em auto; }
   #paper, #paper-back { box-shadow: 0 3px 14px #18314826; }
   #paper-back { margin-top: 8mm; }
   #paper-back.over, #paper.over { outline: 3px solid #cb2626; }
+  .sheet h2 { cursor: pointer; }
+  .sheet h2:hover { text-decoration: underline dotted; }
+  code.raw.flash { outline: 2px solid #d97706; background: #fef3c7; border-radius: 2px; }
   @media (max-width: 760px) {
     body { height: auto; }
     .mobile-note { display: block; padding: 4px 8px; background: #eef7f5; color: #3d6660; font-size: 11px; text-align: center; }
@@ -112,6 +148,7 @@ math[display=block] { margin: .35em auto; }
 @page { size: A4 portrait; margin: 0; }
 @media print {
   .toolbar, .editor, .status { display: none; }
+  .rescue, .ai-banner, #print-tip { display: none !important; }
   .workspace, .preview, .canvas { display: block; margin: 0; padding: 0; overflow: visible; }
   #frame { width: auto !important; height: auto !important; margin: 0; }
   #papers { transform: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -134,7 +171,7 @@ math[display=block] { margin: .35em auto; }
     <div class="group" id="pages" role="group" aria-label="页数">
       <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
     </div>
-    <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option></select></label>
+    <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option><option value="9">宽松 9mm</option></select></label>
     <label>字号 <input type="range" id="font" min="6.5" max="9.5" step="0.1" value="8.5"><output id="size" for="font"></output></label>
     <button id="fit">自动缩放到 1 页</button>
     <label><input type="checkbox" id="bw">黑白高对比</label>
@@ -142,20 +179,38 @@ math[display=block] { margin: .35em auto; }
   </div>
 </div>
 <div class="mobile-note">手机端可先预览和改稿，正式排版打印建议用电脑浏览器打开</div>
+<div id="mathml-banner" class="ai-banner" role="alert" hidden>
+  <span>当前浏览器内核可能不完整支持原生数学公式排版，建议换用新版 Chrome / Edge / Safari 打开。</span>
+  <button type="button" id="mathml-banner-close">知道了</button>
+</div>
 <div class="workspace">
   <aside class="editor">
-    <div class="caption"><b>学科模板</b><span>切换保留本次编辑</span></div>
-    <div class="templates" role="group" aria-label="学科模板">
+    <div class="ai-bar">
+      <span>不会 Markdown？</span>
+      <button type="button" id="copy-ai-prompt" class="ai-primary">复制给 AI 的整理指令</button>
+      <button type="button" id="paste-ai">粘贴并自动排好</button>
+    </div>
+    <div id="ai-toast" class="ai-toast" role="status" aria-live="polite" hidden></div>
+    <div id="copy-fallback" class="copy-fallback" hidden>
+      <div class="copy-fallback-head">
+        <span>自动复制被浏览器限制，请按 Ctrl+C / ⌘C 复制：</span>
+        <button type="button" id="copy-fallback-close">关闭</button>
+      </div>
+      <textarea id="copy-fallback-text" readonly rows="5"></textarea>
+    </div>
+    <div class="caption"><b>看示例</b><span>切换保留本次编辑</span></div>
+    <div class="templates" role="group" aria-label="看示例">
       <button aria-pressed="true">概率 / 微积分</button>
       <button aria-pressed="false">计算机网络</button>
       <button aria-pressed="false">法学 / 管理</button>
     </div>
-    <div class="caption"><label for="source"><b>Markdown 编辑</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="import-md">导入 .md</button><input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden><button type="button" id="export-md">导出 .md</button><button type="button" id="reset-template">恢复默认</button></span></div>
+    <div class="caption"><label for="source"><b>你的笔记（直接贴 AI 回复或改示例）</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="import-md">导入 .md</button><input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden><button type="button" id="export-md">导出 .md</button><button type="button" id="reset-template">恢复默认</button></span></div>
     <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
-    <div class="hint">用 # 分节，$…$ 或 \(…\) 写公式，:::trap 标记易错点。双面时先排满正面再排背面，也可单独一行写 === 强制翻到背面。支持把 .md / .txt 文件拖进编辑区。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
+    <div class="hint">直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
   </aside>
   <div class="preview">
-    <div class="caption status"><b>A4 预览</b><output id="usage" aria-live="polite"></output></div>
+    <div class="caption status"><b>A4 预览</b><span id="print-tip" class="print-tip" hidden></span><output id="usage" aria-live="polite"></output></div>
+    <div id="rescue" class="rescue" hidden></div>
     <div class="canvas">
       <div id="frame"><main id="papers">
         <div id="paper"><div class="area"><div class="sheet"></div></div></div>
@@ -355,12 +410,30 @@ const alphabets = {
 };
 const symbols = new Map(Object.entries({
   propto:"∝", mp:"∓", ldots:"…", perp:"⊥", parallel:"∥", vert:"|", Vert:"‖",
-  le:"≤", leq:"≤", ge:"≥", geq:"≥", ne:"≠", neq:"≠", approx:"≈", equiv:"≡", sim:"∼",
-  times:"×", div:"÷", pm:"±", cdot:"⋅", infty:"∞", partial:"∂", nabla:"∇", to:"→",
-  rightarrow:"→", leftarrow:"←", implies:"⇒", iff:"⇔", cap:"∩", cup:"∪", in:"∈", notin:"∉",
-  subset:"⊂", subseteq:"⊆", forall:"∀", exists:"∃", dots:"…", cdots:"⋯", mid:"∣",
+  le:"≤", leq:"≤", leqslant:"≤", ge:"≥", geq:"≥", geqslant:"≥", ne:"≠", neq:"≠",
+  approx:"≈", equiv:"≡", sim:"∼", simeq:"≃", cong:"≅", ll:"≪", gg:"≫",
+  times:"×", div:"÷", pm:"±", cdot:"⋅", ast:"∗", star:"⋆", infty:"∞", partial:"∂", nabla:"∇",
+  to:"→", rightarrow:"→", leftarrow:"←", longrightarrow:"→", longleftarrow:"←",
+  leftrightarrow:"↔", uparrow:"↑", downarrow:"↓", mapsto:"↦", longmapsto:"↦",
+  implies:"⇒", Rightarrow:"⇒", Leftarrow:"⇐", Longrightarrow:"⇒",
+  iff:"⇔", Leftrightarrow:"⇔", Longleftrightarrow:"⇔",
+  cap:"∩", cup:"∪", setminus:"∖", oplus:"⊕", otimes:"⊗",
+  in:"∈", notin:"∉", nmid:"∤", mid:"∣", subset:"⊂", subseteq:"⊆", supset:"⊃", supseteq:"⊇",
+  emptyset:"∅", varnothing:"∅", wedge:"∧", vee:"∨", neg:"¬", lnot:"¬",
+  forall:"∀", exists:"∃", therefore:"∴", because:"∵",
+  circ:"∘", degree:"°", triangle:"△", angle:"∠",
+  dots:"…", ldots:"…", cdots:"⋯", vdots:"⋮", ddots:"⋱",
   "%":"%", "&":"&amp;", "|":"‖", ",":" ", ";":" ", quad:" "
 }));
+const largeOps = new Map(Object.entries({
+  sum:"∑", prod:"∏", int:"∫", iint:"∬", iiint:"∭", oint:"∮",
+  bigcup:"⋃", bigcap:"⋂", bigvee:"⋁", bigwedge:"⋀"
+}));
+const limitOps = new Set(["lim", "sup", "inf", "liminf", "limsup", "argmin", "argmax"]);
+const layoutHints = new Set(["displaystyle", "textstyle", "scriptstyle"]);
+const scriptLimitHints = new Set(["limits", "nolimits"]);
+const bigDelims = new Set(["big", "Big", "bigg", "Bigg", "bigl", "bigr", "Bigl", "Bigr", "biggl", "biggr", "Biggl", "Biggr"]);
+const operatorPattern = /^(sin|cos|tan|sec|csc|cot|sinh|cosh|tanh|arctan|arcsin|arccos|log|ln|lg|exp|det|min|max|Pr|arg|gcd|mod|Var|Cov|E|deg|dim|ker|rank|tr|sup|inf|liminf|limsup|argmin|argmax|sgn|diag)$/;
 
 function mathML(source, display) {
   const n = display || source.startsWith("\\(") ? 2 : 1;
@@ -384,6 +457,12 @@ function mathML(source, display) {
     const body = row(["}"]);
     take("}");
     return body;
+  }
+  function arg() {
+    if (peek() === "{") return group();
+    const tok = peek();
+    if (tok && /^\d[\d.]/.test(tok)) tokens.splice(i, 1, tok[0], tok.slice(1));
+    return atom();
   }
   function rawText() {
     take("{");
@@ -427,29 +506,50 @@ function mathML(source, display) {
         if (token === "\\{") open++;
         if (token === "\\}" && !--open) return true;
       }
-      if (token === "\\left" || token === "\\right") {
+      if (token === "\\left" || token === "\\right" || (token[0] === "\\" && bigDelims.has(token.slice(1)))) {
         while (/^\s+$/.test(tokens[j + 1])) j++;
         j++; // Skip the delimiter, which may itself be a brace.
       }
     }
     return false;
   }
+  function consumeArraySpec() {
+    take("{");
+    let depth = 1;
+    const aligns = [];
+    while (depth > 0) {
+      const tok = take();
+      if (tok === "{") depth++;
+      else if (tok === "}") depth--;
+      else if (depth === 1) {
+        for (const ch of tok) {
+          if (ch === "l") aligns.push("left");
+          else if (ch === "c") aligns.push("center");
+          else if (ch === "r") aligns.push("right");
+        }
+      }
+    }
+    return aligns;
+  }
   function matrix() {
     take("{");
     let name = "";
     while (peek() !== "}") name += take();
     take("}");
-    const fences = {matrix:"", bmatrix:"[]", pmatrix:"()", vmatrix:"||", Bmatrix:"{}", Vmatrix:"‖‖", cases:"{", aligned:"", "align*":""};
+    const fences = {matrix:"", bmatrix:"[]", pmatrix:"()", vmatrix:"||", Bmatrix:"{}", Vmatrix:"‖‖", cases:"{", aligned:"", "align*":"", align:"", array:""};
     if (!Object.hasOwn(fences, name)) invalid();
-    const aligned = name === "aligned" || name === "align*";
+    const aligned = name === "aligned" || name === "align*" || name === "align";
+    const isArray = name === "array";
+    const arrayAligns = isArray ? consumeArraySpec() : [];
     let rows = "", cells = "", width = 0, count = 0;
     while (true) {
-      cells += "<mtd>" + row(["&", "\\\\", "\\end"], aligned) + "</mtd>";
+      const cellAttr = isArray ? ` style="text-align:${arrayAligns[count] || "center"}"` : "";
+      cells += `<mtd${cellAttr}>` + row(["&", "\\\\", "\\end"], aligned || isArray) + "</mtd>";
       count++;
       const sep = take();
       if (sep === "&") continue;
       // A case may omit its condition. Matrix rows must have equal widths.
-      if (name !== "cases" && !aligned && width && count !== width) invalid();
+      if (name !== "cases" && !aligned && !isArray && width && count !== width) invalid();
       width = count;
       rows += "<mtr>" + cells + "</mtr>";
       if (sep === "\\end") break;
@@ -464,6 +564,7 @@ function mathML(source, display) {
     for (const letter of name) take(letter);
     take("}");
     if (aligned) return `<mtable class="aligned" displaystyle="true">${rows}</mtable>`;
+    if (isArray) return `<mtable class="array">${rows}</mtable>`;
     const table = "<mtable>" + rows + "</mtable>";
     if (name === "cases") return `<mrow class="cases"><mo stretchy="true">{</mo>${table}</mrow>`;
     const pair = fences[name];
@@ -486,6 +587,8 @@ function mathML(source, display) {
       return "<mo>" + escapeHTML(t === "-" ? "−" : t) + "</mo>";
     }
     const cmd = t.slice(1);
+    if (layoutHints.has(cmd) || scriptLimitHints.has(cmd)) return "";
+    if (bigDelims.has(cmd)) return sizedDelimiter();
     if (greek.has(cmd)) return identifier(greek.get(cmd));
     if (symbols.has(cmd)) return "<mo>" + symbols.get(cmd) + "</mo>";
     if (spaces.has(cmd)) return `<mspace width="${spaces.get(cmd)}"/>`;
@@ -495,42 +598,62 @@ function mathML(source, display) {
       take("\\right");
       return "<mrow>" + open + inner + sizedDelimiter() + "</mrow>";
     }
-    if (Object.hasOwn(alphabets, cmd)) {
+    if (Object.hasOwn(alphabets, cmd) || cmd === "bm" || cmd === "boldsymbol") {
       const outer = font;
-      font = cmd;
-      const body = atom();
+      font = (cmd === "bm" || cmd === "boldsymbol") ? "mathbf" : cmd;
+      const body = arg();
       font = outer;
       return body;
     }
-    if (/^[dt]?frac$/.test(cmd)) return "<mfrac>" + group() + group() + "</mfrac>";
+    if (/^[dt]?frac$/.test(cmd)) return "<mfrac>" + arg() + arg() + "</mfrac>";
     if (cmd === "underset" || cmd === "overset") {
       const tag = cmd === "underset" ? "munder" : "mover";
       const script = group();
       return `<${tag}>${group()}${script}</${tag}>`;
     }
+    if (cmd === "underbrace") return `<munder>${group()}<mo stretchy="true">⏟</mo></munder>`;
+    if (cmd === "overbrace") return `<mover>${group()}<mo stretchy="true">⏞</mo></mover>`;
+    if (cmd === "boxed") return `<mrow class="boxed">${group()}</mrow>`;
+    if (cmd === "xrightarrow") {
+      if (peek() === "[") {
+        take("[");
+        const below = row(["]"]);
+        take("]");
+        return `<munderover><mo stretchy="true">→</mo>${below}${group()}</munderover>`;
+      }
+      return `<mover><mo stretchy="true">→</mo>${group()}</mover>`;
+    }
+    if (cmd === "pmod")
+      return `<mrow><mspace width=".5em"/><mo>(</mo><mi mathvariant="normal">mod</mi><mspace width=".22em"/>${arg()}<mo>)</mo></mrow>`;
+    if (cmd === "tag") {
+      if (peek() === "*") take();
+      return `<mspace width="1em"/><mtext>(${rawText()})</mtext>`;
+    }
     if (cmd === "binom")
-      return `<mrow><mo>(</mo><mfrac linethickness="0">${group()}${group()}</mfrac><mo>)</mo></mrow>`;
+      return `<mrow><mo>(</mo><mfrac linethickness="0">${arg()}${arg()}</mfrac><mo>)</mo></mrow>`;
     if (cmd === "sqrt") {
-      if (peek() !== "[") return "<msqrt>" + group() + "</msqrt>";
+      if (peek() !== "[") return "<msqrt>" + arg() + "</msqrt>";
       take("[");
       const index = row(["]"]);
       take("]");
-      return "<mroot>" + group() + index + "</mroot>";
+      return "<mroot>" + arg() + index + "</mroot>";
     }
     if (cmd === "begin") return matrix();
-    if (/^(sum|prod|int|lim)$/.test(cmd)) {
-      const op = {sum:"∑", prod:"∏", int:"∫", lim:"lim"}[cmd];
-      return `<mo movablelimits="false">${op}</mo>`;
+    if (largeOps.has(cmd)) return `<mo movablelimits="false">${largeOps.get(cmd)}</mo>`;
+    if (limitOps.has(cmd)) return `<mo movablelimits="false">${cmd}</mo>`;
+    if (operatorPattern.test(cmd)) return `<mi mathvariant="normal">${cmd}</mi>`;
+    if (/^(bar|hat|vec|tilde|dot|ddot|widehat|widetilde)$/.test(cmd)) {
+      const accents = {bar:"¯", hat:"^", vec:"→", tilde:"~", dot:"˙", ddot:"¨", widehat:"^", widetilde:"~"};
+      const stretchy = cmd === "widehat" || cmd === "widetilde" ? ' stretchy="true"' : "";
+      return "<mover>" + arg() + `<mo${stretchy}>${accents[cmd]}</mo></mover>`;
     }
-    if (/^(sin|cos|tan|arctan|arcsin|arccos|log|ln|exp|det|min|max|Pr|arg|gcd|mod|Var|Cov|E)$/.test(cmd))
-      return `<mi mathvariant="normal">${cmd}</mi>`;
-    if (/^(bar|hat|vec|tilde)$/.test(cmd))
-      return "<mover>" + atom() + "<mo>" + {bar:"¯", hat:"^", vec:"→", tilde:"~"}[cmd] + "</mo></mover>";
-    if (cmd === "overline") return "<mover>" + atom() + '<mo stretchy="true">¯</mo></mover>';
+    if (cmd === "overline") return "<mover>" + arg() + '<mo stretchy="true">¯</mo></mover>';
     if (cmd === "operatorname") {
       if (peek() === "*") take();
       return `<mi mathvariant="normal">${rawText()}</mi>`;
     }
+    if (cmd === "textbf")
+      return '<mtext style="font-weight:bold">' + rawText().replace(/^\s+|\s+$/g, "\u00a0") + "</mtext>";
     // MathML trims edge spaces, so \text{ if } needs non-breaking ones.
     if (cmd === "text" || cmd === "mathrm")
       return "<mtext>" + rawText().replace(/^\s+|\s+$/g, "\u00a0") + "</mtext>";
@@ -539,14 +662,21 @@ function mathML(source, display) {
   function row(stops, allowEmpty = false) {
     let parts = "";
     while (peek() && !stops.includes(peek())) {
-      const large = /^\\(sum|prod|int|lim)$/.test(peek()) || (peek() === "\\operatorname" && tokens[i + 1] === "*");
+      const nextTok = peek();
+      if (nextTok.startsWith("\\") && layoutHints.has(nextTok.slice(1))) { take(); continue; }
+      const nextCmd = nextTok.startsWith("\\") ? nextTok.slice(1) : "";
+      const large = largeOps.has(nextCmd) || limitOps.has(nextCmd) ||
+        nextCmd === "underbrace" || nextCmd === "overbrace" ||
+        (nextTok === "\\operatorname" && tokens[i + 1] === "*");
       let base = atom(), sub = "", sup = "";
+      while (peek() && peek().startsWith("\\") && scriptLimitHints.has(peek().slice(1))) take();
       while (peek() === "_" || peek() === "^") {
         const mark = take();
         if (/^\d[\d.]/.test(peek())) tokens.splice(i, 1, tokens[i][0], tokens[i].slice(1));
         if (mark === "_" && !sub) sub = atom();
         else if (mark === "^" && !sup) sup = atom();
         else invalid();
+        while (peek() && peek().startsWith("\\") && scriptLimitHints.has(peek().slice(1))) take();
       }
       if (sub || sup) {
         const tag = "m" + (sub ? (large ? "under" : "sub") : "") + (sup ? (large ? "over" : "sup") : "");
@@ -566,11 +696,177 @@ function mathML(source, display) {
   }
 }
 
+function normalizeAI(raw) {
+  let text = String(raw ?? "").replace(/[\u200B\u200C\u200D\uFEFF]/g, "").replace(/\r\n?/g, "\n");
+  // Strip <think>...</think> blocks only outside fenced code blocks.
+  const thinkLines = text.split("\n");
+  const segs = [];
+  let buf = [], inFence = null;
+  for (const ln of thinkLines) {
+    const t = ln.trim();
+    const fm = t.match(/^(`{3,}|~{3,})/);
+    if (!inFence && fm) {
+      if (buf.length) { segs.push({code: false, text: buf.join("\n")}); buf = []; }
+      inFence = fm[1];
+      buf.push(ln);
+    } else if (inFence && new RegExp("^" + inFence[0] + "{" + inFence.length + ",}\\s*$").test(t)) {
+      buf.push(ln);
+      segs.push({code: true, text: buf.join("\n")});
+      buf = [];
+      inFence = null;
+    } else {
+      buf.push(ln);
+    }
+  }
+  if (buf.length) segs.push({code: !!inFence, text: buf.join("\n")});
+  text = segs.map(s => s.code ? s.text : s.text.replace(/<think\b[^>]*>[\s\S]*?<\/think>/gi, "")).join("\n");
+
+  const leadingChat = [
+    /^好的[，,！!。、\s]?.*(?:整理如下|汇总如下|总结如下|速查.*如下|笔记如下|内容如下)[：:]?$/,
+    /^(?:以下|下面)是.*(?:速查|笔记|总结|汇总|整理|复习).*[：:]?$/,
+    /^(?:没问题|当然可以|好的)[，,！!。]?\s*(?:我?(?:已|已经)?(?:为你|帮你|给你)?)?.*(?:如下|版本)[：:]?$/,
+    /^(?:请查收|这是整理好的).*[：:]?$/
+  ];
+  const trailingChat = [
+    /^祝你.*(?:顺利|成功|高分|好运|加油|通过)[！!。~～]*$/,
+    /^如需.*(?:告诉我|随时说|再找我|联系我|补充|调整|精简|扩展)[！!。~～]*$/,
+    /^如果(?:你)?(?:还|需|有).*(?:告诉我|随时|再问|补充|调整|精简)[！!。~～]*$/,
+    /^希望.*(?:对你有帮助|有帮助|顺利)[！!。~～]*$/,
+    /^有(?:任何)?问题.*(?:随时问|告诉我)[！!。~～]*$/
+  ];
+  function stripEdgeChitchat(str) {
+    const arr = str.split("\n");
+    while (arr.length && !arr[0].trim()) arr.shift();
+    while (arr.length && leadingChat.some(re => re.test(arr[0].trim()))) {
+      arr.shift();
+      while (arr.length && !arr[0].trim()) arr.shift();
+    }
+    while (arr.length && !arr[arr.length - 1].trim()) arr.pop();
+    while (arr.length && trailingChat.some(re => re.test(arr[arr.length - 1].trim()))) {
+      arr.pop();
+      while (arr.length && !arr[arr.length - 1].trim()) arr.pop();
+    }
+    return arr.join("\n");
+  }
+
+  text = stripEdgeChitchat(text);
+  // Unwrap a single outer ```markdown / ```md / ~~~markdown / ~~~md fence (even if unclosed).
+  let lines = text.split("\n");
+  const outer = lines[0]?.trim().match(/^(`{3,}|~{3,})\s*(?:markdown|md)\s*$/i);
+  if (outer) {
+    const ch = outer[1][0], len = outer[1].length;
+    const innerOpen = new RegExp("^" + ch + "{" + len + ",}\\s*\\S+");
+    const innerClose = new RegExp("^" + ch + "{" + len + ",}\\s*$");
+    let depth = 1, closedAt = -1;
+    for (let k = 1; k < lines.length; k++) {
+      const ln = lines[k].trim();
+      if (innerOpen.test(ln)) depth++;
+      else if (innerClose.test(ln)) {
+        depth--;
+        if (depth === 0) { closedAt = k; break; }
+      }
+    }
+    if (closedAt === -1) {
+      lines = lines.slice(1);
+      text = stripEdgeChitchat(lines.join("\n"));
+    } else if (lines.slice(closedAt + 1).every(ln => !ln.trim())) {
+      lines = lines.slice(1, closedAt);
+      text = stripEdgeChitchat(lines.join("\n"));
+    }
+  }
+
+  // Line-by-line normalization outside fenced code blocks and multi-line display math.
+  const out = [];
+  let fence = null, inDisplay = null;
+  const spacedMath = /(^|[^\\])\$[ \t]+([^$\n]+?)[ \t]+\$(?!\d)/g;
+  const splitDisplayTokens = /(`[^`]+`|\$\$(?:\\[^\n]|[^\\\n$]+|\$(?!\$))+\$\$|\\\[(?:\\(?![\[\]])[^\\\n]|[^\\\n])+\\\])/g;
+  function normalizeSpacesInDollar(line) {
+    return line.split(/(`[^`]+`|\$\$[^$\n]+\$\$)/g).map((seg, idx) => {
+      if (idx % 2 === 1) return seg;
+      return seg.replace(spacedMath, (full, pre, inner) => {
+        const trimmed = inner.trim();
+        if (!trimmed || !/[\\^_=<>+\-/]/.test(trimmed)) return full;
+        if (/[元块美元人民币]/.test(trimmed)) return full;
+        if (/^\d[\d,.]*\s*[-/]\s*$/.test(trimmed)) return full;
+        return pre + "$" + trimmed + "$";
+      });
+    }).join("");
+  }
+
+  for (const rawLine of text.split("\n")) {
+    const trimmed = rawLine.trim();
+    const fm = trimmed.match(/^(`{3,}|~{3,})/);
+    if (fence) {
+      out.push(rawLine);
+      if (new RegExp("^" + fence[0] + "{" + fence.length + ",}\\s*$").test(trimmed)) fence = null;
+      continue;
+    }
+    if (!inDisplay && fm) {
+      fence = fm[1];
+      out.push(rawLine);
+      continue;
+    }
+    if (inDisplay) {
+      out.push(rawLine);
+      if ((inDisplay === "$$" && trimmed.endsWith("$$")) || (inDisplay === "\\[" && trimmed.endsWith("\\]"))) {
+        inDisplay = null;
+      }
+      continue;
+    }
+    if (trimmed === "$$" || (trimmed.startsWith("$$") && !trimmed.slice(2).includes("$$"))) {
+      inDisplay = "$$";
+      out.push(rawLine);
+      continue;
+    }
+    if (trimmed === "\\[" || (trimmed.startsWith("\\[") && !trimmed.includes("\\]"))) {
+      inDisplay = "\\[";
+      out.push(rawLine);
+      continue;
+    }
+
+    // Split inline/list display math $$...$$ and \[...\] onto their own lines (protecting inline code).
+    const parts = rawLine.split(splitDisplayTokens);
+    const hasInlineDisplay = parts.some((p, idx) => idx % 2 === 1 && (p.startsWith("$$") || p.startsWith("\\[")));
+    if (hasInlineDisplay) {
+      let current = "";
+      for (let k = 0; k < parts.length; k++) {
+        const p = parts[k];
+        if (!p) continue;
+        if (k % 2 === 1 && (p.startsWith("$$") || p.startsWith("\\["))) {
+          if (current.trim()) out.push(normalizeSpacesInDollar(current.replace(/[ \t]+$/, "")));
+          current = "";
+          out.push(p);
+        } else {
+          let chunk = p;
+          if (k > 0 && parts[k - 1] && (parts[k - 1].startsWith("$$") || parts[k - 1].startsWith("\\["))) {
+            chunk = chunk.replace(/^[，,；;。.\s]+/, "");
+          }
+          current += chunk;
+        }
+      }
+      if (current.trim()) out.push(normalizeSpacesInDollar(current.trimEnd()));
+      continue;
+    }
+
+    let line = normalizeSpacesInDollar(rawLine);
+    // Normalize Chinese numbered/bullet lists while keeping headings untouched.
+    if (!/^\s*#{1,6}\s/.test(line)) {
+      line = line.replace(/^(\s*)(?:([•·]|\((\d+)\))\s+|(?:（(\d+)）|(\d+)、)\s*)/, (_, indent, _m, pNum, cNum, dNum) => {
+        const num = cNum || pNum || dNum;
+        return indent + (num ? `${num}. ` : "- ");
+      });
+    }
+    out.push(line);
+  }
+  return out.join("\n");
+}
+
 const inlineMathPattern = String.raw`\$(?!\s)(?!\d[\d,.]*\s*[，。；、：！？）】》\u3400-\u9fff])(?:\\.|[^$\\])*?(?:\\.|[^\s$\\])\$(?!\d)`;
 // A nested opener or backtick ends the attempt, so an unclosed \( cannot swallow later formulas or code.
 const parenMathPattern = String.raw`\\\((?:\\(?![()]).|[^\\\x60\n])*\\\)`;
 const escapedSlash = String.raw`\\\\(?=[()\[\]])`;
 const displayMath = /^(\\\[(?:\\(?![\[\]])[^]|[^\\])*\\\])(.*)$/s;
+const dollarDisplayMath = /^(\$\$(?:\\[^\n]|[^\\\n$]+|\$(?!\$))+\$\$)(.*)$/s;
 const spans = new RegExp(["`[^`]+`", String.raw`\\\$`, escapedSlash, parenMathPattern, inlineMathPattern].join("|"), "g");
 const cellTokens = new RegExp(["`[^`]+`", escapedSlash, parenMathPattern, inlineMathPattern, String.raw`\\\||\\\$|.`].join("|"), "g");
 function inline(text) {
@@ -585,6 +881,16 @@ function inline(text) {
     .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(\S(?:[^*]*?\S)?)\*/g, "<em>$1</em>")
     .replace(/\0/g, () => saved[index++]);
+}
+
+function inlineCell(text) {
+  const parts = [""];
+  const tokens = text.match(/`[^`]+`|\\\((?:\\(?![()]).|[^\\\x60\n])*\\\)|\$(?!\s)[^$\n]*?\$|<br\s*\/?>|[^`<$\\]+|./gi) || [];
+  for (const tok of tokens) {
+    if (/^<br\s*\/?>$/i.test(tok)) parts.push("");
+    else parts[parts.length - 1] += tok;
+  }
+  return parts.map(part => inline(part)).join("<br>");
 }
 
 function cells(text) {
@@ -623,18 +929,21 @@ function diagram(kind, lines) {
 function markdown(text) {
   const lines = text.split(/\r?\n/);
   const items = /^([-+*]|\d+[.)])\s+(.+)$/;
-  // A plain --- stays text: AI answers use it as a divider between sections.
+  // A plain --- renders as a subtle rule, never a pagebreak.
   const pageBreak = /^(={3,}|---page---|<!--\s*pagebreak\s*-->)$/i;
-  const boundary = /^(#{1,3}\s+|:::|`{3,}|~{3,}|={3,}$|---page---$|<!--\s*pagebreak\s*-->$)/i;
+  const dividerRule = /^(?:-{3,}|\*{3,})$/;
+  const alreadyNumbered = /^\s*(?:\d+[.、．\s]|[一二三四五六七八九十]+[、.．]|第[\d一二三四五六七八九十]+[章节部分].)/;
+  const boundary = /^(#{1,6}\s+|:::|`{3,}|~{3,}|={3,}$|---page---$|<!--\s*pagebreak\s*-->$)/i;
   let html = "", cards = 0, i = 0;
   while (i < lines.length) {
     const line = lines[i++].trim();
     if (!line) continue;
     const fence = line.match(/^(`{3,}|~{3,})/);
-    const heading = line.match(/^(#{1,3})\s+(.+)/);
+    const heading = line.match(/^(#{1,6})\s+(.+)/);
     const card = line.match(/^:::(route|trap|formula)(?:\s+(.+))?$/);
     const graph = line.match(/^:::(fork|flow|seq|exchange)$/);
     const item = line.match(items);
+    const autoTrap = !cards && line.match(/^(?:易错|易错点|避坑)[：:]\s*(.+)$/);
     if (fence) {
       const start = i;
       const closeFence = new RegExp("^" + fence[1][0] + "{" + fence[1].length + ",}\\s*$");
@@ -643,9 +952,16 @@ function markdown(text) {
       if (i < lines.length) i++;
     } else if (pageBreak.test(line)) {
       html += '<hr class="pagebreak">';
+    } else if (dividerRule.test(line)) {
+      html += '<hr class="rule">';
     } else if (line.startsWith("$$")) {
-      if (line.length > 4 && line.endsWith("$$")) {
+      const inlineMatch = line.length > 4 && line.match(dollarDisplayMath);
+      if (line.length > 4 && line.endsWith("$$") && (!inlineMatch || !inlineMatch[2].trim())) {
         html += '<div class="display">' + mathML(line, true) + '</div>';
+      } else if (inlineMatch && inlineMatch[2].trim()) {
+        html += '<div class="display">' + mathML(inlineMatch[1], true) + '</div>';
+        const tail = inlineMatch[2].trim().replace(/^[，,]\s*/, "");
+        if (tail) html += "<p>" + inline(tail) + "</p>";
       } else if (line.length <= 4 && line.endsWith("$$") && line !== "$$") {
         html += '<div class="display"><code class="raw">' + escapeHTML(line) + '</code></div>';
       } else {
@@ -694,8 +1010,24 @@ function markdown(text) {
         : '<pre class="raw">' + escapeHTML(lines.slice(start - 1, i + 1).join("\n")) + '</pre>';
       i++;
     } else if (heading) {
-      const tag = "h" + heading[1].length;
-      html += `<${tag}>${inline(heading[2])}</${tag}>`;
+      const level = Math.min(3, heading[1].length);
+      const cls = level === 2 && alreadyNumbered.test(heading[2]) ? ' class="numbered"' : "";
+      html += `<h${level}${cls}>${inline(heading[2])}</h${level}>`;
+    } else if (/^>(?:\s|$)/.test(line)) {
+      const quoteLines = [line.replace(/^>\s?/, "")];
+      while (i < lines.length && /^>(?:\s|$)/.test(lines[i].trim())) {
+        quoteLines.push(lines[i++].trim().replace(/^>\s?/, ""));
+      }
+      const rawQuote = quoteLines.join("\n").trim();
+      const isTrap = /^(?:易错|注意|坑|避坑|⚠)/.test(rawQuote);
+      const paras = quoteLines.reduce((acc, ln) => {
+        if (!ln.trim()) { if (acc[acc.length - 1].length) acc.push([]); }
+        else acc[acc.length - 1].push(ln);
+        return acc;
+      }, [[]]).filter(p => p.length).map(p => "<p>" + p.map(ln => inline(ln)).join("<br>") + "</p>").join("");
+      html += `<blockquote class="quote${isTrap ? " trap" : ""}">${paras}</blockquote>`;
+    } else if (autoTrap) {
+      html += `<section class="card trap"><header>易错提醒</header><p>${inline(autoTrap[1])}</p></section>`;
     } else if (item) {
       const ordered = /^\d/.test(item[1]);
       const tag = ordered ? "ol" : "ul";
@@ -711,12 +1043,12 @@ function markdown(text) {
     } else if (line.includes("|") && lines[i]?.includes("|") &&
                cells(lines[i]).every(c => /^:?-+:?$/.test(c)) && cells(lines[i]).length === cells(line).length) {
       const head = cells(line);
-      html += "<table><thead><tr>" + head.map(c => "<th>" + inline(c) + "</th>").join("") + "</tr></thead><tbody>";
+      html += "<table><thead><tr>" + head.map(c => "<th>" + inlineCell(c) + "</th>").join("") + "</tr></thead><tbody>";
       i++;
       while (lines[i]?.includes("|")) {
         const row = cells(lines[i]);
         if (row.length !== head.length) break;
-        html += "<tr>" + row.map(c => "<td>" + inline(c) + "</td>").join("") + "</tr>";
+        html += "<tr>" + row.map(c => "<td>" + inlineCell(c) + "</td>").join("") + "</tr>";
         i++;
       }
       html += "</tbody></table>";
@@ -803,6 +1135,7 @@ function loadState() {
     }
     if (["1", "2"].includes(saved.pages)) setPages(saved.pages);
     if (["5", "7"].includes(saved.pad)) setPad(saved.pad);
+    if (saved.pad === "9") setPad("9");
     const parsedFont = Number(saved.font);
     if (saved.font !== undefined && Number.isFinite(parsedFont) &&
         parsedFont >= Number(font.min) && parsedFont <= Number(font.max)) {
@@ -856,15 +1189,28 @@ function paginate() {
   split(lo);
 }
 
+function scaleDisplayMath(face) {
+  for (const m of face.sheet.querySelectorAll(".display math")) {
+    if (!m.style || !m.parentElement) continue;
+    m.style.fontSize = "";
+    const maxW = m.parentElement.clientWidth;
+    if (!maxW) continue;
+    const width = Math.max(m.scrollWidth || 0, m.getBoundingClientRect ? m.getBoundingClientRect().width : 0);
+    if (width <= maxW + 1) continue;
+    const ratio = Math.max(0.72, (maxW / width) * 0.98);
+    m.style.fontSize = Math.round(ratio * 100) + "%";
+  }
+}
+
 function overflow() {
-  return activeFaces().map(problem).filter(Boolean).join("；");
+  return activeFaces().map(face => { scaleDisplayMath(face); return problem(face); }).filter(Boolean).join("；");
 }
 
 function problem(face) {
   const {name, sheet, area} = face;
   if (tooTall(face)) return duplex() ? `${name}已超页，请精简内容` : "已超 1 页，请精简内容";
   if (sheet.scrollWidth > area.clientWidth ||
-      [...sheet.querySelectorAll("p, li, header, .display, td, th, .diagram, h1, h2, h3, pre, code, table")].some(
+      [...sheet.querySelectorAll("p, li, header, .display, td, th, .diagram, h1, h2, h3, pre, code, table, blockquote")].some(
         el => el.scrollWidth > el.clientWidth + 1))
     return (duplex() ? name : "") + "内容超出栏宽，请拆分长公式或减少栏数";
   return "";
@@ -883,6 +1229,8 @@ function measure() {
   for (const face of activeFaces()) face.paper.classList.toggle("over", !!problem(face));
   printButton.disabled = !!message;
   printButton.title = message || "打印或存为 A4 PDF（弹窗中请选「实际大小」）";
+  if (typeof updatePrintTip === "function") updatePrintTip(message);
+  if (typeof updateRescue === "function") updateRescue(message);
 }
 
 function autoFit() {
@@ -1000,6 +1348,334 @@ new ResizeObserver(([entry]) => {
   scalePreview();
 }).observe(document.querySelector(".canvas"));
 if (!loadState()) source.value = drafts[0];
+
+const aiToast = document.getElementById("ai-toast");
+const copyFallback = document.getElementById("copy-fallback");
+const copyFallbackText = document.getElementById("copy-fallback-text");
+const rescueBar = document.getElementById("rescue");
+const printTip = document.getElementById("print-tip");
+const mathmlBanner = document.getElementById("mathml-banner");
+let toastTimer = null;
+
+function showToast(msg) {
+  aiToast.textContent = msg;
+  aiToast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { aiToast.hidden = true; }, 4500);
+}
+
+async function copyText(text, okMsg) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      showToast(okMsg);
+      return true;
+    }
+  } catch {}
+  try {
+    const tmp = document.createElement("textarea");
+    tmp.value = text;
+    tmp.setAttribute("readonly", "");
+    tmp.style.position = "fixed";
+    tmp.style.left = "-9999px";
+    document.body.appendChild(tmp);
+    tmp.select();
+    const ok = document.execCommand("copy");
+    tmp.remove();
+    if (ok) {
+      showToast(okMsg);
+      return true;
+    }
+  } catch {}
+  copyFallbackText.value = text;
+  copyFallback.hidden = false;
+  copyFallbackText.focus();
+  copyFallbackText.select();
+  return false;
+}
+
+document.getElementById("copy-fallback-close").onclick = () => { copyFallback.hidden = true; };
+document.getElementById("mathml-banner-close").onclick = () => { mathmlBanner.hidden = true; };
+
+function buildAIPrompt() {
+  const target = duplex() ? "2 页（双面，约 5000 字）" : "1 页（单面，约 2500 字）";
+  return [
+    `请把下面发给你的复习资料整理成允许携带的 A4 考场速查纸，目标篇幅：${target}。`,
+    "输出要求：",
+    "1. 把全部内容放进一个 ```markdown 代码块里，不要在代码块前后写寒暄或解释。",
+    "2. 用 `#` 写总标题，用 `##` 分章，用 `###` 写小节。",
+    "3. 行内公式用 `$...$`，重要公式单独成行用 `$$...$$`，每条核心公式都写清适用条件和符号含义。",
+    "4. 易错点单独成行，用 `易错：...` 开头；对比内容用紧凑的 Markdown 表格。",
+    "5. 删除重复举例和空话，但不要删核心公式与前提条件；不确定的结论请标明「待核对」。",
+    "",
+    "以下是我的资料：",
+    "（粘贴你的教材/课件/笔记到这里）"
+  ].join("\n");
+}
+
+function replaceEditorText(text) {
+  source.focus();
+  source.select();
+  let ok = false;
+  try { ok = document.execCommand("insertText", false, text); } catch {}
+  if (!ok) source.value = text;
+  render();
+}
+
+function insertEditorText(text) {
+  source.focus();
+  let ok = false;
+  try { ok = document.execCommand("insertText", false, text); } catch {}
+  if (!ok) {
+    const s = source.selectionStart, e = source.selectionEnd;
+    source.value = source.value.slice(0, s) + text + source.value.slice(e);
+    source.selectionStart = source.selectionEnd = s + text.length;
+  }
+  render();
+}
+
+document.getElementById("copy-ai-prompt").onclick = () => {
+  copyText(buildAIPrompt(), "已复制整理指令，粘贴给 DeepSeek / ChatGPT / Kimi / 豆包即可");
+};
+
+document.getElementById("paste-ai").onclick = async () => {
+  let clip = "";
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      clip = await navigator.clipboard.readText();
+    }
+  } catch {}
+  if (!clip || !clip.trim()) {
+    source.focus();
+    showToast("请直接按 Ctrl+V / ⌘V 粘贴");
+    return;
+  }
+  replaceEditorText(normalizeAI(clip));
+  autoFit();
+  showToast("已自动清洗并排好，按 Ctrl+Z / ⌘Z 可撤销");
+};
+
+source.addEventListener("paste", event => {
+  const plain = event.clipboardData?.getData("text/plain");
+  if (!plain) return;
+  const cleaned = normalizeAI(plain);
+  event.preventDefault();
+  if (!source.value.trim() || source.value === originals[active]) {
+    replaceEditorText(cleaned);
+    autoFit();
+    if (cleaned !== plain) showToast("已自动整理 AI 格式并缩放到合适字号，按 Ctrl+Z / ⌘Z 可撤销");
+  } else {
+    insertEditorText(cleaned);
+    if (cleaned !== plain) showToast("已自动整理粘贴内容的 AI 格式");
+  }
+});
+
+function getSectionsInSource() {
+  const raw = source.value;
+  const lines = raw.split(/\r?\n/);
+  const starts = [];
+  let offset = 0, inFence = null;
+  for (let idx = 0; idx < lines.length; idx++) {
+    const ln = lines[idx];
+    const trimmed = ln.trim();
+    const fm = trimmed.match(/^(`{3,}|~{3,})/);
+    if (inFence) {
+      if (new RegExp("^" + inFence[0] + "{" + inFence.length + ",}\\s*$").test(trimmed)) inFence = null;
+    } else if (fm) {
+      inFence = fm[1];
+    } else if (/^##\s+/.test(trimmed)) {
+      starts.push({title: trimmed.replace(/^##\s+/, "").trim(), line: idx, start: offset});
+    } else if (/^#\s+/.test(trimmed) && starts.length) {
+      starts[starts.length - 1].end = offset;
+    }
+    offset += ln.length + (raw[offset + ln.length] === "\r" ? 2 : 1);
+  }
+  for (let k = 0; k < starts.length; k++) {
+    if (starts[k].end === undefined) {
+      starts[k].end = k + 1 < starts.length ? starts[k + 1].start : raw.length;
+    }
+  }
+  return starts;
+}
+
+function selectSectionByIndex(idx) {
+  const sections = getSectionsInSource();
+  const sec = sections[idx];
+  if (!sec) return;
+  source.focus();
+  source.setSelectionRange(sec.start, sec.end);
+  const lineCount = Math.max(1, source.value.split("\n").length);
+  const targetScroll = (sec.line / lineCount) * source.scrollHeight - source.clientHeight * 0.25;
+  source.scrollTop = Math.max(0, targetScroll);
+}
+
+papers.addEventListener("click", event => {
+  const h2 = event.target.closest(".sheet h2");
+  if (!h2) return;
+  const allH2 = activeFaces().flatMap(f => [...f.sheet.querySelectorAll("h2")]);
+  const idx = allH2.indexOf(h2);
+  if (idx >= 0) selectSectionByIndex(idx);
+});
+
+function updatePrintTip(message) {
+  if (!message && Number(font.value) < 7.2) {
+    printTip.textContent = "字号偏小，建议先试印 1 张确认清晰度；打印选「实际大小」";
+    printTip.hidden = false;
+  } else {
+    printTip.hidden = true;
+  }
+}
+
+function updateRescue(message) {
+  const rawNodes = activeFaces().flatMap(f => [...f.sheet.querySelectorAll("code.raw")]);
+  if (!message && !rawNodes.length) {
+    rescueBar.hidden = true;
+    rescueBar.replaceChildren();
+    return;
+  }
+  rescueBar.hidden = false;
+  rescueBar.classList.toggle("warn-only", !message && rawNodes.length > 0);
+  const frag = document.createDocumentFragment();
+
+  if (message) {
+    const srcSections = getSectionsInSource();
+    const heights = new Map();
+    let totalH = 0, secIdx = -1;
+    for (const face of activeFaces()) {
+      for (const child of face.sheet.children) {
+        if (child.matches("h2")) secIdx++;
+        const rects = child.getClientRects ? [...child.getClientRects()] : [];
+        const h = rects.length
+          ? rects.reduce((sum, r) => sum + r.height, 0)
+          : (child.getBoundingClientRect ? child.getBoundingClientRect().height : (child.offsetHeight || 0));
+        if (secIdx >= 0 && h > 0) {
+          heights.set(secIdx, (heights.get(secIdx) || 0) + h);
+          totalH += h;
+        }
+      }
+    }
+    const ranked = [...heights.entries()]
+      .map(([idx, h]) => ({
+        idx,
+        title: (srcSections[idx]?.title || `第 ${idx + 1} 节`).slice(0, 12),
+        pct: totalH ? Math.round((h / totalH) * 100) : 0
+      }))
+      .sort((a, b) => b.pct - a.pct)
+      .slice(0, 3);
+    const overPct = Math.max(
+      0,
+      ...activeFaces().map(f => Math.ceil((100 * f.sheet.scrollHeight) / f.area.clientHeight) - 100)
+    );
+
+    const row = document.createElement("div");
+    row.className = "rescue-row";
+    const lead = document.createElement("strong");
+    lead.textContent = overPct > 0
+      ? `放不下（约超出 ${overPct}%）` + (ranked.length ? "· 最占地方：" : "")
+      : "内容超出栏宽" + (ranked.length ? "· 最占地方：" : "");
+    row.appendChild(lead);
+
+    for (const item of ranked) {
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "rescue-chip";
+      chip.textContent = `${item.title} ${item.pct}%`;
+      chip.title = "点击在左侧选中该小节，按 Delete 可删除（支持 Ctrl+Z 撤销）";
+      chip.onclick = () => selectSectionByIndex(item.idx);
+      row.appendChild(chip);
+    }
+
+    if (!duplex()) {
+      const btn2p = document.createElement("button");
+      btn2p.type = "button";
+      btn2p.className = "rescue-action";
+      btn2p.textContent = "改用双面 2 页";
+      btn2p.onclick = () => {
+        setPages("2");
+        autoFit();
+        scalePreview();
+        saveState();
+      };
+      row.appendChild(btn2p);
+    }
+
+    const btnShrink = document.createElement("button");
+    btnShrink.type = "button";
+    btnShrink.className = "rescue-action";
+    btnShrink.textContent = "复制 AI 瘦身指令";
+    btnShrink.onclick = () => {
+      const focusNames = ranked.map(r => `${r.title}（占 ${r.pct}%）`).join("、") || "篇幅最长的小节";
+      const goal = overPct > 0
+        ? `当前超出 A4 页面约 ${overPct}%，请整体精简约 ${Math.min(45, overPct + 8)}%`
+        : "当前有公式或表格超出栏宽，请把过长的单行公式改成多行 aligned 或简化表格文字";
+      const prompt = [
+        `请帮我精简下面这份允许携带的 A4 考场速查纸，放入一个 \`\`\`markdown 代码块返回。`,
+        `目标：${goal}。`,
+        `优先精简最占篇幅的小节：${focusNames}。`,
+        "硬性要求：保留全部核心公式、适用条件与易错提示，只删重复示例、口水话和冗余修饰。",
+        "",
+        "当前内容：",
+        source.value
+      ].join("\n");
+      copyText(prompt, "已复制 AI 瘦身指令，发给 AI 后把结果粘贴回来即可");
+    };
+    row.appendChild(btnShrink);
+    frag.appendChild(row);
+  }
+
+  if (rawNodes.length) {
+    const row = document.createElement("div");
+    row.className = "rescue-row";
+    const lead = document.createElement("strong");
+    lead.textContent = `有 ${rawNodes.length} 处公式没认出来（已标橙）`;
+    row.appendChild(lead);
+
+    const btnLocate = document.createElement("button");
+    btnLocate.type = "button";
+    btnLocate.className = "rescue-action warn";
+    btnLocate.textContent = "定位到第一处";
+    btnLocate.onclick = () => {
+      const first = rawNodes[0];
+      first.scrollIntoView({behavior: "smooth", block: "center"});
+      first.classList.add("flash");
+      setTimeout(() => first.classList.remove("flash"), 1600);
+    };
+    row.appendChild(btnLocate);
+
+    const btnFix = document.createElement("button");
+    btnFix.type = "button";
+    btnFix.className = "rescue-action warn";
+    btnFix.textContent = "复制 AI 修复指令";
+    btnFix.onclick = () => {
+      const uniq = [...new Set(rawNodes.map(n => n.textContent.trim()).filter(Boolean))];
+      const prompt = [
+        "下面几条公式在离线 MathML 排版器里未能识别。请只把它们改写成简单标准的 LaTeX（用 $...$ 或 $$...$$，不要用自定义宏或冷门环境），并给出逐条对照：",
+        "",
+        ...uniq.map((s, idx) => `${idx + 1}. \`${s}\``)
+      ].join("\n");
+      copyText(prompt, "已复制公式修复指令");
+    };
+    row.appendChild(btnFix);
+    frag.appendChild(row);
+  }
+
+  rescueBar.replaceChildren(frag);
+}
+
+// Check native MathML fraction layout once on startup.
+(function checkMathMLSupport() {
+  try {
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;font-size:20px";
+    probe.innerHTML = "<math><mfrac><mi>a</mi><mi>b</mi></mfrac></math><math><mrow><mi>a</mi></mrow></math>";
+    document.body.appendChild(probe);
+    const [m1, m2] = probe.children;
+    const ok = m1.getBoundingClientRect().height > m2.getBoundingClientRect().height + 1;
+    probe.remove();
+    if (!ok) mathmlBanner.hidden = false;
+  } catch {}
+})();
+
 render(false);
 document.fonts.ready.then(measure);
 </script>

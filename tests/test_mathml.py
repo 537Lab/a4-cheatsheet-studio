@@ -177,7 +177,7 @@ class MathMLTests(unittest.TestCase):
     def test_safe_whole_formula_fallback(self):
         for source in (
             r"$x^2+\begin{pmatrix}1&2\\3&4\end{pmatrix}$",
-            "\\[\n\\begin{align}x&=1\\\\y&=2\\end{align}\n\\]",
+            "\\[\n\\begin{unknownenv}x&=1\\\\y&=2\\end{unknownenv}\n\\]",
             r"$\sqrt{x}+\bad{<script>alert('oops')</script>}$",
             r"$\frac{a}{\unknown{b}}$", r"$x_{a$", r"$x_1_2$", r"$x^$",
             r"$\frac{a}$", r"$\sqrt[3{x}$", r"$(x]$", r"$x)$", r"$\left(x\right]$",
@@ -255,7 +255,7 @@ $$\invalid$$
         source = r""":::formula 正例与回退
 条件　$x>0$。**$\frac{1}{x}+\custom{a_b}$**
 $$
-\begin{align}a&=b\end{align}
+\begin{unknownenv}a&=b\end{unknownenv}
 $$
 :::"""
         with tempfile.TemporaryDirectory() as folder:
@@ -268,7 +268,7 @@ $$
             report = json.loads(proc.stdout)
             entries = report["unsupported_math"]
             self.assertEqual([item["source"] for item in entries], [
-                r"$\frac{1}{x}+\custom{a_b}$", "$$\n\\begin{align}a&=b\\end{align}\n$$",
+                r"$\frac{1}{x}+\custom{a_b}$", "$$\n\\begin{unknownenv}a&=b\\end{unknownenv}\n$$",
             ])
             self.assertIn("unsupported_math", report["warnings"][0])
             html = dst.read_text(encoding="utf-8")
@@ -281,3 +281,43 @@ $$
             proc = subprocess.run(args + ["--math=off"], capture_output=True, text=True, check=True)
             self.assertNotIn("unsupported_math", json.loads(proc.stdout))
             self.assertEqual(dst.read_text(encoding="utf-8"), render_html(parse_markdown(source)))
+
+    def test_v120_ai_latex_expansion_python(self):
+        formulas = [
+            (r"\frac12+\dfrac13+\sqrt2+\sqrt[3]8", "mfrac", "2"),
+            (r"\displaystyle\sum\limits_{i=1}^n x_i", "munderover", "∑"),
+            (r"\textstyle\int\nolimits_0^1 f(x)\,dx", "munderover", "∫"),
+            (r"\bigl(\frac{a}{b}\bigr)+\Big[x\Big]+\bigg\{y\bigg\}+\Bigg|z\Bigg|", "mfrac", "|"),
+            (r"\bm{x}+\boldsymbol{\alpha}+\textbf{加粗}", "mtext", "加粗"),
+            (r"\dot{x}+\ddot{y}+\widehat{AB}+\widetilde{C}", "mover", "˙"),
+            (r"\boxed{E=mc^2}", "menclose", "E"),
+            (r"\underbrace{a+b}_{n}+\overbrace{c+d}^{m}", "munder", "⏟"),
+            (r"x_n\xrightarrow{d}x", "mover", "→"),
+            (r"x_n\xrightarrow[\text{弱}]{P}x", "munderover", "弱"),
+            (r"a\equiv b\pmod{n}", "mi", "mod"),
+            (r"a=b\tag{1}", "mtext", "(1)"),
+            (r"a=b\tag*{*}", "mtext", "(*)"),
+            (r"\begin{align}x&=1\\y&=2\end{align}", "mtable", "y"),
+            (r"\begin{array}{l|c|r}a&b&c\\d&e&f\end{array}", "mtable", "f"),
+            (r"\sec x+\csc x+\cot x+\sinh x+\cosh x+\tanh x+\lg x", "mi", "tanh"),
+            (r"\deg f+\dim V+\ker T+\rank A+\tr A+\sgn x+\diag(a,b)", "mi", "diag"),
+            (r"\sup_x f+\inf_x g+\liminf_n a_n+\limsup_n b_n", "munder", "limsup"),
+            (r"\argmin_\theta L+\argmax_\theta L", "munder", "argmax"),
+            (r"\iint_D f+\iiint_\Omega g+\oint_C h+\bigcup_i A_i+\bigcap_i B_i+\bigvee_i p_i+\bigwedge_i q_i", "munder", "∮"),
+            (r"x\leqslant y\geqslant z", "mo", "≤"),
+            (r"P\Rightarrow Q\Leftarrow R\Leftrightarrow S\Longrightarrow T\Longleftrightarrow U", "mo", "⇔"),
+            (r"a\longrightarrow b\longleftarrow c\mapsto d\longmapsto e\leftrightarrow f\uparrow g\downarrow h", "mo", "↦"),
+            (r"\emptyset=\varnothing,\;\therefore a\because b", "mo", "∵"),
+            (r"f\circ g,\;90^\circ,\;45\degree", "mo", "°"),
+            (r"p\wedge q\vee\neg r\lnot s,\;A\oplus B\otimes C\setminus D", "mo", "⊕"),
+            (r"A\supset B\supseteq C,\;x\simeq y\cong z,\;a\ll b\gg c", "mo", "≅"),
+            (r"x\ast y\star z,\;\triangle ABC,\;\angle A,\;\vdots\;\ddots,\;a\nmid b,\;X\sim N", "mo", "∤"),
+        ]
+        for tex, tag, glyph in formulas:
+            with self.subTest(tex=tex):
+                errors = []
+                xml = render_math(f"${tex}$", errors)
+                self.assertEqual(errors, [], f"failed: {tex} -> {errors}")
+                root = ET.fromstring(xml)
+                self.assertIsNotNone(root.find(".//" + NS + tag), f"missing <{tag}> in {xml}")
+                self.assertIn(glyph, "".join(root.itertext()))
