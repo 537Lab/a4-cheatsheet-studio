@@ -14,15 +14,23 @@ button:hover { border-color: #007a71; }
 button:focus-visible, textarea:focus-visible { outline: 2px solid #00877e; outline-offset: -2px; }
 button[aria-pressed=true] { color: #00645d; background: #e3f5f0; border-color: #58ac9e; }
 button:disabled { cursor: not-allowed; opacity: .55; }
-.toolbar, .brand, .tools, .tools label, .group, .caption, .templates { display: flex; align-items: center; }
-.toolbar { background: white; border-bottom: 1px solid #cbd6dd; padding: 13px 20px; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.brand { gap: 10px; font-size: 18px; font-weight: 750; }
-.brand svg { width: 34px; height: 38px; }
+.toolbar, .brand, .actions, .tools, .toolbar label, .group, .caption, .templates { display: flex; align-items: center; }
+/* Two fixed rows: output actions beside the brand, paper settings below. */
+.toolbar { background: white; border-bottom: 1px solid #cbd6dd; justify-content: space-between; flex-wrap: wrap; font-size: 13px; }
+.brand { gap: 10px; font-size: 17px; font-weight: 750; padding: 8px 20px; }
+.brand svg { width: 27px; height: 30px; }
 .brand small { font-size: 11px; color: #00756b; border: 1px solid #b3d6d2; padding: 1px 5px; border-radius: 4px; }
-.tools { gap: 18px; flex-wrap: wrap; font-size: 13px; }
-.tools label { gap: 6px; }
-.group button { border-radius: 0; padding-inline: 10px; }
-.group button:first-child { border-radius: 7px 0 0 7px; }
+.actions { gap: 10px; padding: 8px 20px; }
+.actions label { margin-right: 8px; }
+.tools { flex: 1 0 100%; gap: 8px 18px; flex-wrap: wrap; padding: 6px 20px; background: #f6f9fa; border-top: 1px solid #e3eaee; }
+.tools button, .tools select { padding-block: 4px; }
+.toolbar label { gap: 6px; }
+.group > span { margin-right: 6px; }
+.toolbar label, .group > span { color: #536a7b; white-space: nowrap; }
+.toolbar select, .toolbar output { color: #183148; }
+.tools .divider { width: 1px; height: 18px; background: #d5dfe5; }
+.group button { border-radius: 0; padding-inline: 10px; white-space: nowrap; }
+.group button:first-of-type { border-radius: 7px 0 0 7px; }
 .group button:last-child { border-radius: 0 7px 7px 0; }
 .group button + button { margin-left: -1px; }
 #font { width: 92px; }
@@ -74,15 +82,18 @@ textarea.dragging { border-color: #00877e; background: #eef7f5; }
 #paper-back, #paper { width: 210mm; height: 297mm; padding: 7mm; padding: var(--pad, 7mm); background: white; }
 #paper-back { display: none; }
 .duplex #paper-back { display: block; }
+.landscape #papers { width: 297mm; }
+.landscape #paper, .landscape #paper-back { width: 297mm; height: 210mm; }
 .area { height: 100%; }
 .pagebreak { display: none; }
 .sheet {
-  --ink: #0b3d5d; --accent: #00665d; --tint: #eaf4f2; --warn: #9d3a0b;
+  --ink: #0b3d5d; --accent: #00665d; --tint: #eaf4f2; --warn: #9d3a0b; --line: var(--ink);
   column-count: var(--cols, 3); column-gap: 3mm; column-rule: .5pt solid #c8d3da;
-  font: 8.5pt/1.36 Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font: 8.5pt/1.36 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: var(--leading, 1.36);
   font-variant-numeric: tabular-nums; color: #111b25; overflow-wrap: anywhere;
 }
 .bw .sheet { --ink: black; --accent: black; --warn: black; --tint: white; color: black; column-rule-color: black; font-weight: 600; }
+.compact { --leading: 1.2; --gap: .28em; }
 h1, h2, h3 { color: var(--ink); break-after: avoid; line-height: 1.25; margin: .4em 0 .22em; }
 p:has(+ .display) { break-after: avoid; -webkit-column-break-after: avoid; }
 h1 { column-span: all; font-size: 1.75em; margin: 0 0 .45em; border-bottom: 1.6pt solid; padding-bottom: .28em; }
@@ -99,10 +110,11 @@ hr.rule { border: 0; border-top: .5pt solid #c8d3da; margin: .45em 0; }
 .quote.trap { border-left-color: var(--warn); background: transparent; border-top: .5pt solid var(--warn); border-right: .5pt solid var(--warn); border-bottom: .5pt solid var(--warn); }
 .bw .quote { color: black; background: white; }
 .boxed { border: .65pt solid currentColor; padding: .08em .22em; }
-p, ul, ol, table, pre, blockquote, .display, .diagram, .card { margin: .38em 0; }
+.hl { color: inherit; background: #ffef9e; border-radius: .15em; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+p, ul, ol, table, pre, blockquote, .display, .diagram, .card { margin: var(--gap, .38em) 0; }
 ul, ol { padding-left: 1.6em; }
 table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; vertical-align: top; border: .55pt solid var(--ink); padding: .18em .32em; }
+th, td { text-align: left; vertical-align: top; border: .55pt solid var(--line); padding: .18em .32em; }
 th, .route, .formula { background: var(--tint); }
 code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; tab-size: 4; }
 pre { padding-left: .5em; border-left: 1.4pt solid var(--ink); }
@@ -125,6 +137,33 @@ math[display=block] { margin: .35em auto; }
 .aligned > mtr > mtd { text-align: right; padding-inline: 0; }
 .aligned > mtr > mtd:nth-child(even) { text-align: left; }
 .aligned > mtr > mtd:nth-child(odd):not(:first-child) { padding-left: 1em; }
+
+/* 彩色分章: render() tags every block with its chapter color, ch1 to ch5 in turn. */
+.theme-color .sheet { --ink: #123f66; --accent: #1b5a8c; --tint: #ecf3f9; --line: #9db8d0; --warn: #b42318; }
+.theme-color .ch2 { --ink: #0f4a43; --accent: #0f6b5f; --tint: #e8f4f1; --line: #93bdb5; }
+.theme-color .ch3 { --ink: #63400a; --accent: #8a5a0f; --tint: #fbf3e3; --line: #d6bb8a; }
+.theme-color .ch4 { --ink: #553556; --accent: #774c76; --tint: #f6eff5; --line: #c3a9c1; }
+.theme-color .ch5 { --ink: #6f2f20; --accent: #96452f; --tint: #fbf0eb; --line: #d9ab9c; }
+.theme-color h2 { border-top: 1.4pt solid var(--accent); border-bottom: 0; background: var(--tint); padding: .14em .4em .14em 0; break-inside: avoid; }
+.theme-color h2.numbered { padding-left: .4em; }
+.theme-color h2::before { background: var(--accent); color: white; padding: .22em .45em; }
+.theme-color li::marker { color: var(--accent); }
+.theme-color .card:not(.trap), .theme-color .diagram:not(.flow) { border-color: var(--line); }
+.theme-color .card:not(.trap) { border-left: 2pt solid var(--accent); }
+
+.bw .hl { background: none; border-radius: 0; border-bottom: 1.1pt solid black; padding: 0; }
+
+/* 手写底稿: 5 mm guide lines and full-height column frames to copy from by hand. */
+.theme-hand .sheet { --ink: #2b4560; --accent: #48667f; --tint: transparent; --line: #93a8bb; --warn: #8a4b2c; column-rule: 0; }
+.theme-hand .area {
+  --span: calc((100% + 3mm) / var(--cols, 3));
+  outline: .7pt solid #93a8bb; outline-offset: 1.5mm;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 calc(var(--span) - 1.62mm), #93a8bb calc(var(--span) - 1.62mm) calc(var(--span) - 1.38mm), transparent calc(var(--span) - 1.38mm) var(--span)),
+    repeating-linear-gradient(transparent 0 4.85mm, #dce6ef 4.85mm 5mm);
+}
+.theme-hand h1 { background: white; }
+.theme-hand .hl { background: none; border-radius: 0; border-bottom: .7pt dashed var(--accent); padding: 0; }
 @media screen {
   body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
   .workspace { display: grid; grid-template-columns: clamp(340px, 34vw, 610px) 1fr; flex: 1; min-height: 0; }
@@ -140,12 +179,13 @@ math[display=block] { margin: .35em auto; }
     body { height: auto; }
     .mobile-note { display: block; padding: 4px 8px; background: #eef7f5; color: #3d6660; font-size: 11px; text-align: center; }
     .workspace { display: block; }
-    .tools { gap: 10px; }
+    .tools { gap: 8px 10px; }
+    .actions { flex-wrap: wrap; padding-top: 0; }
+    .tools .divider { display: none; }
     .editor { height: 58vh; min-height: 320px; }
     .canvas { padding-inline: 10px; }
   }
 }
-@page { size: A4 portrait; margin: 0; }
 @media print {
   .toolbar, .editor, .status { display: none; }
   .rescue, .ai-banner, #print-tip { display: none !important; }
@@ -154,9 +194,11 @@ math[display=block] { margin: .35em auto; }
   #papers { transform: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   /* 297mm can round past the page edge, and the forced break would then add a third page. */
   .duplex #paper, .duplex #paper-back { height: 296.8mm; }
+  .landscape #paper, .landscape #paper-back { height: 209.8mm; }
   .duplex #paper { break-after: page; }
 }
 </style>
+<style id="page-orientation">@page { size: A4 portrait; margin: 0; }</style>
 </head>
 <body>
 <div class="toolbar">
@@ -164,18 +206,25 @@ math[display=block] { margin: .35em auto; }
     <svg viewBox="0 0 34 38" aria-hidden="true"><path fill="#0b4056" d="M2 1H23L32 10V37H2Z"/><path fill="#65d4bc" d="M23 1V10H32ZM8 10H18V13H8ZM8 18H26V20H8ZM8 23H16V31H8ZM19 23H26V31H19Z"/></svg>
     A4 速查工作台 <small>离线</small>
   </div>
+  <div class="actions">
+    <label>字号 <input type="range" id="font" min="6.5" max="9.5" step="0.1" value="8.5"><output id="size" for="font"></output></label>
+    <button id="fit">自动缩放到 1 页</button>
+    <button id="print">打印 / 存 PDF</button>
+  </div>
   <div class="tools">
+    <div class="group" id="orient" role="group" aria-label="纸张方向">
+      <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
+    </div>
     <div class="group" id="columns" role="group" aria-label="栏数">
-      <button aria-pressed="false" value="2">2 栏</button><button aria-pressed="true" value="3">3 栏</button><button aria-pressed="false" value="4">4 栏</button>
+      <span>栏数</span><button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button>
     </div>
     <div class="group" id="pages" role="group" aria-label="页数">
       <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
     </div>
+    <span class="divider"></span>
+    <label>主题 <select id="theme" autocomplete="off"><option value="color">彩色分章</option><option value="classic">经典学院蓝</option><option value="bw">黑白极锐</option><option value="hand">手写底稿</option></select></label>
+    <label>行距 <select id="leading" autocomplete="off"><option value="normal">标准</option><option value="compact">紧凑</option></select></label>
     <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option><option value="9">宽松 9mm</option></select></label>
-    <label>字号 <input type="range" id="font" min="6.5" max="9.5" step="0.1" value="8.5"><output id="size" for="font"></output></label>
-    <button id="fit">自动缩放到 1 页</button>
-    <label><input type="checkbox" id="bw">黑白高对比</label>
-    <button id="print">打印 / 存为 A4 PDF</button>
   </div>
 </div>
 <div class="mobile-note">手机端可先预览和改稿，正式排版打印建议用电脑浏览器打开</div>
@@ -206,13 +255,13 @@ math[display=block] { margin: .35em auto; }
     </div>
     <div class="caption"><label for="source"><b>你的笔记（直接贴 AI 回复或改示例）</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="import-md">导入 .md</button><input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden><button type="button" id="export-md">导出 .md</button><button type="button" id="reset-template">恢复默认</button></span></div>
     <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
-    <div class="hint">直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
+    <div class="hint">直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
   </aside>
   <div class="preview">
     <div class="caption status"><b>A4 预览</b><span id="print-tip" class="print-tip" hidden></span><output id="usage" aria-live="polite"></output></div>
     <div id="rescue" class="rescue" hidden></div>
     <div class="canvas">
-      <div id="frame"><main id="papers">
+      <div id="frame" class="theme-color"><main id="papers">
         <div id="paper"><div class="area"><div class="sheet"></div></div></div>
         <div id="paper-back"><div class="area"><div class="sheet"></div></div></div>
       </main></div>
@@ -236,7 +285,7 @@ $$P(A|B)=\frac{P(A\cap B)}{P(B)}$$
 若 $A_i$ 为有限正概率划分，且 $P(B)>0$，
 $$P(A_i|B)=\frac{P(B|A_i)P(A_i)}{\sum_j P(B|A_j)P(A_j)}$$
 :::trap 互斥与独立
-互斥看交集是否为空，独立看 $P(AB)=P(A)P(B)$。两个正概率事件互斥时必不独立。
+互斥看交集是否为空，独立看 $P(AB)=P(A)P(B)$。==两个正概率事件互斥时必不独立==。
 :::
 
 ## 分布与数字特征
@@ -247,7 +296,7 @@ $$P(A_i|B)=\frac{P(B|A_i)P(A_i)}{\sum_j P(B|A_j)P(A_j)}$$
 | 正态 $N(\mu,\sigma^2)$ | $\mu$ | $\sigma^2$ |
 
 - 方差 $D(X)=E(X^2)-[E(X)]^2$。
-- 若 $X,Y$ 独立，则 $D(X+Y)=D(X)+D(Y)$。
+- ==若 $X,Y$ 独立==，则 $D(X+Y)=D(X)+D(Y)$。
 - 标准化 $Z=(X-\mu)/\sigma$，要求 $\sigma>0$。
 
 :::formula 样本均值与方差
@@ -265,7 +314,7 @@ $$\bar{x}\pm z\frac{\sigma}{\sqrt{n}}$$
 - $\sin x\sim x$，$1-\cos x\sim x^2/2$
 - $\ln(1+x)\sim x$，$e^x-1\sim x$
 :::trap 相减时先展开
-首项抵消时要保留更高阶项，不能直接在差式里换成等价无穷小。
+首项抵消时要==保留更高阶项==，不能直接在差式里换成等价无穷小。
 :::
 | 函数 | 导数 |
 | --- | --- |
@@ -287,7 +336,7 @@ $$\int_0^1 x^n\,dx=\frac{1}{n+1}$$
 二阶偏导连续，在驻点计算 Hessian 矩阵。
 $$H=\begin{pmatrix}f_{xx}&f_{xy}\\f_{yx}&f_{yy}\end{pmatrix}$$
 - $\det H>0$，看 $f_{xx}$ 正取极小，负取极大。
-- $\det H<0$ 为鞍点。等于零需另判。`,
+- ==$\det H<0$ 为鞍点==。等于零需另判。`,
 String.raw`# 计算机网络 · 协议与报文
 ## 自顶向下封装
 :::flow
@@ -825,7 +874,8 @@ function normalizeAI(raw) {
     }
 
     // Split inline/list display math $$...$$ and \[...\] onto their own lines (protecting inline code).
-    const parts = rawLine.split(splitDisplayTokens);
+    // A highlight cannot wrap a display formula, so ==$$...$$== keeps only the formula.
+    const parts = rawLine.replace(/==\s*(\$\$[^$\n]+\$\$|\\\[[^\n]+?\\\])\s*==/g, "$1").split(splitDisplayTokens);
     const hasInlineDisplay = parts.some((p, idx) => idx % 2 === 1 && (p.startsWith("$$") || p.startsWith("\\[")));
     if (hasInlineDisplay) {
       let current = "";
@@ -880,6 +930,8 @@ function inline(text) {
   return escapeHTML(plain)
     .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(\S(?:[^*]*?\S)?)\*/g, "<em>$1</em>")
+    // A word character outside the marks means a comparison such as a==b, not a highlight.
+    .replace(/(^|[^=!\w])==([^\s=](?:(?:(?!==).)*?[^\s=])?)==(?![=\w])/g, '$1<mark class="hl">$2</mark>')
     .replace(/\0/g, () => saved[index++]);
 }
 
@@ -1069,12 +1121,15 @@ const faces = [["正面", "paper"], ["背面", "paper-back"]].map(([name, id]) =
 const font = document.getElementById("font");
 const pad = document.getElementById("pad");
 const fit = document.getElementById("fit");
-const bw = document.getElementById("bw");
+const theme = document.getElementById("theme");
+const leading = document.getElementById("leading");
+const pageStyle = document.getElementById("page-orientation");
 const exportMd = document.getElementById("export-md");
 const importFile = document.getElementById("import-file");
 const usage = document.getElementById("usage");
 const printButton = document.getElementById("print");
 const templates = document.querySelectorAll(".templates button");
+const orients = document.querySelectorAll("#orient button");
 const columns = document.querySelectorAll("#columns button");
 const pageButtons = document.querySelectorAll("#pages button");
 const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
@@ -1085,6 +1140,33 @@ let blocks = []; // Top-level elements of the rendered notes, in order.
 function currentCols() {
   const selected = [...columns].find(b => b.getAttribute("aria-pressed") === "true");
   return selected ? selected.value : "3";
+}
+
+function setCols(value) {
+  columns.forEach(b => b.setAttribute("aria-pressed", b.value === value));
+  frame.style.setProperty("--cols", value);
+}
+
+function landscape() {
+  return frame.classList.contains("landscape");
+}
+
+function setOrient(value) {
+  orients.forEach(b => b.setAttribute("aria-pressed", b.value === value));
+  frame.classList.toggle("landscape", value === "landscape");
+  pageStyle.textContent = `@page { size: A4 ${value}; margin: 0; }`;
+}
+
+function setTheme(value) {
+  theme.value = value;
+  frame.classList.toggle("theme-color", value === "color");
+  frame.classList.toggle("bw", value === "bw");
+  frame.classList.toggle("theme-hand", value === "hand");
+}
+
+function setLeading(value) {
+  leading.value = value;
+  frame.classList.toggle("compact", value === "compact");
 }
 
 function setPages(value) {
@@ -1104,11 +1186,13 @@ function saveState() {
       active,
       drafts,
       text: source.value,
+      orient: landscape() ? "landscape" : "portrait",
       cols: currentCols(),
       pages: duplex() ? "2" : "1",
       pad: pad.value,
+      leading: leading.value,
       font: font.value,
-      bw: bw.checked
+      theme: theme.value
     }));
   } catch {}
 }
@@ -1128,11 +1212,12 @@ function loadState() {
       active = saved.active;
     }
     if (typeof saved.text === "string") drafts[active] = saved.text;
-    if (["2", "3", "4"].includes(String(saved.cols))) {
-      const colVal = String(saved.cols);
-      columns.forEach(b => b.setAttribute("aria-pressed", b.value === colVal));
-      frame.style.setProperty("--cols", colVal);
-    }
+    // v1 saved untouched examples too. They differ from today's only by the == marks.
+    if (saved.theme === undefined) originals.forEach((text, idx) => {
+      if (drafts[idx] === text.replaceAll("==", "")) drafts[idx] = text;
+    });
+    if (["portrait", "landscape"].includes(saved.orient)) setOrient(saved.orient);
+    if (["2", "3", "4", "5"].includes(String(saved.cols))) setCols(String(saved.cols));
     if (["1", "2"].includes(saved.pages)) setPages(saved.pages);
     if (["5", "7"].includes(saved.pad)) setPad(saved.pad);
     if (saved.pad === "9") setPad("9");
@@ -1141,10 +1226,9 @@ function loadState() {
         parsedFont >= Number(font.min) && parsedFont <= Number(font.max)) {
       font.value = String(parsedFont);
     }
-    if (typeof saved.bw === "boolean") {
-      bw.checked = saved.bw;
-      frame.classList.toggle("bw", saved.bw);
-    }
+    if (["normal", "compact"].includes(saved.leading)) setLeading(saved.leading);
+    if (["color", "classic", "bw", "hand"].includes(saved.theme)) setTheme(saved.theme);
+    else if (saved.bw === true) setTheme("bw"); // The v1 high-contrast checkbox.
     templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === active));
     source.value = drafts[active];
     return true;
@@ -1257,6 +1341,11 @@ function render(persist = true) {
   const rendered = document.createElement("template");
   rendered.innerHTML = markdown(source.value);
   blocks = [...rendered.content.children];
+  let chapter = 0;
+  for (const block of blocks) {
+    if (block.matches("h2")) chapter++;
+    if (chapter) block.classList.add("ch" + ((chapter - 1) % 5 + 1));
+  }
   measure();
   if (persist) saveState();
 }
@@ -1269,10 +1358,17 @@ templates.forEach((button, index) => {
     render();
   };
 });
+orients.forEach(button => {
+  button.onclick = () => {
+    setOrient(button.value);
+    measure();
+    scalePreview();
+    saveState();
+  };
+});
 columns.forEach(button => {
   button.onclick = () => {
-    columns.forEach(b => b.setAttribute("aria-pressed", b === button));
-    frame.style.setProperty("--cols", button.value);
+    setCols(button.value);
     measure();
     saveState();
   };
@@ -1295,8 +1391,13 @@ font.oninput = () => {
   measure();
   saveState();
 };
-bw.onchange = event => {
-  frame.classList.toggle("bw", event.target.checked);
+theme.onchange = () => {
+  setTheme(theme.value);
+  measure();
+  saveState();
+};
+leading.onchange = () => {
+  setLeading(leading.value);
   measure();
   saveState();
 };
@@ -1406,7 +1507,8 @@ function buildAIPrompt() {
     "2. 用 `#` 写总标题，用 `##` 分章，用 `###` 写小节。",
     "3. 行内公式用 `$...$`，重要公式单独成行用 `$$...$$`，每条核心公式都写清适用条件和符号含义。",
     "4. 易错点单独成行，用 `易错：...` 开头；对比内容用紧凑的 Markdown 表格。",
-    "5. 删除重复举例和空话，但不要删核心公式与前提条件；不确定的结论请标明「待核对」。",
+    "5. 每章最关键的一两处短结论可用 `==关键结论==` 标成荧光重点，不要整段标，也不要包住 `$$...$$`。",
+    "6. 删除重复举例和空话，但不要删核心公式与前提条件；不确定的结论请标明「待核对」。",
     "",
     "以下是我的资料：",
     "（粘贴你的教材/课件/笔记到这里）"
@@ -1484,7 +1586,7 @@ function getSectionsInSource() {
     } else if (fm) {
       inFence = fm[1];
     } else if (/^##\s+/.test(trimmed)) {
-      starts.push({title: trimmed.replace(/^##\s+/, "").trim(), line: idx, start: offset});
+      starts.push({title: trimmed.replace(/^##\s+/, "").replaceAll("==", "").trim(), line: idx, start: offset});
     } else if (/^#\s+/.test(trimmed) && starts.length) {
       starts[starts.length - 1].end = offset;
     }
@@ -1518,12 +1620,12 @@ papers.addEventListener("click", event => {
 });
 
 function updatePrintTip(message) {
-  if (!message && Number(font.value) < 7.2) {
-    printTip.textContent = "字号偏小，建议先试印 1 张确认清晰度；打印选「实际大小」";
-    printTip.hidden = false;
-  } else {
-    printTip.hidden = true;
-  }
+  const tips = [];
+  if (theme.value === "hand") tips.push("手写底稿视图：适合照着分栏比例抄写");
+  if (currentCols() === "5" && !landscape()) tips.push("竖版 5 栏较窄，长公式建议换横版");
+  if (!message && Number(font.value) < 7.2) tips.push("字号偏小，建议先试印 1 张确认清晰度；打印选「实际大小」");
+  printTip.textContent = tips.join(" · ");
+  printTip.hidden = !tips.length;
 }
 
 function updateRescue(message) {
@@ -1583,6 +1685,18 @@ function updateRescue(message) {
       chip.title = "点击在左侧选中该小节，按 Delete 可删除（支持 Ctrl+Z 撤销）";
       chip.onclick = () => selectSectionByIndex(item.idx);
       row.appendChild(chip);
+    }
+
+    if (overPct > 0 && leading.value === "normal") {
+      const btnCompact = document.createElement("button");
+      btnCompact.type = "button";
+      btnCompact.className = "rescue-action";
+      btnCompact.textContent = "改用紧凑行距";
+      btnCompact.onclick = () => {
+        setLeading("compact");
+        autoFit();
+      };
+      row.appendChild(btnCompact);
     }
 
     if (!duplex()) {
