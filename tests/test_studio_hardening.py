@@ -253,7 +253,7 @@ class StudioHardeningTests(unittest.TestCase):
     def test_cases_binom_accents_and_symbols(self):
         symbols = {
             r"\propto": "∝", r"\mp": "∓", r"\ldots": "…", r"\perp": "⊥", r"\parallel": "∥",
-            r"\varepsilon": "ϵ", r"\varphi": "ϕ", r"\vartheta": "ϑ", r"\vert": "|", r"\Vert": "‖",
+            r"\epsilon": "ϵ", r"\varepsilon": "ε", r"\phi": "ϕ", r"\varphi": "φ", r"\vartheta": "ϑ", r"\vert": "|", r"\Vert": "‖",
         }
         operators = ("arg", "gcd", "mod", "Var", "Cov", "E")
         res = self._run_js({
@@ -333,11 +333,17 @@ class StudioHardeningTests(unittest.TestCase):
                 "xss": r"\(\operatorname*{<img src=x>}\)",
                 "missing": r"\(\underset{a}\)",
             },
+            "markdown": {
+                "star_block": r"$$\operatorname*{arg\,max}_{\theta} L$$",
+                "star_both_block": r"$$\operatorname*{lim}_a^b x$$",
+            },
         })
         self.assertEqual(res["dfrac"], res["frac"])
         self.assertEqual(res["tfrac"], res["frac"])
-        self.assertIn('<munder><mi mathvariant="normal">arg max</mi><mrow><mi>θ</mi></mrow></munder>', res["star"])
-        self.assertIn('<munderover><mi mathvariant="normal">lim</mi>', res["star_both"])
+        self.assertIn('<munder><mi mathvariant="normal">arg max</mi><mrow><mi>θ</mi></mrow></munder>', res["star_block"])
+        self.assertIn('<munderover><mi mathvariant="normal">lim</mi>', res["star_both_block"])
+        self.assertIn('<msub><mi mathvariant="normal">arg max</mi><mrow><mi>θ</mi></mrow></msub>', res["star"])
+        self.assertIn('<msubsup><mi mathvariant="normal">lim</mi>', res["star_both"])
         self.assertIn('<msub><mi mathvariant="normal">Var</mi>', res["plain"])
         self.assertIn('<munder><mrow><mi mathvariant="normal">max</mi></mrow><mrow><mi>x</mi>', res["under"])
         self.assertIn("<mover><mrow><mo>→</mo></mrow><mrow><mi>d</mi></mrow></mover>", res["over"])
@@ -690,8 +696,11 @@ process.stdout.write(JSON.stringify({
         self.assertIn('<mtable class="aligned"', res["envs"])
         self.assertIn('<mtable class="array"', res["envs"])
         self.assertIn("font-weight:bold", res["bold_accents"])
-        self.assertIn("<munder>", res["ops"])
-        self.assertIn("<munderover>", res["hints"])
+        # Inline limits sit beside the operator so they cannot push text lines apart.
+        self.assertIn("<msub>", res["ops"])
+        self.assertIn("<msubsup>", res["hints"])
+        for key in ("ops", "hints", "large"):
+            self.assertNotIn("<munder", res[key], key)
         for sheet_key in sheets:
             self.assertNotIn("<p>&gt;", res[sheet_key], sheet_key)
             self.assertNotIn("<p>```", res[sheet_key], sheet_key)

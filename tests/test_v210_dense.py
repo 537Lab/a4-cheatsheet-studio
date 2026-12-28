@@ -13,7 +13,7 @@ HTML = (ROOT / "studio.html").read_text(encoding="utf-8")
 
 class V210DenseTests(unittest.TestCase):
     def test_v210_controls_and_css_present(self):
-        self.assertIn('min="3.0" max="9.5" step="0.1"', HTML)
+        self.assertIn('min="3.0" max="9.5" step="0.05"', HTML)
         self.assertIn('id="preset-dense"', HTML)
         self.assertIn('<button aria-pressed="false" value="6">6</button>', HTML)
         self.assertIn('<option value="dense">极密</option>', HTML)

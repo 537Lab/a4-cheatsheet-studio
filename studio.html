@@ -34,7 +34,7 @@ button:disabled { cursor: not-allowed; opacity: .55; }
 .group button:last-child { border-radius: 0 7px 7px 0; }
 .group button + button { margin-left: -1px; }
 #font { width: 92px; }
-#size { font-variant-numeric: tabular-nums; width: 43px; }
+#size { font-variant-numeric: tabular-nums; width: 50px; }
 #fit { color: #00645d; border-color: #86b9b3; }
 #print { background: #00776e; color: white; border-color: #00776e; }
 #print:hover { background: #005d56; }
@@ -96,10 +96,17 @@ textarea.dragging { border-color: #00877e; background: #eef7f5; }
 .compact { --leading: 1.2; --gap: .28em; }
 .dense { --leading: 1.05; --gap: .09em; --colgap: 1.3mm; }
 .dense .sheet { column-rule: .35pt solid #b8c6d0; }
-.dense h1 { font-size: 1.22em; margin: 0 0 .14em; padding-bottom: .08em; border-bottom-width: 1pt; }
-.dense h2 { font-size: 1.04em; margin: .16em 0 .06em; padding: .05em .22em .05em 0; border-top-width: 1pt; }
-.dense h2::before { padding: .06em .24em; margin-right: .24em; }
-.dense h3 { font-size: 1.0em; margin: .10em 0 .04em; }
+/* #frame outranks the .theme-color heading rules below, which would restore the roomy padding. */
+#frame.dense :is(h1, h2, h3) { line-height: 1.1; }
+#frame.dense h1 { font-size: 1.22em; margin: 0 0 .14em; padding-bottom: .08em; border-bottom-width: 1pt; }
+#frame.dense h2 { font-size: 1.04em; margin: .16em 0 .06em; padding: .05em .22em .05em 0; border-top-width: 1pt; }
+#frame.dense h2.numbered { padding-left: .22em; }
+#frame.dense h2::before { padding: .06em .24em; margin-right: .24em; }
+#frame.dense h3 { font-size: 1.0em; margin: .10em 0 .04em; }
+/* List items may continue in the next column, so columns fill to the bottom. Table rows and formulas stay whole. */
+#frame.dense li { break-inside: auto; -webkit-column-break-inside: auto; }
+.dense .trap > header:has(+ p), .dense .trap > header + p { display: inline; }
+.dense .trap > header:has(+ p)::after { content: "："; }
 .dense ul, .dense ol { padding-left: .95em; }
 .dense th, .dense td { padding: .05em .14em; border-width: .4pt; }
 .dense .card, .dense .diagram { padding: .10em .20em; border-width: .45pt; }
@@ -126,8 +133,11 @@ hr.rule { border: 0; border-top: .5pt solid #c8d3da; margin: .45em 0; }
 .hl { color: inherit; background: #ffef9e; border-radius: .15em; padding: 0 .12em; box-decoration-break: clone; -webkit-box-decoration-break: clone; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 p, ul, ol, table, pre, blockquote, .display, .diagram, .card { margin: var(--gap, .38em) 0; }
 ul, ol { padding-left: 1.6em; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; vertical-align: top; border: .55pt solid var(--line); padding: .18em .32em; }
+/* scaleDisplayMath() lowers --fit on the formulas and tables that are too wide. */
+math, table { --fit: 1; }
+table { border-collapse: collapse; width: 100%; font-size: calc(1em * var(--fit)); }
+.tight th, .tight td { overflow-wrap: anywhere; }
+th, td { overflow-wrap: break-word; text-align: left; vertical-align: top; border: .55pt solid var(--line); padding: .18em .32em; }
 th, .route, .formula { background: var(--tint); }
 code, pre { font-family: ui-monospace, Menlo, Consolas, monospace; white-space: pre-wrap; tab-size: 4; }
 pre { padding-left: .5em; border-left: 1.4pt solid var(--ink); }
@@ -144,19 +154,22 @@ pre { padding-left: .5em; border-left: 1.4pt solid var(--ink); }
 .flow { border: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .25em; }
 .flow span { border: .6pt solid var(--ink); padding: .14em .24em; }
 .display { text-align: center; }
-math { font-family: "Cambria Math", "STIX Two Math", math, serif; font-size: 1.06em; }
+math { font-family: "Cambria Math", "STIX Two Math", math, serif; font-size: calc(1.06em * var(--fit)); }
 math[display=block] { margin: .35em auto; }
 .cases mtd { text-align: left; }
 .aligned > mtr > mtd { text-align: right; padding-inline: 0; }
 .aligned > mtr > mtd:nth-child(even) { text-align: left; }
 .aligned > mtr > mtd:nth-child(odd):not(:first-child) { padding-left: 1em; }
 
-/* 彩色分章: render() tags every block with its chapter color, ch1 to ch5 in turn. */
+/* 彩色分章: render() tags every block with its chapter color, ch1 to ch8 in turn. */
 .theme-color .sheet { --ink: #123f66; --accent: #1b5a8c; --tint: #ecf3f9; --line: #9db8d0; --warn: #b42318; }
 .theme-color .ch2 { --ink: #0f4a43; --accent: #0f6b5f; --tint: #e8f4f1; --line: #93bdb5; }
 .theme-color .ch3 { --ink: #63400a; --accent: #8a5a0f; --tint: #fbf3e3; --line: #d6bb8a; }
 .theme-color .ch4 { --ink: #553556; --accent: #774c76; --tint: #f6eff5; --line: #c3a9c1; }
 .theme-color .ch5 { --ink: #6f2f20; --accent: #96452f; --tint: #fbf0eb; --line: #d9ab9c; }
+.theme-color .ch6 { --ink: #2f2f78; --accent: #4a4aa8; --tint: #efeffa; --line: #b0b0dc; }
+.theme-color .ch7 { --ink: #3a4a12; --accent: #55691c; --tint: #f3f6e6; --line: #b9c58f; }
+.theme-color .ch8 { --ink: #6e1c45; --accent: #9c2f66; --tint: #fbeef4; --line: #dba3bf; }
 .theme-color h2 { border-top: 1.4pt solid var(--accent); border-bottom: 0; background: var(--tint); padding: .14em .4em .14em 0; break-inside: avoid; }
 .theme-color h2.numbered { padding-left: .4em; }
 .theme-color h2::before { background: var(--accent); color: white; padding: .22em .45em; }
@@ -220,7 +233,7 @@ math[display=block] { margin: .35em auto; }
     A4 速查工作台 <small>离线</small>
   </div>
   <div class="actions">
-    <label>字号 <input type="range" id="font" min="3.0" max="9.5" step="0.1" value="8.5"><output id="size" for="font"></output></label>
+    <label>字号 <input type="range" id="font" min="3.0" max="9.5" step="0.05" value="8.5"><output id="size" for="font"></output></label>
     <button id="fit">自动缩放到 1 页</button>
     <button id="preset-dense" type="button" title="一键切换极密 1.05 行距 + 2mm 极窄边距 + 多栏满页">极密神纸</button>
     <button id="print">打印 / 存 PDF</button>
@@ -455,7 +468,7 @@ const greek = new Map();
     greek.set(name, letter);
     greek.set(name[0].toUpperCase() + name.slice(1), letter.toUpperCase());
   });
-greek.set("varepsilon", "ϵ").set("varphi", "ϕ").set("vartheta", "ϑ");
+greek.set("epsilon", "ϵ").set("varepsilon", "ε").set("phi", "ϕ").set("varphi", "φ").set("vartheta", "ϑ");
 const pairs = new Map([
   ["(", ")"], ["[", "]"], ["\\{", "\\}"], ["\\lfloor", "\\rfloor"], ["\\lceil", "\\rceil"], ["\\langle", "\\rangle"]
 ]);
@@ -468,7 +481,7 @@ const spaces = new Map([[":", ".222em"], ["!", "-.167em"], [" ", ".333em"], ["qq
 // Unicode start of each styled run. Letters encoded elsewhere are listed in "special".
 const alphabets = {
   mathbb: {A:0x1D538, a:0x1D552, 0:0x1D7D8, special:{C:"ℂ", H:"ℍ", N:"ℕ", P:"ℙ", Q:"ℚ", R:"ℝ", Z:"ℤ"}},
-  mathbf: {A:0x1D400, a:0x1D41A, 0:0x1D7CE, "Α":0x1D6A8, "α":0x1D6C2, special:{}},
+  mathbf: {A:0x1D400, a:0x1D41A, 0:0x1D7CE, "Α":0x1D6A8, "α":0x1D6C2, special:{"ϵ":"\u{1D6DC}", "ϑ":"\u{1D6DD}", "ϕ":"\u{1D6DF}"}},
   mathcal: {A:0x1D49C, special:{B:"ℬ", E:"ℰ", F:"ℱ", H:"ℋ", I:"ℐ", L:"ℒ", M:"ℳ", R:"ℛ"}}
 };
 const symbols = new Map(Object.entries({
@@ -540,12 +553,13 @@ function mathML(source, display) {
     return escapeHTML(text);
   }
   function styled(char) {
+    const special = alphabets[font].special[char];
+    if (special) return special;
     const start = [["A", /[A-Z]/], ["a", /[a-z]/], ["0", /\d/], ["Α", /[Α-Ω]/], ["α", /[α-ω]/]]
       .find(([, range]) => range.test(char))?.[0];
     const base = alphabets[font][start];
     if (!base) invalid();
-    return alphabets[font].special[char] ||
-      String.fromCodePoint(base + char.codePointAt(0) - start.codePointAt(0));
+    return String.fromCodePoint(base + char.codePointAt(0) - start.codePointAt(0));
   }
   function identifier(char) {
     return font ? `<mi mathvariant="normal">${styled(char)}</mi>` : "<mi>" + char + "</mi>";
@@ -722,15 +736,27 @@ function mathML(source, display) {
       return "<mtext>" + rawText().replace(/^\s+|\s+$/g, "\u00a0") + "</mtext>";
     invalid();
   }
+  // Whether the next token is an operand that would run into a function name, as in \log n.
+  function operandFollows(stops) {
+    const next = peek();
+    if (!next || stops.includes(next)) return false;
+    if (/^[\p{L}\d{|]/u.test(next)) return true;
+    const cmd = next.slice(1);
+    return /^\\[a-zA-Z]/.test(next) && cmd !== "left" && cmd !== "right" &&
+      !symbols.has(cmd) && !spaces.has(cmd) && !delimiters.has(next) && !bigDelims.has(cmd);
+  }
   function row(stops, allowEmpty = false) {
     let parts = "";
     while (peek() && !stops.includes(peek())) {
       const nextTok = peek();
       if (nextTok.startsWith("\\") && layoutHints.has(nextTok.slice(1))) { take(); continue; }
       const nextCmd = nextTok.startsWith("\\") ? nextTok.slice(1) : "";
-      const large = largeOps.has(nextCmd) || limitOps.has(nextCmd) ||
-        nextCmd === "underbrace" || nextCmd === "overbrace" ||
-        (nextTok === "\\operatorname" && tokens[i + 1] === "*");
+      // Limits above and below an operator would push inline text lines apart, so inline math sets them beside it.
+      const large = nextCmd === "underbrace" || nextCmd === "overbrace" ||
+        (display && (largeOps.has(nextCmd) || limitOps.has(nextCmd) ||
+          (nextTok === "\\operatorname" && tokens[i + 1] === "*")));
+      const named = nextCmd === "operatorname" || (operatorPattern.test(nextCmd) && !limitOps.has(nextCmd));
+      const thin = '<mspace width=".167em"/>';
       let base = atom(), sub = "", sup = "";
       while (peek() && peek().startsWith("\\") && scriptLimitHints.has(peek().slice(1))) take();
       while (peek() === "_" || peek() === "^") {
@@ -744,6 +770,11 @@ function mathML(source, display) {
       if (sub || sup) {
         const tag = "m" + (sub ? (large ? "under" : "sub") : "") + (sup ? (large ? "over" : "sup") : "");
         base = `<${tag}>${base}${sub}${sup}</${tag}>`;
+      }
+      if (named) {
+        // Operators and explicit spaces already separate the name from what precedes it.
+        if (parts && !/(?:<\/mo>|<mspace[^>]*>)$/.test(parts)) base = thin + base;
+        if (operandFollows(stops)) base += thin;
       }
       parts += base;
     }
@@ -1284,7 +1315,10 @@ function split(count) {
 
 // Two pages split at the first manual break, else the front takes as many blocks as fit.
 function paginate() {
-  if (!duplex()) return split(blocks.length);
+  // Scale first: the page split depends on the scaled heights.
+  split(blocks.length);
+  scaleDisplayMath(faces[0]);
+  if (!duplex()) return;
   const forced = blocks.findIndex(block => block.matches(".pagebreak"));
   if (forced >= 0) return split(forced);
   let lo = 1, hi = blocks.length;
@@ -1300,36 +1334,67 @@ function paginate() {
   split(lo);
 }
 
+// Width available to a formula or table. Cells grow with their content, so they are held to the column.
+function roomFor(el, columnWidth) {
+  let box = el.parentElement;
+  while (!box.clientWidth && !box.matches(".sheet")) box = box.parentElement; // Inline boxes report 0.
+  if (box.matches(".sheet, td, th")) return columnWidth;
+  const style = getComputedStyle(box);
+  return box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+}
+
+// Formulas and tables wider than their room. Only reads layout.
+function tooWide({sheet}) {
+  const items = [...sheet.querySelectorAll("math, table")];
+  if (!items.length) return [];
+  const cols = Number(currentCols());
+  const colGap = parseFloat(getComputedStyle(sheet).columnGap) || 0;
+  const colW = (sheet.clientWidth - colGap * (cols - 1)) / cols;
+  return items
+    .map(el => ({el, width: Math.max(el.scrollWidth, el.offsetWidth || 0), room: roomFor(el, colW)}))
+    .filter(({width, room}) => width > room + 1);
+}
+
+// Shrink only what is too wide: formulas to 72% at most, tables to 80%.
+// Clear, measure and write in separate passes so the page is not laid out once per element.
 function scaleDisplayMath(face) {
-  for (const m of face.sheet.querySelectorAll(".display math")) {
-    if (!m.style || !m.parentElement) continue;
-    m.style.fontSize = "";
-    const maxW = m.parentElement.clientWidth;
-    if (!maxW) continue;
-    const width = Math.max(m.scrollWidth || 0, m.getBoundingClientRect ? m.getBoundingClientRect().width : 0);
-    if (width <= maxW + 1) continue;
-    const ratio = Math.max(0.72, (maxW / width) * 0.98);
-    m.style.fontSize = Math.round(ratio * 100) + "%";
+  for (const el of face.sheet.querySelectorAll("math, table")) {
+    el.style.removeProperty("--fit");
+    el.classList.remove("tight");
   }
+  const wide = tooWide(face);
+  if (!wide.length) return;
+  for (const {el, width, room} of wide) {
+    const floor = el.matches("table") ? 0.8 : 0.72;
+    el.style.setProperty("--fit", Math.max(floor, room / width * 0.98).toFixed(3));
+  }
+  // A table still too wide holds a long word or URL; only then may words break anywhere.
+  for (const {el} of tooWide(face)) if (el.matches("table")) el.classList.add("tight");
 }
 
 function overflow() {
-  return activeFaces().map(face => { scaleDisplayMath(face); return problem(face); }).filter(Boolean).join("；");
+  return activeFaces().map(problem).filter(Boolean).join("；");
 }
 
 function problem(face) {
   const {name, sheet, area} = face;
   if (tooTall(face)) return duplex() ? `${name}已超页，请精简内容` : "已超 1 页，请精简内容";
-  if (sheet.scrollWidth > area.clientWidth ||
-      [...sheet.querySelectorAll("p, li, header, .display, td, th, .diagram, h1, h2, h3, pre, code, table, blockquote")].some(
-        el => el.scrollWidth > el.clientWidth + 1))
-    return (duplex() ? name : "") + "内容超出栏宽，请拆分长公式或减少栏数";
-  return "";
+  const wide = tooWide(face)[0]?.el ||
+    [...sheet.querySelectorAll("p, li, header, .card, .display, td, th, .diagram, h1, h2, h3, pre, code, table, blockquote")].find(
+      el => el.scrollWidth > el.clientWidth + 1);
+  if (!wide && sheet.scrollWidth <= area.clientWidth) return "";
+  let what = "内容";
+  if (wide) {
+    const kind = wide.matches("math, .display") ? "公式" : wide.matches("table, td, th") ? "表格" : "内容";
+    const text = wide.textContent.replace(/\s+/g, " ").trim();
+    what = `${kind}「${text.slice(0, 18)}${text.length > 18 ? "…" : ""}」`;
+  }
+  return (duplex() ? name : "") + what + "超出栏宽，请拆分它或减少栏数";
 }
 
 function measure() {
   for (const {sheet} of faces) sheet.style.fontSize = font.value + "pt";
-  document.getElementById("size").textContent = Number(font.value).toFixed(1) + " pt";
+  document.getElementById("size").textContent = Number(font.value).toFixed(2) + " pt";
   paginate();
   const message = overflow();
   const used = faces.map(({sheet, area}) => Math.ceil(100 * sheet.scrollHeight / area.clientHeight) + "%");
@@ -1345,11 +1410,13 @@ function measure() {
 }
 
 function autoFit() {
-  let lo = Math.round(font.min * 10), hi = Math.round(font.max * 10);
+  // Whole steps of 0.05pt.
+  let lo = Math.round(font.min * 20), hi = Math.round(font.max * 20);
+  const max = hi;
   let best = lo;
   while (lo <= hi) {
     const mid = Math.floor((lo + hi) / 2);
-    for (const {sheet} of faces) sheet.style.fontSize = mid / 10 + "pt";
+    for (const {sheet} of faces) sheet.style.fontSize = mid / 20 + "pt";
     paginate();
     if (overflow()) hi = mid - 1;
     else {
@@ -1357,7 +1424,15 @@ function autoFit() {
       lo = mid + 1;
     }
   }
-  font.value = best / 10;
+  // Line breaks make fitting slightly uneven, so a larger size can fit again.
+  // The search ends with best + 1 known to fail; try the two steps above it.
+  for (const step of [best + 2, best + 3]) {
+    if (step > max) break;
+    for (const {sheet} of faces) sheet.style.fontSize = step / 20 + "pt";
+    paginate();
+    if (!overflow()) best = step;
+  }
+  font.value = best / 20;
   measure();
   saveState();
 }
@@ -1371,7 +1446,7 @@ function render(persist = true) {
   let chapter = 0;
   for (const block of blocks) {
     if (block.matches("h2")) chapter++;
-    if (chapter) block.classList.add("ch" + ((chapter - 1) % 5 + 1));
+    if (chapter) block.classList.add("ch" + ((chapter - 1) % 8 + 1));
   }
   measure();
   if (persist) saveState();
@@ -1454,6 +1529,7 @@ source.ondrop = importFile.onchange = async event => {
   if (source.value !== originals[active] && !confirm("导入会覆盖当前模板里的内容，确定继续吗？")) return;
   source.value = text;
   render();
+  autoFit();
 };
 document.getElementById("reset-template").onclick = () => {
   if (!confirm("把当前模板恢复为内置示例？你在此模板里的修改会丢失，另外两个模板不受影响。")) return;
@@ -1536,7 +1612,11 @@ document.getElementById("copy-fallback-close").onclick = () => { copyFallback.hi
 document.getElementById("mathml-banner-close").onclick = () => { mathmlBanner.hidden = true; };
 
 function buildAIPrompt() {
-  const target = duplex() ? "2 页（双面，约 5000 字）" : "1 页（单面，约 2500 字）";
+  const dense = leading.value === "dense";
+  const keep = "保留公式、推导条件与关键表格，不要主动压缩删减";
+  const target = dense
+    ? (duplex() ? "2 页（双面），24,000–36,000 字" : "1 页（单面），12,000–18,000 字") + `（${keep}）`
+    : duplex() ? "2 页（双面，约 5000 字）" : "1 页（单面，约 2500 字）";
   return [
     `请把下面发给你的复习资料整理成允许携带的 A4 考场速查纸，目标篇幅：${target}。`,
     "输出要求：",
@@ -1545,7 +1625,8 @@ function buildAIPrompt() {
     "3. 行内公式用 `$...$`，重要公式单独成行用 `$$...$$`，每条核心公式都写清适用条件和符号含义。",
     "4. 易错点单独成行，用 `易错：...` 开头；对比内容用紧凑的 Markdown 表格。",
     "5. 每章最关键的一两处短结论可用 `==关键结论==` 标成荧光重点，不要整段标，也不要包住 `$$...$$`。",
-    "6. 删除重复举例和空话，但不要删核心公式与前提条件；不确定的结论请标明「待核对」。",
+    (dense ? "6. 只合并完全重复的内容，其余全部保留" : "6. 删除重复举例和空话，但不要删核心公式与前提条件") +
+      "；不确定的结论请标明「待核对」。",
     "",
     "以下是我的资料：",
     "（粘贴你的教材/课件/笔记到这里）"
@@ -1656,8 +1737,34 @@ papers.addEventListener("click", event => {
   if (idx >= 0) selectSectionByIndex(idx);
 });
 
+// Smallest size the browser really draws, or 0 when 3pt text is drawn at 3pt.
+const forcedMinPt = (() => {
+  const probe = document.createElement("div");
+  probe.style.cssText = "position:fixed;left:-9999px;top:0;visibility:hidden;white-space:nowrap";
+  probe.innerHTML = '<span style="font-size:3pt">最小字号检测</span><br><span style="font-size:30pt">最小字号检测</span>';
+  document.body.appendChild(probe);
+  const [small, large] = [...probe.querySelectorAll("span")].map(el => el.getBoundingClientRect().width);
+  probe.remove();
+  const drawn = large ? 30 * small / large : 3;
+  return drawn > 3.3 ? drawn : 0;
+})();
+
+// How many more characters would fit at 4.5pt, judging by how densely these notes set now.
+function spareCharacters() {
+  const count = source.value.length;
+  const sides = activeFaces();
+  const used = sides.reduce((sum, f) => sum + f.sheet.scrollHeight / f.area.clientHeight, 0) / sides.length;
+  if (count < 200 || !used) return 0; // Too little text to judge the density.
+  const usedAtTarget = used * (4.5 / Number(font.value)) ** 2;
+  return Math.floor(count * (1 / usedAtTarget - 1) / 100) * 100;
+}
+
 function updatePrintTip(message) {
   const tips = [];
+  if (forcedMinPt > Number(font.value))
+    tips.push(`浏览器限制了最小字号（约 ${forcedMinPt.toFixed(1)}pt），小字会被放大，可在浏览器的字体设置里调低`);
+  const spare = message ? 0 : spareCharacters();
+  if (spare >= 100) tips.push(`按 4.5pt 估算还能再放约 ${spare.toLocaleString("en-US")} 字符`);
   if (theme.value === "hand") tips.push("手写底稿视图：适合照着分栏比例抄写");
   if ((currentCols() === "5" || currentCols() === "6") && !landscape()) tips.push("竖版多栏较窄，长公式建议换横版");
   if (!message && Number(font.value) < 5.5) tips.push("极密小字模式（<5.5pt）：建议 600dpi+ 激光打印，打印选「实际大小」");
