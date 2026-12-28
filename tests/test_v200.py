@@ -160,7 +160,7 @@ class MarkupTests(unittest.TestCase):
             return (hi + .05) / (lo + .05)
 
         rows = re.findall(r"\.theme-color \.(?:sheet|ch\d) \{ --ink: (#\w{6}); --accent: (#\w{6}); --tint: (#\w{6});", HTML)
-        self.assertEqual(len(rows), 5)
+        self.assertEqual(len(rows), 8)
         for ink, accent, tint in rows:
             with self.subTest(ink=ink):
                 self.assertGreaterEqual(contrast(ink, tint), 7)
@@ -230,12 +230,12 @@ return {rows, defaultOk, normal, compact: used()};""")
 
     def test_chapter_colors_continue_on_the_back(self):
         res = self.probe("""
-source.value = [1, 2, 3, 4, 5, 6].map(n => `## 章${n}\\n内容`).join("\\n").replace("## 章4", "===\\n## 章4");
+source.value = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `## 章${n}\\n内容`).join("\\n").replace("## 章4", "===\\n## 章4");
 render(); pick("pages", "2");
 return {h2: faces.map(f => [...f.sheet.querySelectorAll("h2")].map(h => h.className)),
         ink: [...document.querySelectorAll(".sheet h2")].map(h => getComputedStyle(h).color)};""")
-        self.assertEqual(res["h2"], [["ch1", "ch2", "ch3"], ["ch4", "ch5", "ch1"]])
-        self.assertEqual(len(set(res["ink"])), 5)
+        self.assertEqual(res["h2"], [["ch1", "ch2", "ch3"], ["ch4", "ch5", "ch6", "ch7", "ch8", "ch1"]])
+        self.assertEqual(len(set(res["ink"])), 8)
 
     def test_toolbar_stays_two_rows(self):
         res = self.probe("""
