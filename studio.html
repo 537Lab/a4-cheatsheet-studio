@@ -88,12 +88,25 @@ textarea.dragging { border-color: #00877e; background: #eef7f5; }
 .pagebreak { display: none; }
 .sheet {
   --ink: #0b3d5d; --accent: #00665d; --tint: #eaf4f2; --warn: #9d3a0b; --line: var(--ink);
-  column-count: var(--cols, 3); column-gap: 3mm; column-rule: .5pt solid #c8d3da;
+  column-count: var(--cols, 3); column-gap: var(--colgap, 3mm); column-rule: .5pt solid #c8d3da;
   font: 8.5pt/1.36 Arial, "PingFang SC", "Microsoft YaHei", sans-serif; line-height: var(--leading, 1.36);
   font-variant-numeric: tabular-nums; color: #111b25; overflow-wrap: anywhere;
 }
 .bw .sheet { --ink: black; --accent: black; --warn: black; --tint: white; color: black; column-rule-color: black; font-weight: 600; }
 .compact { --leading: 1.2; --gap: .28em; }
+.dense { --leading: 1.05; --gap: .09em; --colgap: 1.3mm; }
+.dense .sheet { column-rule: .35pt solid #b8c6d0; }
+.dense h1 { font-size: 1.22em; margin: 0 0 .14em; padding-bottom: .08em; border-bottom-width: 1pt; }
+.dense h2 { font-size: 1.04em; margin: .16em 0 .06em; padding: .05em .22em .05em 0; border-top-width: 1pt; }
+.dense h2::before { padding: .06em .24em; margin-right: .24em; }
+.dense h3 { font-size: 1.0em; margin: .10em 0 .04em; }
+.dense ul, .dense ol { padding-left: .95em; }
+.dense th, .dense td { padding: .05em .14em; border-width: .4pt; }
+.dense .card, .dense .diagram { padding: .10em .20em; border-width: .45pt; }
+.dense .quote { margin: .08em 0; padding: .08em .20em; }
+.dense .quote p { margin: .05em 0; }
+.dense math[display=block] { margin: .08em auto; }
+.dense hr.rule { margin: .14em 0; }
 h1, h2, h3 { color: var(--ink); break-after: avoid; line-height: 1.25; margin: .4em 0 .22em; }
 p:has(+ .display) { break-after: avoid; -webkit-column-break-after: avoid; }
 h1 { column-span: all; font-size: 1.75em; margin: 0 0 .45em; border-bottom: 1.6pt solid; padding-bottom: .28em; }
@@ -156,7 +169,7 @@ math[display=block] { margin: .35em auto; }
 /* 手写底稿: 5 mm guide lines and full-height column frames to copy from by hand. */
 .theme-hand .sheet { --ink: #2b4560; --accent: #48667f; --tint: transparent; --line: #93a8bb; --warn: #8a4b2c; column-rule: 0; }
 .theme-hand .area {
-  --span: calc((100% + 3mm) / var(--cols, 3));
+  --span: calc((100% + var(--colgap, 3mm)) / var(--cols, 3));
   outline: .7pt solid #93a8bb; outline-offset: 1.5mm;
   background:
     repeating-linear-gradient(90deg, transparent 0 calc(var(--span) - 1.62mm), #93a8bb calc(var(--span) - 1.62mm) calc(var(--span) - 1.38mm), transparent calc(var(--span) - 1.38mm) var(--span)),
@@ -207,8 +220,9 @@ math[display=block] { margin: .35em auto; }
     A4 速查工作台 <small>离线</small>
   </div>
   <div class="actions">
-    <label>字号 <input type="range" id="font" min="6.5" max="9.5" step="0.1" value="8.5"><output id="size" for="font"></output></label>
+    <label>字号 <input type="range" id="font" min="3.0" max="9.5" step="0.1" value="8.5"><output id="size" for="font"></output></label>
     <button id="fit">自动缩放到 1 页</button>
+    <button id="preset-dense" type="button" title="一键切换极密 1.05 行距 + 2mm 极窄边距 + 多栏满页">极密神纸</button>
     <button id="print">打印 / 存 PDF</button>
   </div>
   <div class="tools">
@@ -216,15 +230,15 @@ math[display=block] { margin: .35em auto; }
       <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
     </div>
     <div class="group" id="columns" role="group" aria-label="栏数">
-      <span>栏数</span><button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button>
+      <span>栏数</span><button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button>
     </div>
     <div class="group" id="pages" role="group" aria-label="页数">
       <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
     </div>
     <span class="divider"></span>
     <label>主题 <select id="theme" autocomplete="off"><option value="color">彩色分章</option><option value="classic">经典学院蓝</option><option value="bw">黑白极锐</option><option value="hand">手写底稿</option></select></label>
-    <label>行距 <select id="leading" autocomplete="off"><option value="normal">标准</option><option value="compact">紧凑</option></select></label>
-    <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option><option value="9">宽松 9mm</option></select></label>
+    <label>行距 <select id="leading" autocomplete="off"><option value="normal">标准</option><option value="compact">紧凑</option><option value="dense">极密</option></select></label>
+    <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option><option value="3">考场 3mm</option><option value="2">极窄 2mm</option><option value="1">极限 1mm</option><option value="9">宽松 9mm</option></select></label>
   </div>
 </div>
 <div class="mobile-note">手机端可先预览和改稿，正式排版打印建议用电脑浏览器打开</div>
@@ -1180,6 +1194,7 @@ function setTheme(value) {
 function setLeading(value) {
   leading.value = value;
   frame.classList.toggle("compact", value === "compact");
+  frame.classList.toggle("dense", value === "dense");
 }
 
 function setPages(value) {
@@ -1230,16 +1245,15 @@ function loadState() {
       if (drafts[idx] === text.replaceAll("==", "")) drafts[idx] = text;
     });
     if (["portrait", "landscape"].includes(saved.orient)) setOrient(saved.orient);
-    if (["2", "3", "4", "5"].includes(String(saved.cols))) setCols(String(saved.cols));
+    if (["2", "3", "4", "5", "6"].includes(String(saved.cols))) setCols(String(saved.cols));
     if (["1", "2"].includes(saved.pages)) setPages(saved.pages);
-    if (["5", "7"].includes(saved.pad)) setPad(saved.pad);
-    if (saved.pad === "9") setPad("9");
+    if (["1", "2", "3", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));
     const parsedFont = Number(saved.font);
     if (saved.font !== undefined && Number.isFinite(parsedFont) &&
         parsedFont >= Number(font.min) && parsedFont <= Number(font.max)) {
       font.value = String(parsedFont);
     }
-    if (["normal", "compact"].includes(saved.leading)) setLeading(saved.leading);
+    if (["normal", "compact", "dense"].includes(saved.leading)) setLeading(saved.leading);
     if (["color", "classic", "bw", "hand"].includes(saved.theme)) setTheme(saved.theme);
     else if (saved.bw === true) setTheme("bw"); // The v1 high-contrast checkbox.
     templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === active));
@@ -1446,6 +1460,16 @@ document.getElementById("reset-template").onclick = () => {
   source.value = originals[active];
   render();
 };
+function applyDensePreset() {
+  setLeading("dense");
+  setPad("2");
+  setCols(landscape() ? "6" : "4");
+  autoFit();
+}
+
+const presetDenseBtn = document.getElementById("preset-dense");
+if (presetDenseBtn) presetDenseBtn.onclick = applyDensePreset;
+
 fit.onclick = autoFit;
 printButton.onclick = () => window.print();
 
@@ -1635,8 +1659,9 @@ papers.addEventListener("click", event => {
 function updatePrintTip(message) {
   const tips = [];
   if (theme.value === "hand") tips.push("手写底稿视图：适合照着分栏比例抄写");
-  if (currentCols() === "5" && !landscape()) tips.push("竖版 5 栏较窄，长公式建议换横版");
-  if (!message && Number(font.value) < 7.2) tips.push("字号偏小，建议先试印 1 张确认清晰度；打印选「实际大小」");
+  if ((currentCols() === "5" || currentCols() === "6") && !landscape()) tips.push("竖版多栏较窄，长公式建议换横版");
+  if (!message && Number(font.value) < 5.5) tips.push("极密小字模式（<5.5pt）：建议 600dpi+ 激光打印，打印选「实际大小」");
+  else if (!message && Number(font.value) < 7.2) tips.push("字号偏小，建议先试印 1 张确认清晰度；打印选「实际大小」");
   printTip.textContent = tips.join(" · ");
   printTip.hidden = !tips.length;
 }
@@ -1710,6 +1735,15 @@ function updateRescue(message) {
         autoFit();
       };
       row.appendChild(btnCompact);
+    }
+
+    if (overPct > 0 && leading.value !== "dense") {
+      const btnDense = document.createElement("button");
+      btnDense.type = "button";
+      btnDense.className = "rescue-action";
+      btnDense.textContent = "切极密神纸";
+      btnDense.onclick = () => applyDensePreset();
+      row.appendChild(btnDense);
     }
 
     if (!duplex()) {

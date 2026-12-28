@@ -80,9 +80,9 @@ const buttons = (values, pressed) => values.map(value => {
 const style = {setProperty(k, v) { this[k] = v; }};
 const frame = {classList: classList(), style};
 const source = {value: ""}, fit = {}, pageStyle = {};
-const pad = {value: "7"}, font = {value: "8.5", min: "6.5", max: "9.5"}, theme = {value: "color"}, leading = {value: "normal"};
+const pad = {value: "7"}, font = {value: "8.5", min: "3.0", max: "9.5"}, theme = {value: "color"}, leading = {value: "normal"};
 frame.classList.on.add("theme-color");
-const columns = buttons(["2", "3", "4", "5"], "3"), orients = buttons(["portrait", "landscape"], "portrait");
+const columns = buttons(["2", "3", "4", "5", "6"], "3"), orients = buttons(["portrait", "landscape"], "portrait");
 const pageButtons = buttons(["1", "2"], "1"), templates = buttons(["0", "1", "2"], "0");
 let stored = SAVED;
 const localStorage = {getItem: () => stored, setItem: (_, v) => { stored = v; }};

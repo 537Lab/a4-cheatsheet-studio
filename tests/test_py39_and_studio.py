@@ -127,7 +127,7 @@ class OfflineStudioTests(unittest.TestCase):
         self.assertIn("window.print()", self.html)
 
     def test_bounded_fit_measures_each_candidate_and_reports_overflow(self):
-        self.assertIn('min="6.5" max="9.5" step="0.1"', self.html)
+        self.assertIn('min="3.0" max="9.5" step="0.1"', self.html)
         self.assertIn("sheet.scrollHeight > area.clientHeight", self.html)
         self.assertIn("已超 1 页，请精简内容", self.html)
         self.assertRegex(self.html, r"#paper\.over\s*\{[^}]*outline:")

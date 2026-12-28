@@ -481,7 +481,7 @@ process.stdout.write(JSON.stringify({
         # Older saves have neither field and keep the defaults in the markup.
         load = self.html.split("function loadState()")[1].split("function duplex()")[0]
         self.assertIn('if (["1", "2"].includes(saved.pages)) setPages(saved.pages);', load)
-        self.assertIn('if (["5", "7"].includes(saved.pad)) setPad(saved.pad);', load)
+        self.assertIn('if (["1", "2", "3", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));', load)
         solver = self.html.split("function autoFit()")[1].split("function render(")[0]
         self.assertLess(solver.index("paginate();"), solver.index("if (overflow())"))
         rules = self.html.split("@media print")[1].split("</style>")[0]
