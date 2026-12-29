@@ -17,11 +17,11 @@ class V210DenseTests(unittest.TestCase):
         self.assertIn('id="preset-dense"', HTML)
         self.assertIn('<button aria-pressed="false" value="6">6</button>', HTML)
         self.assertIn('<option value="dense">极密</option>', HTML)
-        for mm in ("1", "2", "3", "5", "7", "9"):
+        for mm in ("1", "2", "3", "4", "5", "7", "9"):
             self.assertIn(f'<option value="{mm}">', HTML)
         self.assertIn(".dense { --leading: 1.05; --gap: .09em; --colgap: 1.3mm; }", HTML)
-        self.assertIn("function applyDensePreset()", HTML)
-        self.assertIn("切换高密排版", HTML)
+        self.assertIn("function applyDensity(name)", HTML)
+        self.assertIn("切换到极限高密", HTML)
 
     def test_v210_site_index_in_sync(self):
         site_html = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
@@ -47,7 +47,7 @@ const source = {{value: ""}}, fit = {{}}, pageStyle = {{}};
 const pad = {{value: "7"}}, font = {{value: "8.5", min: "3.0", max: "9.5"}}, theme = {{value: "color"}}, leading = {{value: "normal"}};
 frame.classList.on.add("theme-color");
 const columns = buttons(["2", "3", "4", "5", "6"], "3"), orients = buttons(["portrait", "landscape"], "portrait");
-const pageButtons = buttons(["1", "2"], "1"), templates = buttons(["0", "1", "2", "3"], "0");
+const pageButtons = buttons(["1", "2"], "1"), themeChips = buttons(["color", "bw", "hand"], "color");
 let stored = {json.dumps(json.dumps(saved, ensure_ascii=False), ensure_ascii=False)};
 const localStorage = {{getItem: () => stored, setItem: (_, v) => {{ stored = v; }}}};
 """

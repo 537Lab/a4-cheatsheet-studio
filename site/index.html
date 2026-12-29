@@ -6,13 +6,13 @@
 <title>A4 速查工作台</title>
 <style>
 :root {
-  --paper: #faf8f2; --well: #f2efe7; --desk: #e8e3d8; --edge: #e2dcd0; --edge-strong: #cfc7b8;
-  --text: #1e2328; --muted: #666158; --green: #1f6b52; --green-deep: #17523f; --red: #b5432e; --amber: #7a5212;
+  --paper: #fbf9f5; --well: #f1ede4; --well-deep: #e9e3d7; --desk: #e6e1d6; --edge: #e5dfd3; --edge-strong: #cdc5b6;
+  --text: #1a1d21; --muted: #6e685f; --green: #1b634b; --green-deep: #144e3b; --red: #b5432e; --amber: #7a5212;
 }
 * { box-sizing: border-box; }
 body { margin: 0; color: var(--text); font: 13px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
-button, select { font: inherit; color: inherit; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
-button { padding: 5px 10px; font-weight: 500; white-space: nowrap; transition: background-color .12s, color .12s; }
+button, select { font: inherit; color: inherit; border: 0; border-radius: 7px; background: transparent; cursor: pointer; }
+button { padding: 6px 11px; font-weight: 500; white-space: nowrap; transition: background-color .15s, color .15s, box-shadow .15s; }
 button:hover { background: var(--well); }
 button:disabled { cursor: not-allowed; opacity: .45; }
 :is(button, select, input, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
@@ -22,76 +22,83 @@ select {
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-position: right 12px center, right 8px center; background-size: 4px 4px; background-repeat: no-repeat;
 }
-select:hover { background-color: #ebe6da; }
-.toolbar, .brand, .actions, .tools, .toolbar label, .field, .group, .caption, .templates { display: flex; align-items: center; }
+select:hover { background-color: var(--well-deep); }
+.brand, .bar-side, .group, .setting, .editor-head, .ai-bar, .status { display: flex; align-items: center; }
 
-/* Two fixed rows: what to do with the sheet beside the brand, paper settings below. */
-.toolbar { background: var(--paper); border-bottom: 1px solid var(--edge); justify-content: space-between; flex-wrap: wrap; }
-.brand { gap: 10px; padding: 9px 20px; font: 600 17px/1.4 "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif; letter-spacing: .04em; }
-.brand svg { width: 20px; height: 25px; }
-.brand small { font: 400 12px/1 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0; color: var(--muted); }
-.actions { gap: 8px; padding: 9px 20px; }
-.actions label { margin-right: 6px; }
-.tools { flex: 1 0 100%; gap: 8px 16px; flex-wrap: wrap; padding: 0 20px 9px; }
-.toolbar label, .field { gap: 7px; color: var(--muted); white-space: nowrap; }
-.toolbar select, .toolbar output { color: var(--text); }
-.group { padding: 2px; border-radius: 8px; background: var(--well); }
-.group button { padding: 3px 10px; color: var(--muted); }
+/* One fixed row. The middle column keeps the density switch centered. */
+.toolbar { position: relative; z-index: 5; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; height: 54px; padding: 0 20px; background: var(--paper); border-bottom: 1px solid var(--edge); }
+.bar-side { gap: 8px; }
+.bar-side.end { justify-content: flex-end; }
+.brand { gap: 10px; font: 600 16px/1.4 "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif; letter-spacing: .03em; white-space: nowrap; }
+.brand svg { width: 18px; height: 22.5px; }
+.divider { width: 1px; height: 18px; margin-left: 8px; background: var(--edge); }
+
+.group { padding: 3px; border-radius: 9px; background: var(--well); box-shadow: inset 0 1px 2px #1c19140d; }
+.group button { padding: 3px 10px; border-radius: 6px; color: var(--muted); }
 .group button:hover { color: var(--text); background: transparent; }
-.group button[aria-pressed=true] { color: var(--text); background: white; box-shadow: 0 0 0 .5px #1e232814, 0 1px 2px #1e23281f; }
-.tools .divider { width: 1px; height: 16px; background: var(--edge); }
+.group button[aria-pressed=true] { color: var(--text); background: white; box-shadow: 0 0 0 .5px #1c191414, 0 1px 3px #1c191424; }
+#density button { padding: 4px 16px; }
+#density button[aria-pressed=true] { color: var(--green); font-weight: 600; }
+
+/* Cards that open below a toolbar button. */
+.menu { position: relative; }
+.menu > button::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 1px 3px 7px; border: solid var(--muted); border-width: 0 1.3px 1.3px 0; transform: rotate(45deg); }
+.menu > button[aria-expanded=true] { background: var(--well); }
+.panel { position: absolute; top: calc(100% + 9px); left: 0; width: 316px; max-width: calc(100vw - 24px); max-height: calc(100vh - 76px); overflow-y: auto; padding: 8px; border-radius: 12px; background: #fffefb; box-shadow: 0 0 0 1px #1c191412, 0 4px 12px #1c191412, 0 18px 48px #1c191429; }
+.end .panel { left: auto; right: 0; }
+.panel-title { padding: 6px 10px 4px; color: var(--muted); font-size: 12px; }
+#recent { margin-top: 6px; padding-top: 4px; border-top: 1px solid var(--edge); }
+.item { display: block; width: 100%; padding: 7px 10px; text-align: left; }
+.item span, .item small { display: block; overflow: hidden; text-overflow: ellipsis; }
+.item small { color: var(--muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+.item[aria-pressed=true] span { color: var(--green); font-weight: 600; }
+#tune { width: 328px; padding: 10px 16px; }
+.setting { justify-content: space-between; min-height: 42px; color: var(--muted); }
+.setting select { width: 150px; color: var(--text); }
 
 input[type=range] { appearance: none; -webkit-appearance: none; height: 18px; margin: 0; background: transparent; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
 input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: white; border: 1px solid var(--green); box-shadow: 0 1px 2px #1e232826; }
 input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: white; border: 1px solid var(--green); box-shadow: 0 1px 2px #1e232826; }
-#font { width: 116px; }
+#font { width: 110px; }
 #size { font-variant-numeric: tabular-nums; width: 50px; }
-#fit { background: var(--well); }
-#fit:hover { background: #ebe6da; }
-#print { padding: 6px 16px; background: var(--green); color: white; font-weight: 600; }
+#print { padding: 7px 17px; background: var(--green); color: white; font-weight: 600; }
 #print:hover:enabled { background: var(--green-deep); }
 
-/* A switch, so it reads as something that turns off again. */
-#preset-dense { display: inline-flex; align-items: center; gap: 7px; padding-inline: 8px; }
-#preset-dense::before { content: ""; width: 24px; height: 14px; border-radius: 7px; background: radial-gradient(circle at 7px 50%, white 4.5px, transparent 5px) #b3ab9c; }
-#preset-dense[aria-pressed=true] { color: var(--green); }
-#preset-dense[aria-pressed=true]::before { background: radial-gradient(circle at 17px 50%, white 4.5px, transparent 5px) var(--green); }
-
 .mobile-note { display: none; }
-.caption { justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.caption b { color: var(--text); font-size: 13px; font-weight: 600; }
 
-.editor { background: var(--paper); padding: 6px 20px 14px; border-right: 1px solid var(--edge); display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-.templates { gap: 18px; border-bottom: 1px solid var(--edge); overflow-x: auto; scrollbar-width: none; flex: none; }
-.templates button { padding: 8px 0; border-radius: 0; color: var(--muted); }
-.templates button:hover { color: var(--text); background: transparent; }
-.templates button:focus-visible { outline-offset: -2px; }
-.templates button[aria-pressed=true] { color: var(--green); font-weight: 600; box-shadow: inset 0 -2px var(--green); }
-textarea { flex: 1; resize: none; width: 100%; border: 1px solid var(--edge); border-radius: 6px; background: #fffefb; color: var(--text); padding: 16px 18px; tab-size: 4; font: 13px/1.85 ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; }
+/* Two quiet lines, then the writing area takes the rest. */
+.editor { background: var(--paper); border-right: 1px solid var(--edge); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.editor-head, .ai-bar { flex: none; padding: 0 9px 0 20px; white-space: nowrap; }
+.editor-head { height: 42px; }
+.editor-head label { font-size: 14px; font-weight: 600; }
+#count { margin: 0 auto 0 8px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.editor-head button, .ai-bar button { padding: 3px 7px; font-size: 12px; }
+.editor-head button { color: var(--muted); }
+.editor-head button:hover { color: var(--text); }
+.ai-bar { height: 32px; padding-left: 13px; border-bottom: 1px solid var(--edge); }
+.ai-bar button { color: var(--green); }
+textarea { resize: none; width: 100%; border: 1px solid var(--edge); border-radius: 6px; background: #fffefb; color: var(--text); tab-size: 4; font: 13px/1.85 ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; }
 textarea:focus-visible { outline: 0; border-color: var(--green); }
-textarea.dragging { border-color: var(--green); background: #f1f5ef; }
-.editor-meta { display: flex; align-items: center; gap: 2px; }
-.editor-meta #count { margin-right: 6px; }
-.editor-meta button { font-size: 12px; padding: 3px 7px; }
-.hint { color: var(--muted); font-size: 12px; line-height: 1.7; }
+#source { flex: 1; min-height: 0; padding: 20px 22px; border: 0; border-radius: 0; transition: box-shadow .15s, background-color .15s; }
+#source:focus-visible { box-shadow: inset 0 2px var(--green); }
+#source::placeholder { color: #767066; }
+textarea.dragging { background: #eef4ef; box-shadow: inset 0 0 0 2px var(--green); }
+.hint { flex: none; padding: 4px 20px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 12px; line-height: 1.7; }
 .hint summary { cursor: pointer; width: fit-content; border-radius: 4px; }
-.hint p { margin: 4px 0 0; }
+.hint p { margin: 4px 0 6px; }
 .hint code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--well); border-radius: 3px; padding: 0 3px; }
 .preview { min-width: 0; min-height: 0; }
 [hidden] { display: none !important; }
 
 .ai-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 20px; background: #f7ecd3; color: var(--amber); font-size: 12px; }
-.ai-bar { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; font-size: 12px; }
-.ai-bar span { color: var(--muted); margin-right: auto; }
-.ai-bar button { padding: 4px 9px; color: var(--green); }
 /* Feedback for the toolbar and the editor alike, so it floats above both. */
-.ai-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 10; width: max-content; max-width: calc(100vw - 32px); padding: 9px 16px; border-radius: 8px; background: var(--text); color: var(--paper); font-size: 13px; box-shadow: 0 8px 28px #1e232838; }
-.copy-fallback { background: #f7ecd3; border-radius: 6px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.ai-toast { position: fixed; left: 50%; bottom: 66px; transform: translateX(-50%); z-index: 10; width: max-content; max-width: calc(100vw - 32px); padding: 9px 16px; border-radius: 9px; background: var(--text); color: var(--paper); font-size: 13px; box-shadow: 0 8px 28px #1c191438; }
+.copy-fallback { flex: none; background: #f7ecd3; padding: 8px 20px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
 .copy-fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--amber); font-weight: 600; }
 .copy-fallback-head button { font-size: 12px; padding: 2px 7px; }
-.copy-fallback textarea { flex: none; font-size: 11px; line-height: 1.4; padding: 6px; }
+.copy-fallback textarea { font-size: 11px; line-height: 1.4; padding: 6px; }
 
 .rescue { margin: 0 24px 10px; padding: 9px 12px; border-radius: 6px; background: #fbf1ec; border-left: 3px solid var(--red); color: #7d2c1d; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
 .rescue.warn-only { background: #f9f1df; border-left-color: #b9842d; color: var(--amber); }
@@ -100,10 +107,32 @@ textarea.dragging { border-color: var(--green); background: #f1f5ef; }
 .rescue-row button:hover { background: var(--well); }
 .rescue-action { color: var(--green); }
 .rescue-action.warn { color: var(--amber); }
-.print-tip { color: var(--muted); }
-.status { padding: 12px 24px 8px; }
-#usage { color: var(--green); font-size: 13px; font-weight: 600; }
-#usage.over { color: var(--red); }
+/* What the current density does, above the sheet. */
+.note { padding: 11px 24px 9px; color: #5a544a; font-size: 12px; font-variant-numeric: tabular-nums; }
+#density-note { color: var(--text); font-size: 13px; }
+#density-note.changed { color: var(--green); font-weight: 600; }
+
+/* Below the sheet: how full it is, its font size, and the everyday themes. */
+.status { flex: none; justify-content: space-between; gap: 12px; height: 48px; padding: 0 16px; background: var(--paper); border-top: 1px solid var(--edge); white-space: nowrap; }
+.status label { display: flex; align-items: center; gap: 8px; }
+#usage { min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 3px 11px; border-radius: 13px; background: #e6efe9; color: var(--green); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#usage.over { background: #f8e8e2; color: #9c3522; }
+.size-control { flex: none; display: flex; align-items: center; gap: 4px; }
+.status .group { flex: none; }
+.status .group button { padding-inline: 8px; font-size: 12px; }
+#fit { padding: 4px 10px; background: var(--well); }
+#fit:hover { background: var(--well-deep); }
+
+/* Shown over the blank sheet while there are no notes. */
+.stage { position: relative; }
+.empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; pointer-events: none; }
+.empty-card { pointer-events: auto; max-width: 400px; padding: 36px 40px; border: 1px dashed var(--edge-strong); border-radius: 16px; background: #fffefb; text-align: center; }
+.empty-card b { display: block; font: 600 19px/1.6 "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif; }
+.empty-card p { margin: 6px 0 20px; color: var(--muted); }
+.empty-card button { margin: 0 4px; padding: 7px 15px; background: var(--well); }
+.empty-card button:hover { background: var(--well-deep); }
+#empty-paste { background: #e6efe9; color: var(--green); font-weight: 600; }
+#empty-paste:hover { background: #d9e7df; }
 #frame { margin: 0 auto; counter-reset: chapter; }
 #papers { width: 210mm; transform-origin: top left; }
 #paper-back, #paper { width: 210mm; height: 297mm; padding: 7mm; padding: var(--pad, 7mm); background: white; }
@@ -120,7 +149,7 @@ textarea.dragging { border-color: var(--green); background: #f1f5ef; }
   font-variant-numeric: tabular-nums; color: #111b25; overflow-wrap: anywhere;
 }
 .bw .sheet { --ink: black; --accent: black; --warn: black; --tint: white; color: black; column-rule-color: black; font-weight: 600; }
-.compact { --leading: 1.2; --gap: .28em; }
+.compact { --leading: 1.18; --gap: .28em; }
 .dense { --leading: 1.05; --gap: .09em; --colgap: 1.3mm; }
 .dense .sheet { column-rule: .35pt solid #b8c6d0; }
 /* #frame outranks the .theme-color heading rules below, which would restore the roomy padding. */
@@ -219,10 +248,13 @@ math[display=block] { margin: .35em auto; }
 .theme-hand .hl { background: none; border-radius: 0; border-bottom: .7pt dashed var(--accent); padding: 0; }
 @media screen {
   body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--paper); }
-  .workspace { display: grid; grid-template-columns: clamp(340px, 34vw, 610px) 1fr; flex: 1; min-height: 0; }
-  .preview { display: flex; flex-direction: column; background: var(--desk); }
-  .canvas { flex: 1; min-height: 0; overflow: auto; padding: 6px 24px 40px; }
-  #paper, #paper-back { box-shadow: 0 0 0 .5px #5a50401f, 0 1px 1px #5a504014, 0 4px 10px #5a504017, 0 18px 40px #5a504024; }
+  .toolbar { flex: none; }
+  /* The row may not grow past the window, or the status bar would leave the screen. */
+  .workspace { display: grid; grid-template: minmax(0, 1fr) / clamp(360px, 36vw, 610px) minmax(0, 1fr); flex: 1; min-height: 0; }
+  .preview { display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 40%, #eeeae1, var(--desk) 75%); }
+  .stage { display: flex; flex: 1; min-height: 0; }
+  .canvas { flex: 1; min-width: 0; overflow: auto; padding: 4px 24px 40px; }
+  #paper, #paper-back { box-shadow: 0 1px 2px rgba(28,25,20,.06), 0 12px 32px rgba(28,25,20,.10), 0 0 0 1px rgba(28,25,20,.06); }
   #paper-back { margin-top: 8mm; }
   #paper-back.over, #paper.over { outline: 2px solid var(--red); }
   .sheet h2 { cursor: pointer; }
@@ -232,17 +264,24 @@ math[display=block] { margin: .35em auto; }
     body { height: auto; }
     .mobile-note { display: block; padding: 4px 8px; background: var(--well); color: var(--muted); font-size: 11px; text-align: center; }
     .workspace { display: block; }
-    .tools { gap: 8px 10px; }
-    .actions { flex-wrap: wrap; padding-top: 0; }
-    .tools .divider { display: none; }
+    /* Brand and buttons on the first line, density on the second. */
+    .toolbar { grid-template-columns: 1fr auto; gap: 8px; height: auto; padding: 8px 12px; }
+    .toolbar .divider { display: none; }
+    .bar-side.end { grid-area: 1 / 2; }
+    #density { grid-area: 2 / 1 / auto / -1; }
+    #density button { flex: 1; }
+    #tune-toggle, #examples-toggle { padding-inline: 6px; }
+    .menu { position: static; }
+    .panel, .end .panel { top: calc(100% + 4px); left: 12px; right: auto; }
     .editor { height: 58vh; min-height: 320px; }
     .canvas { padding-inline: 10px; }
+    .status { flex-wrap: wrap; height: auto; padding-block: 8px; }
   }
 }
 @media print {
   .toolbar, .editor, .status { display: none; }
-  .rescue, .ai-banner, #print-tip { display: none !important; }
-  .workspace, .preview, .canvas { display: block; margin: 0; padding: 0; overflow: visible; }
+  .rescue, .ai-banner, .note, .empty { display: none !important; }
+  .workspace, .preview, .stage, .canvas { display: block; margin: 0; padding: 0; overflow: visible; }
   #frame { width: auto !important; height: auto !important; margin: 0; }
   #papers { transform: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   /* 297mm can round past the page edge, and the forced break would then add a third page. */
@@ -255,30 +294,48 @@ math[display=block] { margin: .35em auto; }
 </head>
 <body>
 <div class="toolbar">
-  <div class="brand">
-    <svg viewBox="0 0 20 25" aria-hidden="true"><path fill="#1f6b52" d="M1 0H14L20 6V25H1Z"/><path fill="#a9c9bb" d="M14 0V6H20Z"/><path fill="#faf8f2" d="M4 9H9.5V10.5H4ZM4 13H9.5V14.5H4ZM4 17H9.5V18.5H4ZM11.5 9H17V10.5H11.5ZM11.5 13H17V14.5H11.5ZM11.5 17H15V18.5H11.5Z"/></svg>
-    A4 速查工作台 <small>离线可用</small>
-  </div>
-  <div class="actions">
-    <label>字号 <input type="range" id="font" min="3.0" max="9.5" step="0.05" value="8.5"><output id="size" for="font"></output></label>
-    <button id="fit">自动缩放到 1 页</button>
-    <button id="print">打印 / 存 PDF</button>
-  </div>
-  <div class="tools">
-    <div class="group" id="orient" role="group" aria-label="纸张方向">
-      <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
+  <div class="bar-side">
+    <div class="brand">
+      <svg viewBox="0 0 20 25" aria-hidden="true"><path fill="#1b634b" d="M1 0H14L20 6V25H1Z"/><path fill="#a9c9bb" d="M14 0V6H20Z"/><path fill="#fbf9f5" d="M4 9H9.5V10.5H4ZM4 13H9.5V14.5H4ZM4 17H9.5V18.5H4ZM11.5 9H17V10.5H11.5ZM11.5 13H17V14.5H11.5ZM11.5 17H15V18.5H11.5Z"/></svg>
+      A4 速查工作台
     </div>
-    <div class="group" id="pages" role="group" aria-label="页数">
-      <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
-    </div>
-    <div class="field"><span>栏数</span><div class="group" id="columns" role="group" aria-label="栏数">
-      <button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button>
-    </div></div>
-    <label>行距 <select id="leading" autocomplete="off"><option value="normal">标准</option><option value="compact">紧凑</option><option value="dense">极密</option></select></label>
-    <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option><option value="3">考场 3mm</option><option value="2">极窄 2mm</option><option value="1">极限 1mm</option><option value="9">宽松 9mm</option></select></label>
-    <button id="preset-dense" type="button" aria-pressed="false" title="切换高密排版（1.05 行距 · 2mm 边距 · 4/6 栏），再次点击可恢复">高密排版</button>
     <span class="divider"></span>
-    <label>主题 <select id="theme" autocomplete="off"><option value="color">彩色分章</option><option value="classic">经典学院蓝</option><option value="bw">黑白极锐</option><option value="hand">手写底稿</option></select></label>
+    <div class="menu">
+      <button type="button" id="examples-toggle" aria-expanded="false" aria-controls="examples">示例</button>
+      <div class="panel" id="examples" role="group" aria-label="示例" hidden>
+        <div class="panel-title">载入示例看看满页效果，你写的笔记会自动留存</div>
+        <button type="button" class="item example" aria-pressed="false"><span>概率与微积分</span><small></small></button>
+        <button type="button" class="item example" aria-pressed="false"><span>理科全科</span><small></small></button>
+        <button type="button" class="item example" aria-pressed="false"><span>计算机网络</span><small></small></button>
+        <button type="button" class="item example" aria-pressed="false"><span>法学 / 管理</span><small></small></button>
+        <div id="recent" hidden></div>
+      </div>
+    </div>
+  </div>
+  <div class="group" id="density" role="group" aria-label="排版密度">
+    <button id="preset-normal" type="button" aria-pressed="true" title="7mm 边距 · 3 栏 · 1.36 行距">标准</button>
+    <button id="preset-compact" type="button" aria-pressed="false" title="4mm 边距 · 3 栏 · 1.18 行距">紧凑</button>
+    <button id="preset-dense" type="button" aria-pressed="false" title="2mm 边距 · 竖版 4 栏 / 横版 6 栏 · 1.05 行距，省出的白边用来放大字号；再次点击可恢复">极限高密</button>
+  </div>
+  <div class="bar-side end">
+    <div class="menu">
+      <button type="button" id="tune-toggle" aria-expanded="false" aria-controls="tune">排版微调</button>
+      <div class="panel" id="tune" role="group" aria-label="排版微调" hidden>
+        <div class="setting"><span>纸张</span><div class="group" id="orient" role="group" aria-label="纸张方向">
+          <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
+        </div></div>
+        <div class="setting"><span>页数</span><div class="group" id="pages" role="group" aria-label="页数">
+          <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
+        </div></div>
+        <div class="setting"><span>栏数</span><div class="group" id="columns" role="group" aria-label="栏数">
+          <button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button>
+        </div></div>
+        <label class="setting">行距 <select id="leading" autocomplete="off"><option value="normal">标准</option><option value="compact">紧凑</option><option value="dense">极密</option></select></label>
+        <label class="setting">页边距 <select id="pad" autocomplete="off"><option value="9">宽松 9mm</option><option value="7">标准 7mm</option><option value="5">较窄 5mm</option><option value="4">紧凑 4mm</option><option value="3">考场 3mm</option><option value="2">极窄 2mm</option><option value="1">极限 1mm</option></select></label>
+        <label class="setting">主题 <select id="theme" autocomplete="off"><option value="color">彩色分章</option><option value="classic">经典学院蓝</option><option value="bw">黑白极锐</option><option value="hand">手写底稿</option></select></label>
+      </div>
+    </div>
+    <button id="print">打印 / 存 PDF</button>
   </div>
 </div>
 <div class="mobile-note">手机端可先预览和改稿，正式排版打印建议用电脑浏览器打开</div>
@@ -288,16 +345,16 @@ math[display=block] { margin: .35em auto; }
 </div>
 <div class="workspace">
   <aside class="editor">
-    <div class="templates" role="group" aria-label="看示例">
-      <button aria-pressed="true" title="舒适字号写满 1 页">概率与微积分</button>
-      <button aria-pressed="false" title="30 章、2.3 万字符写满 1 页">理科全科 · 高密</button>
-      <button aria-pressed="false" title="舒适字号写满 1 页">计算机网络</button>
-      <button aria-pressed="false" title="舒适字号写满 1 页">法学 / 管理</button>
+    <div class="editor-head">
+      <label for="source">我的笔记</label><span id="count"></span>
+      <button type="button" id="new-blank">新建空白</button>
+      <button type="button" id="import-md" title="导入 .md / .txt，也可以直接拖进来">导入</button>
+      <input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden>
+      <button type="button" id="export-md" title="导出 .md 备份">导出</button>
     </div>
     <div class="ai-bar">
-      <span>不会 Markdown？让 AI 代劳</span>
-      <button type="button" id="copy-ai-prompt">复制给 AI 的整理指令</button>
-      <button type="button" id="paste-ai">粘贴并自动排好</button>
+      <button type="button" id="copy-ai-prompt" title="发给 DeepSeek / ChatGPT / Kimi / 豆包，再附上你的资料">复制 AI 整理指令</button>
+      <button type="button" id="paste-ai" title="用剪贴板内容替换当前笔记，并自动清理格式、铺满页面">粘贴并自动排好</button>
     </div>
     <div id="ai-toast" class="ai-toast" role="status" aria-live="polite" hidden></div>
     <div id="copy-fallback" class="copy-fallback" hidden>
@@ -307,24 +364,48 @@ math[display=block] { margin: .35em auto; }
       </div>
       <textarea id="copy-fallback-text" readonly rows="5"></textarea>
     </div>
-    <div class="caption"><label for="source"><b>你的笔记（直接贴 AI 回复或改示例）</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="import-md">导入 .md</button><input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden><button type="button" id="export-md">导出 .md</button><button type="button" id="reset-template">恢复默认</button></span></div>
-    <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
-    <details class="hint"><summary>写法速览 · 内容自动保存在本机</summary><p>直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。刷新不丢失，建议定期「导出 .md」备份。</p></details>
+    <textarea id="source" spellcheck="false" autocomplete="off" placeholder="在这里写，或直接粘贴 AI 整理好的笔记
+
+# 总标题
+## 第一章
+- 要点，公式写成 $x^2$
+易错：别漏前提条件"></textarea>
+    <details class="hint"><summary>写法速览 · 内容自动保存在本机</summary><p>直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。刷新不丢失，建议定期「导出」备份。</p></details>
   </aside>
   <div class="preview">
-    <div class="caption status"><b>A4 预览</b><span id="print-tip" class="print-tip" hidden></span><output id="usage" aria-live="polite"></output></div>
+    <div class="note">
+      <div id="density-note" role="status"></div>
+      <div id="print-tip" hidden></div>
+    </div>
     <div id="rescue" class="rescue" hidden></div>
-    <div class="canvas">
-      <div id="frame" class="theme-color"><main id="papers">
-        <div id="paper"><div class="area"><div class="sheet"></div></div></div>
-        <div id="paper-back"><div class="area"><div class="sheet"></div></div></div>
-      </main></div>
+    <div class="stage">
+      <div class="canvas">
+        <div id="frame" class="theme-color"><main id="papers">
+          <div id="paper"><div class="area"><div class="sheet"></div></div></div>
+          <div id="paper-back"><div class="area"><div class="sheet"></div></div></div>
+        </main></div>
+      </div>
+      <div id="empty" class="empty" hidden><div class="empty-card">
+        <b>从你的笔记开始</b>
+        <p>贴入 AI 整理的笔记，或直接拖入 .md / .txt 文件</p>
+        <button type="button" id="empty-paste">粘贴剪贴板</button><button type="button" id="empty-example">载入满页示例</button>
+      </div></div>
+    </div>
+    <div class="status">
+      <output id="usage" aria-live="polite"></output>
+      <div class="size-control">
+        <label title="字号"><input type="range" id="font" min="3.0" max="9.5" step="0.05" value="8.5" aria-label="字号"><output id="size" for="font"></output></label>
+        <button id="fit" title="把字号调到刚好放得下的最大值">自动铺满</button>
+      </div>
+      <div class="group" id="theme-chips" role="group" aria-label="常用主题">
+        <button type="button" aria-pressed="true" value="color">彩色</button><button type="button" aria-pressed="false" value="bw">黑白</button><button type="button" aria-pressed="false" value="hand">手写底稿</button>
+      </div>
     </div>
   </div>
 </div>
 <script>
 "use strict";
-// Each example fills a whole page: 0, 2 and 3 in the standard layout, 1 (DENSE_EXAMPLE) in the dense one.
+// The built-in examples. Each fills a whole page: 0, 2 and 3 in the standard layout, 1 (DENSE_EXAMPLE) in the dense one.
 const drafts = [
 String.raw`# 概率统计与微积分 · 公式速查
 ## 事件与条件概率
@@ -1879,20 +1960,20 @@ const exportMd = document.getElementById("export-md");
 const importFile = document.getElementById("import-file");
 const usage = document.getElementById("usage");
 const printButton = document.getElementById("print");
-const templates = document.querySelectorAll(".templates button");
+const examples = document.querySelectorAll("#examples .example");
 const orients = document.querySelectorAll("#orient button");
 const columns = document.querySelectorAll("#columns button");
 const pageButtons = document.querySelectorAll("#pages button");
+const themeChips = document.querySelectorAll("#theme-chips button");
 const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
-const originals = [...drafts];
 const DENSE_EXAMPLE = 1;
-const STANDARD_LAYOUT = {leading: "normal", pad: "7", cols: "3"};
-// Title and length, not counting ==, of the half-page examples shipped before v2.3.0.
-const RETIRED_EXAMPLES = [["# 概率统计与微积分 · 公式速查", 1441], ["# 计算机网络 · 协议与报文", 839], ["# 法学与管理学 · 案例分析框架", 733]];
-let active = 0;
+const DENSITIES = {normal: "标准", compact: "紧凑", dense: "极限高密"}; // Named after the line spacing each one uses.
+const MAX_RECENT = 12;
+// Title and length, not counting ==, of the half-page examples shipped before v2.3.0, and the example replacing each.
+const RETIRED_EXAMPLES = [["# 概率统计与微积分 · 公式速查", 1441, 0], ["# 计算机网络 · 协议与报文", 839, 2], ["# 法学与管理学 · 案例分析框架", 733, 3]];
 let blocks = []; // Top-level elements of the rendered notes, in order.
-let beforeDense = null; // Layout to go back to when 高密排版 is switched off.
-const layouts = []; // Layout each draft was left in, by index.
+let beforeDense = null; // Layout to go back to when 极限高密 is switched off.
+let recent = []; // The user's earlier notes as {text, layout}, newest first.
 
 function currentCols() {
   const selected = [...columns].find(b => b.getAttribute("aria-pressed") === "true");
@@ -1916,6 +1997,7 @@ function setOrient(value) {
 
 function setTheme(value) {
   theme.value = value;
+  themeChips.forEach(b => b.setAttribute("aria-pressed", b.value === value));
   frame.classList.toggle("theme-color", value === "color");
   frame.classList.toggle("bw", value === "bw");
   frame.classList.toggle("theme-hand", value === "hand");
@@ -1930,7 +2012,6 @@ function setLeading(value) {
 function setPages(value) {
   pageButtons.forEach(b => b.setAttribute("aria-pressed", b.value === value));
   frame.classList.toggle("duplex", value === "2");
-  fit.textContent = `自动缩放到 ${value} 页`;
 }
 
 function setPad(value) {
@@ -1938,8 +2019,9 @@ function setPad(value) {
   frame.style.setProperty("--pad", value + "mm");
 }
 
-function denseLayout() {
-  return {leading: "dense", pad: "2", cols: landscape() ? "6" : "4"};
+function densityLayout(name) {
+  if (name === "dense") return {leading: name, pad: "2", cols: landscape() ? "6" : "4"};
+  return {leading: name, pad: name === "compact" ? "4" : "7", cols: "3"};
 }
 
 function currentLayout() {
@@ -1952,18 +2034,20 @@ function setLayout(layout) {
   setCols(layout.cols);
 }
 
-// 高密排版 is on exactly when the three settings match, however they got there.
-function denseOn() {
-  const dense = denseLayout();
-  return leading.value === dense.leading && pad.value === dense.pad && currentCols() === dense.cols;
+function sameLayout(a, b) {
+  return a.leading === b.leading && a.pad === b.pad && a.cols === b.cols;
+}
+
+// A density is on exactly when all three settings match, however they got there. "" means a custom mix.
+function currentDensity() {
+  return sameLayout(currentLayout(), densityLayout(leading.value)) ? leading.value : "";
 }
 
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      active,
-      drafts,
       text: source.value,
+      recent,
       orient: landscape() ? "landscape" : "portrait",
       cols: currentCols(),
       pages: duplex() ? "2" : "1",
@@ -1971,50 +2055,48 @@ function saveState() {
       leading: leading.value,
       font: font.value,
       theme: theme.value,
-      layouts,
       beforeDense
     }));
   } catch {}
 }
 
-function isRetired(text) {
+function retiredExample(text) {
   const plain = text.replaceAll("==", "");
-  return RETIRED_EXAMPLES.some(([title, length]) => plain.length === length && plain.startsWith(title + "\n"));
+  return RETIRED_EXAMPLES.find(([title, length]) => plain.length === length && plain.startsWith(title + "\n"));
 }
 
-// Returns whether to keep the restored layout. False means the open draft should be laid out afresh.
+// Whether the text is the user's own, not blank or an untouched example.
+function isOwn(text) {
+  return !!text.trim() && !drafts.includes(text) && !retiredExample(text);
+}
+
+function addRecent(text, layout) {
+  if (!isOwn(text)) return;
+  recent = [{text, layout}, ...recent.filter(note => note.text !== text)].slice(0, MAX_RECENT);
+}
+
+// Returns whether to keep the restored layout. False means an example is open and should be laid out afresh.
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
     const saved = JSON.parse(raw);
     if (!saved || typeof saved !== "object") return false;
-    // Before v2.3.0 there were three examples, without the dense one.
-    const legacy = Array.isArray(saved.drafts) && saved.drafts.length === 3;
-    const slot = idx => legacy && idx >= DENSE_EXAMPLE ? idx + 1 : idx;
-    if (legacy || (Array.isArray(saved.drafts) && saved.drafts.length === drafts.length)) {
-      saved.drafts.forEach((d, idx) => {
-        if (typeof d === "string") drafts[slot(idx)] = d;
-      });
-    }
-    if (Number.isInteger(saved.active) && saved.active >= 0 && slot(saved.active) < drafts.length) {
-      active = slot(saved.active);
-    }
-    if (typeof saved.text === "string") drafts[active] = saved.text;
-    // Old saves hold the old examples too. Swap those nobody edited for today's, keeping a copy of the save.
-    let refreshed = false;
-    if (legacy) {
-      try { localStorage.setItem(STORAGE_KEY + ":before-v230", raw); } catch {}
-      drafts.forEach((text, idx) => {
-        if (!isRetired(text)) return;
-        drafts[idx] = originals[idx];
-        if (idx === active) refreshed = true;
+    const text = typeof saved.text === "string" ? saved.text : drafts[0];
+    const retired = retiredExample(text);
+    source.value = retired ? drafts[retired[2]] : text;
+    if (Array.isArray(saved.recent)) recent = saved.recent.filter(note => note && typeof note.text === "string");
+    // Before v3.0 every example had its own edited copy. Keep a copy of that save and list the edits as earlier notes.
+    if (Array.isArray(saved.drafts)) {
+      try { localStorage.setItem(STORAGE_KEY + ":before-v300", raw); } catch {}
+      saved.drafts.forEach((draft, idx) => {
+        if (idx !== saved.active && typeof draft === "string") addRecent(draft, saved.layouts?.[idx]);
       });
     }
     if (["portrait", "landscape"].includes(saved.orient)) setOrient(saved.orient);
     if (["2", "3", "4", "5", "6"].includes(String(saved.cols))) setCols(String(saved.cols));
     if (["1", "2"].includes(saved.pages)) setPages(saved.pages);
-    if (["1", "2", "3", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));
+    if (["1", "2", "3", "4", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));
     const parsedFont = Number(saved.font);
     if (saved.font !== undefined && Number.isFinite(parsedFont) &&
         parsedFont >= Number(font.min) && parsedFont <= Number(font.max)) {
@@ -2023,11 +2105,8 @@ function loadState() {
     if (["normal", "compact", "dense"].includes(saved.leading)) setLeading(saved.leading);
     if (["color", "classic", "bw", "hand"].includes(saved.theme)) setTheme(saved.theme);
     else if (saved.bw === true) setTheme("bw"); // The v1 high-contrast checkbox.
-    if (Array.isArray(saved.layouts)) saved.layouts.forEach((layout, idx) => { layouts[idx] = layout; });
     if (saved.beforeDense && typeof saved.beforeDense === "object") beforeDense = saved.beforeDense;
-    templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === active));
-    source.value = drafts[active];
-    return !refreshed;
+    return !retired;
   } catch {
     return false;
   }
@@ -2145,7 +2224,7 @@ function measure() {
   printButton.title = message || "打印或存为 A4 PDF（弹窗中请选「实际大小」）";
   if (typeof updatePrintTip === "function") updatePrintTip(message);
   if (typeof updateRescue === "function") updateRescue(message);
-  if (typeof updateDenseToggle === "function") updateDenseToggle();
+  if (typeof updateDensity === "function") updateDensity(message);
 }
 
 function autoFit() {
@@ -2177,8 +2256,10 @@ function autoFit() {
 }
 
 function render(persist = true) {
-  drafts[active] = source.value;
-  document.getElementById("count").textContent = source.value.length + " 字符";
+  const example = drafts.indexOf(source.value);
+  examples.forEach((b, idx) => b.setAttribute("aria-pressed", idx === example));
+  document.getElementById("count").textContent = (example < 0 ? "" : "示例 · ") + source.value.length.toLocaleString("en-US") + " 字符";
+  document.getElementById("empty").hidden = !!source.value.trim();
   const rendered = document.createElement("template");
   rendered.innerHTML = markdown(source.value);
   blocks = [...rendered.content.children];
@@ -2191,36 +2272,115 @@ function render(persist = true) {
   if (persist) saveState();
 }
 
-// Built-in examples open in the one-page layout they were written for, edited ones in the layout they were left in.
-function openTemplate(index) {
-  active = index;
-  templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === index));
-  source.value = drafts[index];
+// Call before anything replaces the whole text. The user's own notes move to the list in the 示例 card.
+function keepNotes() {
+  addRecent(source.value, {
+    ...currentLayout(), pages: duplex() ? "2" : "1", orient: landscape() ? "landscape" : "portrait", font: font.value
+  });
+}
+
+function replaceNotes(text) {
+  keepNotes();
+  source.value = text;
   source.scrollTop = 0;
   beforeDense = null;
-  if (drafts[index] === originals[index]) {
-    setPages("1");
-    setLayout(index === DENSE_EXAMPLE ? denseLayout() : STANDARD_LAYOUT);
-  } else if (layouts[index]) {
-    setPages(layouts[index].pages);
-    setLayout(layouts[index]);
-  }
+}
+
+// Examples open in the one-page layout they were written for.
+function openExample(index) {
+  replaceNotes(drafts[index]);
+  setPages("1");
+  setLayout(densityLayout(index === DENSE_EXAMPLE ? "dense" : "normal"));
   render(false);
   autoFit();
   scalePreview();
 }
 
-templates.forEach((button, index) => {
+// Earlier notes reopen in the layout they were left in.
+function openRecent(note) {
+  replaceNotes(note.text);
+  recent = recent.filter(other => other !== note);
+  const {layout} = note;
+  if (layout) {
+    if (layout.orient) setOrient(layout.orient);
+    setPages(layout.pages);
+    setLayout(layout);
+    if (layout.font) font.value = layout.font;
+  }
+  render();
+  if (!layout?.font) autoFit();
+  scalePreview();
+}
+
+function newBlank() {
+  replaceNotes("");
+  font.value = 8.5;
+  render();
+  source.focus();
+}
+
+// The cards below the toolbar. At most one is open.
+const panels = ["examples", "tune"].map(id => [document.getElementById(id + "-toggle"), document.getElementById(id)]);
+function openPanel(target) {
+  for (const [button, panel] of panels) {
+    panel.hidden = panel !== target;
+    button.setAttribute("aria-expanded", panel === target);
+  }
+}
+for (const [button, panel] of panels) button.onclick = () => {
+  if (panel.id === "examples") listRecent();
+  openPanel(panel.hidden ? panel : null);
+};
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest(".menu")) openPanel(null);
+});
+document.addEventListener("keydown", event => {
+  const open = panels.find(([, panel]) => !panel.hidden);
+  if (event.key !== "Escape" || !open) return;
+  openPanel(null);
+  open[0].focus();
+});
+
+function listRecent() {
+  const list = document.getElementById("recent");
+  list.hidden = !recent.length;
+  const title = document.createElement("div");
+  title.className = "panel-title";
+  title.textContent = `之前的笔记（留存最近 ${MAX_RECENT} 份）`;
+  list.replaceChildren(title, ...recent.map(note => {
+    const button = document.createElement("button"), name = document.createElement("span"), size = document.createElement("small");
+    button.type = "button";
+    button.className = "item";
+    name.textContent = note.text.trim().split("\n")[0].replace(/^#+\s*/, "").replaceAll("==", "");
+    size.textContent = `${note.text.length.toLocaleString("en-US")} 字符`;
+    button.append(name, size);
+    button.onclick = () => {
+      openRecent(note);
+      openPanel(null);
+    };
+    return button;
+  }));
+}
+
+examples.forEach((button, index) => {
+  button.querySelector("small").textContent =
+    `${drafts[index].length.toLocaleString("en-US")} 字符 · ${index === DENSE_EXAMPLE ? "极限高密" : "舒适"} 1 页`;
   button.onclick = () => {
-    layouts[active] = {...currentLayout(), pages: duplex() ? "2" : "1"};
-    openTemplate(index);
+    openExample(index);
+    openPanel(null);
   };
 });
+document.getElementById("empty-example").onclick = () => openExample(0);
+document.getElementById("new-blank").onclick = () => {
+  const own = isOwn(source.value);
+  newBlank();
+  if (own) showToast("已新建空白，刚才的笔记可在「示例」里找回");
+};
 orients.forEach(button => {
   button.onclick = () => {
-    const dense = denseOn();
+    const density = currentDensity();
     setOrient(button.value);
-    if (dense) setLayout(denseLayout()); // 4 columns upright, 6 across.
+    if (density) setLayout(densityLayout(density)); // 极限高密 has 4 columns upright, 6 across.
     measure();
     scalePreview();
     saveState();
@@ -2256,6 +2416,12 @@ theme.onchange = () => {
   measure();
   saveState();
 };
+themeChips.forEach(button => {
+  button.onclick = () => {
+    theme.value = button.value;
+    theme.onchange();
+  };
+});
 leading.onchange = () => {
   setLeading(leading.value);
   measure();
@@ -2270,13 +2436,14 @@ exportMd.onclick = () => {
   link.remove();
 };
 document.getElementById("import-md").onclick = () => importFile.click();
-source.ondragover = event => {
+const stage = document.querySelector(".stage"); // Files may be dropped on the preview too.
+stage.ondragover = source.ondragover = event => {
   if (!event.dataTransfer.types.includes("Files")) return; // Dragged text keeps its default behavior.
   event.preventDefault();
   source.classList.add("dragging");
 };
-source.ondragleave = () => source.classList.remove("dragging");
-source.ondrop = importFile.onchange = async event => {
+stage.ondragleave = source.ondragleave = () => source.classList.remove("dragging");
+stage.ondrop = source.ondrop = importFile.onchange = async event => {
   source.classList.remove("dragging");
   const [file] = (event.dataTransfer || importFile).files;
   if (!file) return;
@@ -2284,51 +2451,66 @@ source.ondrop = importFile.onchange = async event => {
   importFile.value = ""; // Allow choosing the same file again.
   if (!/\.(md|markdown|txt)$/i.test(file.name)) return alert("只支持导入 .md 或 .txt 文件");
   const text = await file.text();
-  if (source.value !== originals[active] && !confirm("导入会覆盖当前模板里的内容，确定继续吗？")) return;
-  source.value = text;
+  const own = isOwn(source.value);
+  replaceNotes(text);
   render();
   autoFit();
-};
-document.getElementById("reset-template").onclick = () => {
-  if (!confirm("把当前模板恢复为内置示例？你在此模板里的修改会丢失，其他模板不受影响。")) return;
-  source.value = originals[active];
-  render();
-  openTemplate(active);
+  if (own) showToast("已导入，刚才的笔记可在「示例」里找回");
 };
 
-const presetDense = document.getElementById("preset-dense");
+const densityNote = document.getElementById("density-note");
+const presets = Object.keys(DENSITIES).map(name => [name, document.getElementById("preset-" + name)]);
 
 // measure() calls this after every change, so the switch also follows the settings when they are edited by hand.
-function updateDenseToggle() {
-  const on = denseOn();
-  presetDense.setAttribute("aria-pressed", on);
-  if (!on) beforeDense = null;
+function updateDensity(message) {
+  const density = currentDensity();
+  for (const [name, button] of presets) button.setAttribute("aria-pressed", name === density);
+  if (density !== "dense") beforeDense = null;
+  describeDensity(message);
 }
 
-function layoutSummary() {
-  const spacing = {normal: "1.36", compact: "1.2", dense: "1.05"}[leading.value];
-  return `${spacing} 行距 · ${pad.value}mm 边距 · ${currentCols()} 栏`;
+// Say what the layout is and, right after a switch, what it did to the font size.
+function describeDensity(message, before) {
+  const spacing = {normal: "1.36", compact: "1.18", dense: "1.05"}[leading.value];
+  const size = Number(font.value), pt = value => value.toFixed(2) + "pt";
+  const parts = [`${DENSITIES[currentDensity()] || "自定义"}（${pad.value}mm 边距 · ${spacing} 行距 · ${currentCols()} 栏）`];
+  if (before && blocks.length) {
+    const change = Math.round((size / before.font - 1) * 100);
+    if (message) parts.push("还是放不下，可精简内容或改用双面");
+    else if (before.over) parts.push(`原来放不下，现在 ${pt(size)} 排得下`);
+    else if (!change) parts.push(`字号 ${pt(size)}，没有变化`);
+    else parts.push(`字号 ${pt(before.font)} → ${pt(size)}（${change > 0 ? `+${change}% 更清晰` : `−${-change}%`}）`);
+  }
+  const spare = message ? 0 : spareCharacters();
+  if (spare >= 100) parts.push(`按 4.5pt 还能再贴约 ${spare >= 10000 ? (spare / 10000).toFixed(1) + " 万" : spare.toLocaleString("en-US") + " "}字符`);
+  densityNote.textContent = parts.join(" · ");
+  densityNote.classList.toggle("changed", parts.length > 1 && !!before);
 }
 
-function applyDensePreset() {
-  if (!denseOn()) beforeDense = {...currentLayout(), font: font.value, over: !!overflow()};
-  setLayout(denseLayout());
-  autoFit();
-  showToast(`已开启高密：${layoutSummary()}（再点一次还原）`);
-}
-
-function leaveDensePreset() {
-  const before = beforeDense;
-  setLayout(before || STANDARD_LAYOUT);
-  if (before) font.value = before.font;
+// Switch the layout. A remembered one also gets its font size back, unless the notes have outgrown it.
+function switchLayout(layout, remembered) {
+  const before = {font: Number(font.value), over: !!overflow()};
+  setLayout(layout);
+  if (remembered) font.value = remembered.font;
   measure();
-  // The old size no longer fits if the notes grew meanwhile.
-  if (!before || (overflow() && !before.over)) autoFit();
+  if (blocks.length && (!remembered || (overflow() && !remembered.over))) autoFit();
   else saveState();
-  showToast(`已还原为标准排版（${layoutSummary()}）`);
+  describeDensity(overflow(), before);
 }
 
-presetDense.onclick = () => denseOn() ? leaveDensePreset() : applyDensePreset();
+function applyDensity(name) {
+  if (currentDensity() === name) return;
+  const layout = densityLayout(name), before = beforeDense;
+  if (name === "dense") beforeDense = {...currentLayout(), font: font.value, over: !!overflow()};
+  switchLayout(layout, before && sameLayout(before, layout) ? before : null);
+}
+
+function leaveDensity() {
+  switchLayout(beforeDense || densityLayout("normal"), beforeDense);
+}
+
+for (const [name, button] of presets) button.onclick = () =>
+  name === "dense" && currentDensity() === "dense" ? leaveDensity() : applyDensity(name);
 
 fit.onclick = autoFit;
 printButton.onclick = () => window.print();
@@ -2443,7 +2625,7 @@ document.getElementById("copy-ai-prompt").onclick = () => {
   copyText(buildAIPrompt(), "已复制整理指令，粘贴给 DeepSeek / ChatGPT / Kimi / 豆包即可");
 };
 
-document.getElementById("paste-ai").onclick = async () => {
+document.getElementById("paste-ai").onclick = document.getElementById("empty-paste").onclick = async () => {
   let clip = "";
   try {
     if (navigator.clipboard && navigator.clipboard.readText) {
@@ -2455,6 +2637,7 @@ document.getElementById("paste-ai").onclick = async () => {
     showToast("请直接按 Ctrl+V / ⌘V 粘贴");
     return;
   }
+  keepNotes();
   replaceEditorText(normalizeAI(clip));
   autoFit();
   showToast("已自动清洗并排好，按 Ctrl+Z / ⌘Z 可撤销");
@@ -2465,7 +2648,7 @@ source.addEventListener("paste", event => {
   if (!plain) return;
   const cleaned = normalizeAI(plain);
   event.preventDefault();
-  if (!source.value.trim() || source.value === originals[active]) {
+  if (!source.value.trim() || drafts.includes(source.value)) {
     replaceEditorText(cleaned);
     autoFit();
     if (cleaned !== plain) showToast("已自动整理 AI 格式并缩放到合适字号，按 Ctrl+Z / ⌘Z 可撤销");
@@ -2548,8 +2731,6 @@ function updatePrintTip(message) {
   const tips = [];
   if (forcedMinPt > Number(font.value))
     tips.push(`浏览器限制了最小字号（约 ${forcedMinPt.toFixed(1)}pt），小字会被放大，可在浏览器的字体设置里调低`);
-  const spare = message ? 0 : spareCharacters();
-  if (spare >= 100) tips.push(`按 4.5pt 估算还能再放约 ${spare.toLocaleString("en-US")} 字符`);
   if (theme.value === "hand") tips.push("手写底稿视图：适合照着分栏比例抄写");
   if ((currentCols() === "5" || currentCols() === "6") && !landscape()) tips.push("竖版多栏较窄，长公式建议换横版");
   if (!message && Number(font.value) < 5.5) tips.push("极密小字模式（<5.5pt）：建议 600dpi+ 激光打印，打印选「实际大小」");
@@ -2604,7 +2785,7 @@ function updateRescue(message) {
     const lead = document.createElement("strong");
     lead.textContent = overPct > 0
       ? `放不下（约超出 ${overPct}%）` + (ranked.length ? "· 最占地方：" : "")
-      : "内容超出栏宽" + (ranked.length ? "· 最占地方：" : "");
+      : message + (ranked.length ? " · 最占地方：" : ""); // Names the formula or table; the status bar may cut it short.
     row.appendChild(lead);
 
     for (const item of ranked) {
@@ -2629,12 +2810,12 @@ function updateRescue(message) {
       row.appendChild(btnCompact);
     }
 
-    if (overPct > 0 && leading.value !== "dense") {
+    if (overPct > 0 && currentDensity() !== "dense") {
       const btnDense = document.createElement("button");
       btnDense.type = "button";
       btnDense.className = "rescue-action";
-      btnDense.textContent = "切换高密排版";
-      btnDense.onclick = () => applyDensePreset();
+      btnDense.textContent = "切换到极限高密";
+      btnDense.onclick = () => applyDensity("dense");
       row.appendChild(btnDense);
     }
 
@@ -2729,7 +2910,7 @@ function updateRescue(message) {
   } catch {}
 })();
 
-if (openFresh) openTemplate(active);
+if (openFresh) openExample(Math.max(0, drafts.indexOf(source.value)));
 else render(false);
 document.fonts.ready.then(measure);
 </script>
