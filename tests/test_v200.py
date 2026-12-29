@@ -65,7 +65,7 @@ class HighlightTests(unittest.TestCase):
     def test_default_example_shows_highlights(self):
         marks, raw = run_node(PARSER + "\nconst h = markdown(drafts[0]);"
                               'console.log(JSON.stringify([h.split("<mark").length - 1, h.includes("==")]));')
-        self.assertIn(marks, (3, 4))
+        self.assertEqual(marks, 5)
         self.assertFalse(raw)
 
 
@@ -83,7 +83,7 @@ const source = {value: ""}, fit = {}, pageStyle = {};
 const pad = {value: "7"}, font = {value: "8.5", min: "3.0", max: "9.5"}, theme = {value: "color"}, leading = {value: "normal"};
 frame.classList.on.add("theme-color");
 const columns = buttons(["2", "3", "4", "5", "6"], "3"), orients = buttons(["portrait", "landscape"], "portrait");
-const pageButtons = buttons(["1", "2"], "1"), templates = buttons(["0", "1", "2"], "0");
+const pageButtons = buttons(["1", "2"], "1"), templates = buttons(["0", "1", "2", "3"], "0");
 let stored = SAVED;
 const localStorage = {getItem: () => stored, setItem: (_, v) => { stored = v; }};
 """
@@ -116,12 +116,19 @@ console.log(JSON.stringify({page, classes: [...frame.classList.on], cols: style[
                 self.assertEqual(res["out"]["text"], "# 旧稿")
                 self.assertEqual((res["out"]["cols"], res["out"]["orient"], res["out"]["leading"]), ("4", "portrait", "normal"))
 
-    def test_untouched_v1_example_gains_highlights_but_v2_edits_stay(self):
-        originals = self.restore({})["originals"]
-        old = [text.replace("==", "") for text in originals]
-        self.assertNotEqual(old[0], originals[0])
-        self.assertEqual(self.restore({"active": 0, "drafts": old, "text": old[0], "bw": False})["out"]["text"], originals[0])
-        self.assertEqual(self.restore({"active": 0, "drafts": old, "text": old[0], "theme": "color"})["out"]["text"], old[0])
+    def test_untouched_old_examples_are_replaced_but_edits_stay(self):
+        v2 = run_node((ROOT / "tests" / "fixtures" / "v220_examples.js").read_text(encoding="utf-8")
+                      + "\nconsole.log(JSON.stringify(drafts));")
+        v1 = [text.replace("==", "") for text in v2]  # The same examples before highlights existed.
+        for old in (v1, v2):
+            for active, slot in ((0, 0), (1, 2), (2, 3)):
+                res = self.restore({"active": active, "drafts": old, "text": old[active]})
+                self.assertEqual(res["out"]["active"], slot)
+                self.assertEqual(res["out"]["drafts"], res["originals"])
+            edited = old[1] + "\n- 我的补充"
+            res = self.restore({"active": 1, "drafts": [old[0], edited, old[2]], "text": edited})
+            self.assertEqual((res["out"]["text"], res["out"]["drafts"][2]), (edited, edited))
+            self.assertEqual(res["out"]["drafts"][0], res["originals"][0])
 
     def test_invalid_values_keep_defaults(self):
         res = self.restore({"orient": "x", "cols": "9", "leading": "x", "theme": "x"})
@@ -210,13 +217,13 @@ theme.value = "{theme}"; theme.onchange(); autoFit();""")
         res = self.probe("""
 const used = () => faces[0].sheet.scrollHeight / faces[0].area.clientHeight;
 const rows = [];
-for (const orient of ["portrait", "landscape"]) for (const cols of ["2", "3", "4", "5"]) for (const t of [0, 1, 2]) {
+for (const orient of ["portrait", "landscape"]) for (const cols of ["2", "3", "4", "5"]) for (const t of [0, 2, 3]) {
   templates[t].click(); pick("orient", orient); pick("columns", cols); fit.click();
   rows.push([orient, cols, t, font.value, usage.textContent, printButton.disabled]);
 }
-templates[0].click(); pick("orient", "portrait"); pick("columns", "3"); font.value = 8.5; font.oninput();
+pick("orient", "portrait"); templates[0].click();
 const defaultOk = !printButton.disabled;
-templates[2].click(); // Mostly text, where line spacing matters.
+templates[3].click(); // Mostly text, where line spacing matters.
 const normal = used();
 choose("leading", "compact");
 return {rows, defaultOk, normal, compact: used()};""")
