@@ -477,9 +477,8 @@ process.stdout.write(JSON.stringify({
         self.assertRegex(self.html, re.compile(
             r'id="pages".*?aria-pressed="true" value="1">1 页（单面）</button>'
             r'<button aria-pressed="false" value="2">2 页（双面）</button>', re.S))
-        self.assertIn('<button id="fit">自动缩放到 1 页</button>', self.html)
-        self.assertIn("fit.textContent = `自动缩放到 ${value} 页`;", self.html)
-        self.assertIn('<option value="7">标准 7mm</option><option value="5">紧凑 5mm</option>', self.html)
+        self.assertRegex(self.html, r'<button id="fit"[^>]*>自动铺满</button>')
+        self.assertIn('<option value="7">标准 7mm</option><option value="5">较窄 5mm</option><option value="4">紧凑 4mm</option>', self.html)
         self.assertIn("padding: var(--pad, 7mm);", self.html)
         save = self.html.split("function saveState()")[1].split("function loadState()")[0]
         self.assertIn('pages: duplex() ? "2" : "1"', save)
@@ -487,7 +486,7 @@ process.stdout.write(JSON.stringify({
         # Older saves have neither field and keep the defaults in the markup.
         load = self.html.split("function loadState()")[1].split("function duplex()")[0]
         self.assertIn('if (["1", "2"].includes(saved.pages)) setPages(saved.pages);', load)
-        self.assertIn('if (["1", "2", "3", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));', load)
+        self.assertIn('if (["1", "2", "3", "4", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));', load)
         solver = self.html.split("function autoFit()")[1].split("function render(")[0]
         self.assertLess(solver.index("paginate();"), solver.index("if (overflow())"))
         rules = self.html.split("@media print")[1].split("</style>")[0]
@@ -499,18 +498,14 @@ process.stdout.write(JSON.stringify({
         self.assertIn('source.classList.add("dragging");', self.html)
         self.assertIn("textarea.dragging {", self.html)
 
-    def test_import_reset_print_hint_and_mobile_note(self):
-        self.assertIn('id="import-md">导入 .md</button>', self.html)
+    def test_import_print_hint_and_mobile_note(self):
+        self.assertRegex(self.html, r'id="import-md"[^>]*>导入</button>')
         self.assertIn('<input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden>', self.html)
-        self.assertIn('id="reset-template">恢复默认</button>', self.html)
-        # The pristine copy must be taken before saved drafts replace the built-ins.
-        self.assertLess(self.html.index("const originals = [...drafts];"), self.html.index("if (!loadState())"))
+        # Whatever replaces the whole text first moves the user's notes to the list of earlier ones.
         importer = self.html.split("importFile.onchange =")[1].split("\n};")[0]
-        self.assertRegex(importer, re.compile(
-            r"source\.value !== originals\[active\] && !confirm\(.*\) return;.*source\.value = text;.*render\(\);", re.S))
-        reset = self.html.split('getElementById("reset-template").onclick =')[1].split("\n};")[0]
-        self.assertRegex(reset, re.compile(
-            r"if \(!confirm\(.*\) return;.*source\.value = originals\[active\];.*render\(\);", re.S))
+        self.assertRegex(importer, re.compile(r"replaceNotes\(text\);.*render\(\);", re.S))
+        replace = self.html.split("function replaceNotes(text) {")[1].split("\n}")[0]
+        self.assertLess(replace.index("keepNotes();"), replace.index("source.value = text;"))
         self.assertIn('printButton.title = message || "打印或存为 A4 PDF（弹窗中请选「实际大小」）";', self.html)
         self.assertRegex(self.html, r"(?m)^\.mobile-note \{ display: none; \}")
         screen = self.html.split("@media screen {")[1].split("@page")[0]
@@ -531,7 +526,7 @@ process.stdout.write(JSON.stringify({
         self.assertRegex(self.html, r"try\s*\{[^}]*localStorage\.setItem")
         self.assertRegex(self.html, r"try\s*\{[^}]*localStorage\.getItem")
         self.assertIn('id="export-md"', self.html)
-        self.assertIn("导出 .md", self.html)
+        self.assertRegex(self.html, r'id="export-md"[^>]*>导出</button>')
         self.assertIn("data:text/markdown;charset=utf-8,", self.html)
         self.assertIn("自动保存", self.html)
 
@@ -709,8 +704,8 @@ process.stdout.write(JSON.stringify({
         for token in (
             'id="copy-ai-prompt"', 'id="paste-ai"', 'id="rescue"',
             'id="print-tip"', 'id="mathml-banner"', 'id="copy-fallback"',
-            '<option value="9">宽松 9mm</option>', '看示例',
-            '你的笔记（直接贴 AI 回复或改示例）', 'scaleDisplayMath',
+            '<option value="9">宽松 9mm</option>', 'id="examples-toggle"',
+            '<label for="source">我的笔记</label>', 'id="new-blank"', 'scaleDisplayMath',
             'replaceEditorText', 'selectSectionByIndex', 'h2.numbered::before',
         ):
             self.assertIn(token, self.html, token)

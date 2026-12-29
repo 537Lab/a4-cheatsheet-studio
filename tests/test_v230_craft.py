@@ -29,14 +29,15 @@ def run_node(code: str):
 class MarkupTests(unittest.TestCase):
     def test_wording_and_palette(self):
         self.assertNotIn("极密神纸", HTML)
-        self.assertRegex(HTML, r'<button id="preset-dense" type="button" aria-pressed="false" title="[^"]*再次点击可恢复">高密排版</button>')
-        for color in ("#faf8f2", "#e2dcd0", "#e8e3d8", "#1e2328", "#666158", "#1f6b52", "#b5432e", "#f2efe7"):
+        self.assertRegex(HTML, r'<button id="preset-dense" type="button" aria-pressed="false" title="[^"]*再次点击可恢复">极限高密</button>')
+        for color in ("#fbf9f5", "#e5dfd3", "#e6e1d6", "#1a1d21", "#6e685f", "#1b634b", "#144e3b", "#b5432e"):
             self.assertIn(color, HTML)
         self.assertNotIn("#00776e", HTML)
 
     def test_desk_color_and_shadow_are_for_the_screen_only(self):
         everywhere, rest = HTML.split("@media screen {")
-        self.assertNotIn("background: var(--desk)", everywhere)
+        self.assertNotIn("var(--desk)", everywhere)
+        self.assertIn("var(--desk)", rest)
         self.assertNotRegex(everywhere, r"#paper[^{]*\{[^}]*box-shadow")
         self.assertNotRegex(rest.split("@media print")[1].split("</style>")[0], r"box-shadow|--desk|--paper\)")
 
@@ -62,6 +63,7 @@ const pick = (group, value) => document.querySelector(`#${group} button[value="$
 const choose = (id, value) => { const el = document.getElementById(id); el.value = value; el.onchange(); };
 const look = () => ({leading: leading.value, pad: pad.value, cols: currentCols(), font: font.value,
   pressed: presetDense.getAttribute("aria-pressed")});
+const presetDense = document.getElementById("preset-dense");
 const page = () => ({font: Number(font.value), used: faces[0].sheet.scrollHeight / faces[0].area.clientHeight,
   rawCount: document.querySelectorAll(".sheet .raw").length, message: overflow(), disabled: printButton.disabled,
   over: faces[0].paper.classList.contains("over"), pages: duplex() ? 2 : 1});
@@ -99,7 +101,7 @@ document.body.appendChild(out);"""
 const rows = [];
 for (const index of [1, 2, 3, 0]) {
   pick("pages", "2"); choose("pad", "9");
-  templates[index].click();
+  examples[index].click();
   rows.push([index, page(), look()]);
 }
 return rows;""")
@@ -114,15 +116,15 @@ return rows;""")
 const steps = {};
 choose("leading", "compact"); choose("pad", "5"); pick("columns", "2"); font.value = 5.35; font.oninput();
 steps.before = look();
-presetDense.click(); steps.on = look(); steps.toastOn = aiToast.textContent;
-presetDense.click(); steps.off = look(); steps.toastOff = aiToast.textContent;
+presetDense.click(); steps.on = look(); steps.noteOn = densityNote.textContent;
+presetDense.click(); steps.off = look(); steps.noteOff = densityNote.textContent;
 return steps;""")
         self.assertEqual(res["before"], {"leading": "compact", "pad": "5", "cols": "2", "font": "5.35", "pressed": "false"})
         self.assertEqual({k: res["on"][k] for k in ("leading", "pad", "cols", "pressed")},
                          {"leading": "dense", "pad": "2", "cols": "4", "pressed": "true"})
-        self.assertEqual(res["toastOn"], "已开启高密：1.05 行距 · 2mm 边距 · 4 栏（再点一次还原）")
+        self.assertRegex(res["noteOn"], r"^极限高密（2mm 边距 · 1\.05 行距 · 4 栏） · 字号 5\.35pt → [\d.]+pt（\+\d+% 更清晰）")
         self.assertEqual(res["off"], res["before"])
-        self.assertTrue(res["toastOff"].startswith("已还原为标准排版"))
+        self.assertRegex(res["noteOff"], r"^自定义（5mm 边距 · 1\.18 行距 · 2 栏） · 字号 [\d.]+pt → 5\.35pt（−\d+%）")
 
     def test_dense_switch_follows_manual_changes(self):
         res = self.probe("""
@@ -142,15 +144,17 @@ return steps;""")
 
     def test_leaving_the_dense_example_returns_to_the_standard_layout(self):
         res = self.probe("""
-templates[1].click(); presetDense.click();
+examples[1].click(); presetDense.click();
 return {look: look(), page: page()};""")
         self.assertEqual((res["look"]["leading"], res["look"]["pad"], res["look"]["cols"]), ("normal", "7", "3"))
         self.assertEqual(res["page"]["message"], "")
 
-    def test_edited_notes_keep_their_own_layout_between_examples(self):
+    def test_edited_notes_come_back_in_their_own_layout(self):
         res = self.probe("""
 source.value += "\\n- 我的补充"; render(); pick("columns", "2");
-templates[1].click(); templates[0].click();
+examples[1].click();
+document.getElementById("examples-toggle").click();
+document.querySelector("#recent button").click();
 return {look: look(), mine: source.value.endsWith("我的补充")};""")
         self.assertTrue(res["mine"])
         self.assertEqual((res["look"]["leading"], res["look"]["pad"], res["look"]["cols"]), ("normal", "7", "2"))
@@ -164,18 +168,18 @@ return {look: look(), mine: source.value.endsWith("我的补充")};""")
                          "pad": "2", "leading": "dense", "font": "8.5", "theme": "bw", "orient": "portrait"}
                 payload = json.dumps(json.dumps(saved, ensure_ascii=False), ensure_ascii=False).replace("</", "<\\/")
                 res = self.probe("""
-return {texts: drafts.map((d, i) => d === originals[i]), active, page: page(), look: look(), theme: theme.value,
-        text: source.value.slice(0, 20), backup: !!localStorage.getItem(STORAGE_KEY + ":before-v230")};""",
+return {example: drafts.indexOf(source.value), recent: recent.length, page: page(), look: look(), theme: theme.value,
+        text: source.value.slice(0, 20), backup: !!localStorage.getItem(STORAGE_KEY + ":before-v300")};""",
                                  f'localStorage.setItem("a4-cheatsheet-studio:draft:v1", {payload});')
                 self.assertEqual(res["theme"], "bw")
                 self.assertTrue(res["backup"])
+                self.assertEqual(res["recent"], 0)
                 if active == 0:
-                    self.assertEqual(res["texts"], [True] * 4)
+                    self.assertEqual(res["example"], 0)
                     self.assertEqual(res["look"]["pressed"], "false")
                     self.assert_full_page(res["page"])
                 else:
-                    self.assertEqual(res["texts"], [True, True, False, True])
-                    self.assertEqual((res["active"], res["text"]), (2, "# 我的网络笔记"))
+                    self.assertEqual(res["text"], "# 我的网络笔记")
                     self.assertEqual(res["look"]["pressed"], "true")
 
     def test_first_open_prints_one_a4_page(self):

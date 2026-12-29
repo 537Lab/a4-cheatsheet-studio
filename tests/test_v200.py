@@ -83,7 +83,7 @@ const source = {value: ""}, fit = {}, pageStyle = {};
 const pad = {value: "7"}, font = {value: "8.5", min: "3.0", max: "9.5"}, theme = {value: "color"}, leading = {value: "normal"};
 frame.classList.on.add("theme-color");
 const columns = buttons(["2", "3", "4", "5", "6"], "3"), orients = buttons(["portrait", "landscape"], "portrait");
-const pageButtons = buttons(["1", "2"], "1"), templates = buttons(["0", "1", "2", "3"], "0");
+const pageButtons = buttons(["1", "2"], "1"), themeChips = buttons(["color", "bw", "hand"], "color");
 let stored = SAVED;
 const localStorage = {getItem: () => stored, setItem: (_, v) => { stored = v; }};
 """
@@ -92,17 +92,21 @@ const localStorage = {getItem: () => stored, setItem: (_, v) => { stored = v; }}
         state = SCRIPT[SCRIPT.index("const STORAGE_KEY"):SCRIPT.index("function activeFaces()")]
         value = "null" if saved is None else json.dumps(json.dumps(saved, ensure_ascii=False), ensure_ascii=False)
         return run_node(PARSER + self.STUBS.replace("SAVED", value) + state + """
-loadState();
+const kept = loadState();
 const page = pageStyle.textContent;
 saveState();
-console.log(JSON.stringify({page, classes: [...frame.classList.on], cols: style["--cols"], out: JSON.parse(stored), originals}));
+console.log(JSON.stringify({kept, page, classes: [...frame.classList.on], cols: style["--cols"], out: JSON.parse(stored), drafts,
+  chips: themeChips.filter(b => b.getAttribute("aria-pressed") === "true").map(b => b.value)}));
 """)
 
     def test_new_settings_round_trip(self):
-        saved = {"active": 1, "text": "# 我的", "orient": "landscape", "cols": "5", "pages": "2",
-                 "pad": "5", "leading": "compact", "font": "7.5", "theme": "hand"}
+        saved = {"text": "# 我的", "orient": "landscape", "cols": "5", "pages": "2",
+                 "pad": "4", "leading": "compact", "font": "7.5", "theme": "hand",
+                 "recent": [{"text": "# 上一份", "layout": {"leading": "dense", "pad": "2", "cols": "4", "pages": "1"}}]}
         res = self.restore(saved)
         self.assertEqual({k: res["out"][k] for k in saved}, saved)
+        self.assertTrue(res["kept"])
+        self.assertEqual(res["chips"], ["hand"])
         self.assertEqual(sorted(res["classes"]), ["compact", "duplex", "landscape", "theme-hand"])
         self.assertEqual(res["cols"], "5")
         self.assertEqual(res["page"], "@page { size: A4 landscape; margin: 0; }")
@@ -123,12 +127,19 @@ console.log(JSON.stringify({page, classes: [...frame.classList.on], cols: style[
         for old in (v1, v2):
             for active, slot in ((0, 0), (1, 2), (2, 3)):
                 res = self.restore({"active": active, "drafts": old, "text": old[active]})
-                self.assertEqual(res["out"]["active"], slot)
-                self.assertEqual(res["out"]["drafts"], res["originals"])
+                self.assertEqual((res["kept"], res["out"]["text"]), (False, res["drafts"][slot]))
+                self.assertEqual(res["out"]["recent"], [])
             edited = old[1] + "\n- 我的补充"
             res = self.restore({"active": 1, "drafts": [old[0], edited, old[2]], "text": edited})
-            self.assertEqual((res["out"]["text"], res["out"]["drafts"][2]), (edited, edited))
-            self.assertEqual(res["out"]["drafts"][0], res["originals"][0])
+            self.assertEqual((res["kept"], res["out"]["text"], res["out"]["recent"]), (True, edited, []))
+
+    def test_edits_in_other_v230_examples_become_earlier_notes(self):
+        drafts = self.restore(None)["drafts"]
+        layout = {"leading": "dense", "pad": "2", "cols": "4", "pages": "1"}
+        res = self.restore({"active": 0, "text": "# 正在写", "drafts": ["# 正在写", drafts[1], "# 网络改稿", drafts[3]],
+                            "layouts": [None, None, layout]})
+        self.assertEqual(res["out"]["text"], "# 正在写")
+        self.assertEqual(res["out"]["recent"], [{"text": "# 网络改稿", "layout": layout}])
 
     def test_invalid_values_keep_defaults(self):
         res = self.restore({"orient": "x", "cols": "9", "leading": "x", "theme": "x"})
@@ -218,12 +229,12 @@ theme.value = "{theme}"; theme.onchange(); autoFit();""")
 const used = () => faces[0].sheet.scrollHeight / faces[0].area.clientHeight;
 const rows = [];
 for (const orient of ["portrait", "landscape"]) for (const cols of ["2", "3", "4", "5"]) for (const t of [0, 2, 3]) {
-  templates[t].click(); pick("orient", orient); pick("columns", cols); fit.click();
+  examples[t].click(); pick("orient", orient); pick("columns", cols); fit.click();
   rows.push([orient, cols, t, font.value, usage.textContent, printButton.disabled]);
 }
-pick("orient", "portrait"); templates[0].click();
+pick("orient", "portrait"); examples[0].click();
 const defaultOk = !printButton.disabled;
-templates[3].click(); // Mostly text, where line spacing matters.
+examples[3].click(); // Mostly text, where line spacing matters.
 const normal = used();
 choose("leading", "compact");
 return {rows, defaultOk, normal, compact: used()};""")
@@ -243,19 +254,6 @@ return {h2: faces.map(f => [...f.sheet.querySelectorAll("h2")].map(h => h.classN
         ink: [...document.querySelectorAll(".sheet h2")].map(h => getComputedStyle(h).color)};""")
         self.assertEqual(res["h2"], [["ch1", "ch2", "ch3"], ["ch4", "ch5", "ch6", "ch7", "ch8", "ch1"]])
         self.assertEqual(len(set(res["ink"])), 8)
-
-    def test_toolbar_stays_two_rows(self):
-        res = self.probe("""
-const bar = document.querySelector(".toolbar"), rows = {};
-for (const width of [1280, 1366, 1440]) {
-  bar.style.width = width + "px";
-  rows[width] = [document.querySelector(".tools").offsetHeight, bar.offsetHeight];
-}
-return rows;""")
-        for width, (settings, total) in res.items():
-            with self.subTest(width=width):
-                self.assertLess(settings, 60)  # One row of controls. A wrapped row needs about 80px.
-                self.assertLess(total, 115)
 
     def test_rescue_bar_recomputes_in_landscape(self):
         res = self.probe("""

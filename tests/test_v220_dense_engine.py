@@ -168,18 +168,18 @@ const normal = buildAIPrompt();
 choose("leading", "dense");
 const dense = buildAIPrompt();
 pick("pages", "2");
-return {normal, dense, both: buildAIPrompt(), tip: (pick("pages", "1"), load("正文内容。".repeat(100)), printTip.textContent)};""")
+return {normal, dense, both: buildAIPrompt(), tip: (pick("pages", "1"), load("正文内容。".repeat(100)), densityNote.textContent)};""")
         self.assertIn("1 页（单面，约 2500 字）", res["normal"])
         self.assertIn("12,000–18,000 字（保留公式、推导条件与关键表格，不要主动压缩删减）", res["dense"])
         self.assertNotIn("删除重复举例", res["dense"])
         self.assertIn("24,000–36,000 字", res["both"])
-        self.assertRegex(res["tip"], r"按 4\.5pt 估算还能再放约 [\d,]+ 字符")
+        self.assertRegex(res["tip"], r"按 4\.5pt 还能再贴约 ([\d,]+|[\d.]+ 万) ?字符")
 
     @unittest.skipUnless(MEGA.is_file(), "DEDUP_MEGA.md is not on this machine")
     def test_mega_sheet_fills_four_dense_columns(self):
         text = json.dumps(MEGA.read_text(encoding="utf-8"), ensure_ascii=False).replace("</", "<\\/")
         res = self.probe("load(" + text + r""");
-pick("orient", "portrait"); pick("pages", "1"); applyDensePreset();
+pick("orient", "portrait"); pick("pages", "1"); applyDensity("dense");
 return {cols: currentCols(), font: font.value, fill: columnFill(), usage: usage.textContent,
         overflow: overflow(), disabled: printButton.disabled};""")
         print("\nmega:", res)
