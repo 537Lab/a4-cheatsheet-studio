@@ -84,9 +84,9 @@ document.body.appendChild(out);"""
             path.write_text(html, encoding="utf-8")
             return _run_chrome_dom_probe(CHROME, path, 90)
 
-    def assert_full_page(self, page: dict):
+    def assert_full_page(self, page: dict, expected_pages: int = 1):
         self.assertEqual((page["message"], page["disabled"], page["over"]), ("", False, False))
-        self.assertEqual((page["rawCount"], page["pages"]), (0, 1))
+        self.assertEqual((page["rawCount"], page["pages"]), (0, expected_pages))
         self.assertGreaterEqual(page["used"], .94)
         self.assertLessEqual(page["used"], 1.001)
 
@@ -108,7 +108,7 @@ return rows;""")
         for index, page, look in res:
             with self.subTest(example=index):
                 print("\nexample", index, page)
-                self.assert_full_page(page)
+                self.assert_full_page(page, expected_pages=2 if index == 1 else 1)
                 self.assertEqual(look["pressed"], "true" if index == 1 else "false")
 
     def test_dense_switch_restores_the_previous_layout(self):

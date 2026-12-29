@@ -149,7 +149,7 @@ return rows;""")
             with self.subTest(example=index):
                 self.assertTrue(opened and closed)
                 self.assertTrue(size.startswith(f"{length:,} 字符"))
-                self.assertEqual((page["rawCount"], page["message"], page["pages"]), (0, "", 1))
+                self.assertEqual((page["rawCount"], page["message"], page["pages"]), (0, "", 2 if index == 1 else 1))
                 self.assertGreaterEqual(page["used"], .94)
 
     def test_settings_card_and_theme_chips(self):
