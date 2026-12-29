@@ -139,7 +139,7 @@ textarea.dragging { background: #eef4ef; box-shadow: inset 0 0 0 2px var(--green
 .paper-face, #paper-back, #paper { width: 210mm; height: 297mm; padding: 7mm; padding: var(--pad, 7mm); background: white; }
 .landscape #papers { width: 297mm; }
 .landscape .paper-face, .landscape #paper, .landscape #paper-back { width: 297mm; height: 210mm; }
-.area { height: 100%; }
+.area { position: relative; height: 100%; overflow: hidden; }
 .pagebreak { display: none; }
 .sheet {
   --ink: #0b3d5d; --accent: #00665d; --tint: #eaf4f2; --warn: #9d3a0b; --line: var(--ink);
@@ -191,6 +191,7 @@ ul, ol { padding-left: 1.6em; }
 /* scaleDisplayMath() lowers --fit on the formulas and tables that are too wide. */
 math, table { --fit: 1; }
 table { border-collapse: collapse; width: 100%; font-size: calc(1em * var(--fit)); }
+table:not(.tight) :is(th, td):first-child:not(:last-child):not([colspan]) { min-width: 3em; }
 .tight th, .tight td { overflow-wrap: anywhere; }
 th, td { overflow-wrap: break-word; text-align: left; vertical-align: top; border: .55pt solid var(--line); padding: .18em .32em; }
 th, .route, .formula { background: var(--tint); }
@@ -253,11 +254,21 @@ math[display=block] { margin: .35em auto; }
   .preview { display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 40%, #eeeae1, var(--desk) 75%); }
   .stage { display: flex; flex: 1; min-height: 0; }
   .canvas { flex: 1; min-width: 0; overflow: auto; padding: 4px 24px 40px; }
+  /* Clip scaled #papers overflow so zoomed-out multi-page views do not leave blank scroll voids below the last sheet. */
+  #frame { overflow: clip; overflow-clip-margin: 36px; }
   .paper-face { position: relative; box-shadow: 0 1px 2px rgba(28,25,20,.06), 0 12px 32px rgba(28,25,20,.10), 0 0 0 1px rgba(28,25,20,.06); }
   .paper-face + .paper-face { margin-top: 13mm; }
   /* The page number sits in the gap below each sheet, never on the paper. */
   .duplex .paper-face::after { content: "第 " attr(data-page) " / " var(--page-count) " 页"; position: absolute; top: 100%; left: 0; right: 0; padding-top: 3mm; color: var(--muted); font-size: 17px; line-height: 1.2; text-align: center; }
   .paper-face.over, #paper.over { outline: 2px solid var(--red); }
+  .paper-face.over::before {
+    content: "超出本页内容已折叠 · 点「自动铺满」或增加页数";
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
+    padding: 5mm 2mm 1.5mm;
+    background: linear-gradient(transparent, rgba(251, 241, 236, .96) 62%);
+    color: var(--red); font: 600 12px/1.4 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+    text-align: center; pointer-events: none;
+  }
   .sheet h2 { cursor: pointer; }
   .sheet h2:hover { text-decoration: underline dotted; }
   code.raw.flash { outline: 2px solid #b9842d; background: #f7ecd3; border-radius: 2px; }
@@ -280,6 +291,7 @@ math[display=block] { margin: .35em auto; }
   }
 }
 @media print {
+  .paper-face.over::before { display: none; }
   .toolbar, .editor, .status { display: none; }
   .rescue, .ai-banner, .note, .empty { display: none !important; }
   .workspace, .preview, .stage, .canvas { display: block; margin: 0; padding: 0; overflow: visible; }
@@ -2365,21 +2377,42 @@ function currentDensity() {
   return sameLayout(currentLayout(), densityLayout(leading.value)) ? leading.value : "";
 }
 
+let fontSaveTimer = null;
+let storageWarned = false;
+
 function saveState() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      text: source.value,
-      recent,
-      orient: landscape() ? "landscape" : "portrait",
-      cols: currentCols(),
-      pages: String(pageCount),
-      pad: pad.value,
-      leading: leading.value,
-      font: font.value,
-      theme: theme.value,
-      beforeDense
-    }));
-  } catch {}
+  clearTimeout(fontSaveTimer);
+  const state = {
+    text: source.value,
+    recent: recent.slice(),
+    orient: landscape() ? "landscape" : "portrait",
+    cols: currentCols(),
+    pages: String(pageCount),
+    pad: pad.value,
+    leading: leading.value,
+    font: font.value,
+    theme: theme.value,
+    beforeDense
+  };
+  for (;;) {
+    const payload = JSON.stringify(state);
+    try {
+      localStorage.setItem(STORAGE_KEY, payload);
+      recent.length = state.recent.length;
+      storageWarned = false;
+      return;
+    } catch {
+      if (state.recent.length) {
+        state.recent.pop();
+        continue;
+      }
+      if (!storageWarned && typeof showToast === "function") {
+        storageWarned = true;
+        showToast("浏览器存储空间已满，当前笔记未能自动保存，请及时点「导出」备份");
+      }
+      return;
+    }
+  }
 }
 
 function retiredExample(text) {
@@ -2835,8 +2868,10 @@ pad.onchange = () => {
 source.oninput = () => render();
 font.oninput = () => {
   measure();
-  saveState();
+  clearTimeout(fontSaveTimer);
+  fontSaveTimer = setTimeout(saveState, 250);
 };
+font.onchange = saveState;
 theme.onchange = () => {
   setTheme(theme.value);
   measure();
@@ -3076,7 +3111,7 @@ source.addEventListener("paste", event => {
   if (!plain) return;
   const cleaned = normalizeAI(plain);
   event.preventDefault();
-  if (!source.value.trim() || drafts.includes(source.value)) {
+  if (!source.value.trim() || (source.selectionStart === 0 && source.selectionEnd === source.value.length)) {
     replaceEditorText(cleaned);
     autoFit();
     if (cleaned !== plain) showToast("已自动整理 AI 格式并缩放到合适字号，按 Ctrl+Z / ⌘Z 可撤销");
