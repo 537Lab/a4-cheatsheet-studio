@@ -5,78 +5,105 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>A4 速查工作台</title>
 <style>
+:root {
+  --paper: #faf8f2; --well: #f2efe7; --desk: #e8e3d8; --edge: #e2dcd0; --edge-strong: #cfc7b8;
+  --text: #1e2328; --muted: #666158; --green: #1f6b52; --green-deep: #17523f; --red: #b5432e; --amber: #7a5212;
+}
 * { box-sizing: border-box; }
-body { margin: 0; color: #183148; font: 14px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
-button, input, select { font: inherit; accent-color: #007a71; }
-select { color: inherit; background: white; border: 1px solid #cbd6dd; border-radius: 7px; padding: 7px 6px; }
-button { cursor: pointer; color: inherit; background: white; border: 1px solid #cbd6dd; border-radius: 7px; padding: 7px 12px; font-weight: 600; }
-button:hover { border-color: #007a71; }
-button:focus-visible, textarea:focus-visible { outline: 2px solid #00877e; outline-offset: -2px; }
-button[aria-pressed=true] { color: #00645d; background: #e3f5f0; border-color: #58ac9e; }
-button:disabled { cursor: not-allowed; opacity: .55; }
-.toolbar, .brand, .actions, .tools, .toolbar label, .group, .caption, .templates { display: flex; align-items: center; }
-/* Two fixed rows: output actions beside the brand, paper settings below. */
-.toolbar { background: white; border-bottom: 1px solid #cbd6dd; justify-content: space-between; flex-wrap: wrap; font-size: 13px; }
-.brand { gap: 10px; font-size: 17px; font-weight: 750; padding: 8px 20px; }
-.brand svg { width: 27px; height: 30px; }
-.brand small { font-size: 11px; color: #00756b; border: 1px solid #b3d6d2; padding: 1px 5px; border-radius: 4px; }
-.actions { gap: 10px; padding: 8px 20px; }
-.actions label { margin-right: 8px; }
-.tools { flex: 1 0 100%; gap: 8px 18px; flex-wrap: wrap; padding: 6px 20px; background: #f6f9fa; border-top: 1px solid #e3eaee; }
-.tools button, .tools select { padding-block: 4px; }
-.toolbar label { gap: 6px; }
-.group > span { margin-right: 6px; }
-.toolbar label, .group > span { color: #536a7b; white-space: nowrap; }
-.toolbar select, .toolbar output { color: #183148; }
-.tools .divider { width: 1px; height: 18px; background: #d5dfe5; }
-.group button { border-radius: 0; padding-inline: 10px; white-space: nowrap; }
-.group button:first-of-type { border-radius: 7px 0 0 7px; }
-.group button:last-child { border-radius: 0 7px 7px 0; }
-.group button + button { margin-left: -1px; }
-#font { width: 92px; }
+body { margin: 0; color: var(--text); font: 13px/1.5 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; }
+button, select { font: inherit; color: inherit; border: 0; border-radius: 6px; background: transparent; cursor: pointer; }
+button { padding: 5px 10px; font-weight: 500; white-space: nowrap; transition: background-color .12s, color .12s; }
+button:hover { background: var(--well); }
+button:disabled { cursor: not-allowed; opacity: .45; }
+:is(button, select, input, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+/* The arrow is drawn with gradients because the file may not load any image. */
+select {
+  appearance: none; -webkit-appearance: none; padding: 5px 24px 5px 9px; background-color: var(--well);
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position: right 12px center, right 8px center; background-size: 4px 4px; background-repeat: no-repeat;
+}
+select:hover { background-color: #ebe6da; }
+.toolbar, .brand, .actions, .tools, .toolbar label, .field, .group, .caption, .templates { display: flex; align-items: center; }
+
+/* Two fixed rows: what to do with the sheet beside the brand, paper settings below. */
+.toolbar { background: var(--paper); border-bottom: 1px solid var(--edge); justify-content: space-between; flex-wrap: wrap; }
+.brand { gap: 10px; padding: 9px 20px; font: 600 17px/1.4 "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", SimSun, serif; letter-spacing: .04em; }
+.brand svg { width: 20px; height: 25px; }
+.brand small { font: 400 12px/1 system-ui, "PingFang SC", "Microsoft YaHei", sans-serif; letter-spacing: 0; color: var(--muted); }
+.actions { gap: 8px; padding: 9px 20px; }
+.actions label { margin-right: 6px; }
+.tools { flex: 1 0 100%; gap: 8px 16px; flex-wrap: wrap; padding: 0 20px 9px; }
+.toolbar label, .field { gap: 7px; color: var(--muted); white-space: nowrap; }
+.toolbar select, .toolbar output { color: var(--text); }
+.group { padding: 2px; border-radius: 8px; background: var(--well); }
+.group button { padding: 3px 10px; color: var(--muted); }
+.group button:hover { color: var(--text); background: transparent; }
+.group button[aria-pressed=true] { color: var(--text); background: white; box-shadow: 0 0 0 .5px #1e232814, 0 1px 2px #1e23281f; }
+.tools .divider { width: 1px; height: 16px; background: var(--edge); }
+
+input[type=range] { appearance: none; -webkit-appearance: none; height: 18px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
+input[type=range]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5.5px; border-radius: 50%; background: white; border: 1px solid var(--green); box-shadow: 0 1px 2px #1e232826; }
+input[type=range]::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: white; border: 1px solid var(--green); box-shadow: 0 1px 2px #1e232826; }
+#font { width: 116px; }
 #size { font-variant-numeric: tabular-nums; width: 50px; }
-#fit { color: #00645d; border-color: #86b9b3; }
-#print { background: #00776e; color: white; border-color: #00776e; }
-#print:hover { background: #005d56; }
+#fit { background: var(--well); }
+#fit:hover { background: #ebe6da; }
+#print { padding: 6px 16px; background: var(--green); color: white; font-weight: 600; }
+#print:hover:enabled { background: var(--green-deep); }
+
+/* A switch, so it reads as something that turns off again. */
+#preset-dense { display: inline-flex; align-items: center; gap: 7px; padding-inline: 8px; }
+#preset-dense::before { content: ""; width: 24px; height: 14px; border-radius: 7px; background: radial-gradient(circle at 7px 50%, white 4.5px, transparent 5px) #b3ab9c; }
+#preset-dense[aria-pressed=true] { color: var(--green); }
+#preset-dense[aria-pressed=true]::before { background: radial-gradient(circle at 17px 50%, white 4.5px, transparent 5px) var(--green); }
+
 .mobile-note { display: none; }
-.caption { justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; color: #536a7b; font-size: 12px; font-variant-numeric: tabular-nums; }
-.caption b { color: #233e53; font-size: 14px; }
-.editor { background: white; padding: 18px; border-right: 1px solid #ccd7df; display: flex; flex-direction: column; gap: 13px; min-height: 0; }
-.templates { gap: 6px; }
-.templates button { font-size: 13px; padding: 8px 3px; flex: 1; }
-textarea { flex: 1; resize: none; width: 100%; border: 1px solid #d3dfe5; border-radius: 8px; background: #f9fbfc; color: #1b3348; padding: 14px; tab-size: 4; font: 14px/1.8 ui-monospace, Menlo, Consolas, monospace; }
-textarea.dragging { border-color: #00877e; background: #eef7f5; }
-.editor-meta { display: flex; align-items: center; gap: 8px; }
-.editor-meta button { font-size: 12px; padding: 3px 8px; border-radius: 5px; color: #00645d; border-color: #b3d6d2; }
-.editor-meta button:hover { background: #e3f5f0; }
-.hint { color: #536a7b; font-size: 12px; }
+.caption { justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.caption b { color: var(--text); font-size: 13px; font-weight: 600; }
+
+.editor { background: var(--paper); padding: 6px 20px 14px; border-right: 1px solid var(--edge); display: flex; flex-direction: column; gap: 12px; min-height: 0; }
+.templates { gap: 18px; border-bottom: 1px solid var(--edge); overflow-x: auto; scrollbar-width: none; flex: none; }
+.templates button { padding: 8px 0; border-radius: 0; color: var(--muted); }
+.templates button:hover { color: var(--text); background: transparent; }
+.templates button:focus-visible { outline-offset: -2px; }
+.templates button[aria-pressed=true] { color: var(--green); font-weight: 600; box-shadow: inset 0 -2px var(--green); }
+textarea { flex: 1; resize: none; width: 100%; border: 1px solid var(--edge); border-radius: 6px; background: #fffefb; color: var(--text); padding: 16px 18px; tab-size: 4; font: 13px/1.85 ui-monospace, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace; }
+textarea:focus-visible { outline: 0; border-color: var(--green); }
+textarea.dragging { border-color: var(--green); background: #f1f5ef; }
+.editor-meta { display: flex; align-items: center; gap: 2px; }
+.editor-meta #count { margin-right: 6px; }
+.editor-meta button { font-size: 12px; padding: 3px 7px; }
+.hint { color: var(--muted); font-size: 12px; line-height: 1.7; }
+.hint summary { cursor: pointer; width: fit-content; border-radius: 4px; }
+.hint p { margin: 4px 0 0; }
+.hint code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--well); border-radius: 3px; padding: 0 3px; }
 .preview { min-width: 0; min-height: 0; }
 [hidden] { display: none !important; }
-.ai-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 16px; background: #fff8e6; border-bottom: 1px solid #edd294; color: #714800; font-size: 12px; }
-.ai-banner button { font-size: 12px; padding: 3px 9px; }
-.ai-bar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 7px 9px; background: #eef7f5; border: 1px solid #cfe4df; border-radius: 8px; font-size: 12px; }
-.ai-bar span { color: #244a47; font-weight: 600; margin-right: auto; }
-.ai-bar button { font-size: 12px; padding: 5px 10px; }
-.ai-primary { background: #00776e; color: white; border-color: #00776e; }
-.ai-primary:hover { background: #005d56; border-color: #005d56; }
-#paste-ai { color: #00645d; border-color: #86b9b3; }
-.ai-toast { font-size: 12px; color: #00645d; background: #f2fbf8; border: 1px solid #cfe4df; border-radius: 6px; padding: 5px 9px; }
-.copy-fallback { background: #fff9ee; border: 1px solid #e7c98f; border-radius: 8px; padding: 8px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
-.copy-fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #7c4d00; font-weight: 600; }
-.copy-fallback-head button { font-size: 11px; padding: 2px 7px; }
-.copy-fallback textarea { flex: none; font-size: 11px; line-height: 1.4; padding: 6px; background: white; }
-.rescue { margin: 0 22px 8px; padding: 8px 11px; border-radius: 8px; background: #fff5f5; border: 1px solid #f0baba; color: #7f1d1d; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
-.rescue.warn-only { background: #fff8eb; border-color: #f0d090; color: #7c4d00; }
+
+.ai-banner { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 7px 20px; background: #f7ecd3; color: var(--amber); font-size: 12px; }
+.ai-bar { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; font-size: 12px; }
+.ai-bar span { color: var(--muted); margin-right: auto; }
+.ai-bar button { padding: 4px 9px; color: var(--green); }
+/* Feedback for the toolbar and the editor alike, so it floats above both. */
+.ai-toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 10; width: max-content; max-width: calc(100vw - 32px); padding: 9px 16px; border-radius: 8px; background: var(--text); color: var(--paper); font-size: 13px; box-shadow: 0 8px 28px #1e232838; }
+.copy-fallback { background: #f7ecd3; border-radius: 6px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.copy-fallback-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--amber); font-weight: 600; }
+.copy-fallback-head button { font-size: 12px; padding: 2px 7px; }
+.copy-fallback textarea { flex: none; font-size: 11px; line-height: 1.4; padding: 6px; }
+
+.rescue { margin: 0 24px 10px; padding: 9px 12px; border-radius: 6px; background: #fbf1ec; border-left: 3px solid var(--red); color: #7d2c1d; font-size: 12px; display: flex; flex-direction: column; gap: 6px; }
+.rescue.warn-only { background: #f9f1df; border-left-color: #b9842d; color: var(--amber); }
 .rescue-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
-.rescue-row button { font-size: 12px; padding: 3px 8px; border-radius: 5px; }
-.rescue-chip { background: white; border-color: #e4a3a3; color: #8c1d1d; font-weight: 500; }
-.rescue-chip:hover { background: #fee2e2; border-color: #c81e1e; }
-.rescue-action { color: #00645d; border-color: #86b9b3; background: white; }
-.rescue-action.warn { color: #7c4d00; border-color: #d9b060; }
-.print-tip { font-size: 12px; color: #8c4f00; background: #fff8e6; border-radius: 5px; padding: 2px 7px; }
-.status { padding: 13px 22px; }
-#usage { color: #00665c; font-weight: 600; }
-#usage.over { color: #ac1b20; }
+.rescue-row button { font-size: 12px; padding: 3px 9px; background: white; }
+.rescue-row button:hover { background: var(--well); }
+.rescue-action { color: var(--green); }
+.rescue-action.warn { color: var(--amber); }
+.print-tip { color: var(--muted); }
+.status { padding: 12px 24px 8px; }
+#usage { color: var(--green); font-size: 13px; font-weight: 600; }
+#usage.over { color: var(--red); }
 #frame { margin: 0 auto; counter-reset: chapter; }
 #papers { width: 210mm; transform-origin: top left; }
 #paper-back, #paper { width: 210mm; height: 297mm; padding: 7mm; padding: var(--pad, 7mm); background: white; }
@@ -191,19 +218,19 @@ math[display=block] { margin: .35em auto; }
 .theme-hand h1 { background: white; }
 .theme-hand .hl { background: none; border-radius: 0; border-bottom: .7pt dashed var(--accent); padding: 0; }
 @media screen {
-  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; background: var(--paper); }
   .workspace { display: grid; grid-template-columns: clamp(340px, 34vw, 610px) 1fr; flex: 1; min-height: 0; }
-  .preview { display: flex; flex-direction: column; background: #eaf0f4; }
-  .canvas { overflow: auto; padding: 6px 20px 24px; }
-  #paper, #paper-back { box-shadow: 0 3px 14px #18314826; }
+  .preview { display: flex; flex-direction: column; background: var(--desk); }
+  .canvas { flex: 1; min-height: 0; overflow: auto; padding: 6px 24px 40px; }
+  #paper, #paper-back { box-shadow: 0 0 0 .5px #5a50401f, 0 1px 1px #5a504014, 0 4px 10px #5a504017, 0 18px 40px #5a504024; }
   #paper-back { margin-top: 8mm; }
-  #paper-back.over, #paper.over { outline: 3px solid #cb2626; }
+  #paper-back.over, #paper.over { outline: 2px solid var(--red); }
   .sheet h2 { cursor: pointer; }
   .sheet h2:hover { text-decoration: underline dotted; }
-  code.raw.flash { outline: 2px solid #d97706; background: #fef3c7; border-radius: 2px; }
+  code.raw.flash { outline: 2px solid #b9842d; background: #f7ecd3; border-radius: 2px; }
   @media (max-width: 760px) {
     body { height: auto; }
-    .mobile-note { display: block; padding: 4px 8px; background: #eef7f5; color: #3d6660; font-size: 11px; text-align: center; }
+    .mobile-note { display: block; padding: 4px 8px; background: var(--well); color: var(--muted); font-size: 11px; text-align: center; }
     .workspace { display: block; }
     .tools { gap: 8px 10px; }
     .actions { flex-wrap: wrap; padding-top: 0; }
@@ -229,29 +256,29 @@ math[display=block] { margin: .35em auto; }
 <body>
 <div class="toolbar">
   <div class="brand">
-    <svg viewBox="0 0 34 38" aria-hidden="true"><path fill="#0b4056" d="M2 1H23L32 10V37H2Z"/><path fill="#65d4bc" d="M23 1V10H32ZM8 10H18V13H8ZM8 18H26V20H8ZM8 23H16V31H8ZM19 23H26V31H19Z"/></svg>
-    A4 速查工作台 <small>离线</small>
+    <svg viewBox="0 0 20 25" aria-hidden="true"><path fill="#1f6b52" d="M1 0H14L20 6V25H1Z"/><path fill="#a9c9bb" d="M14 0V6H20Z"/><path fill="#faf8f2" d="M4 9H9.5V10.5H4ZM4 13H9.5V14.5H4ZM4 17H9.5V18.5H4ZM11.5 9H17V10.5H11.5ZM11.5 13H17V14.5H11.5ZM11.5 17H15V18.5H11.5Z"/></svg>
+    A4 速查工作台 <small>离线可用</small>
   </div>
   <div class="actions">
     <label>字号 <input type="range" id="font" min="3.0" max="9.5" step="0.05" value="8.5"><output id="size" for="font"></output></label>
     <button id="fit">自动缩放到 1 页</button>
-    <button id="preset-dense" type="button" title="一键切换极密 1.05 行距 + 2mm 极窄边距 + 多栏满页">极密神纸</button>
     <button id="print">打印 / 存 PDF</button>
   </div>
   <div class="tools">
     <div class="group" id="orient" role="group" aria-label="纸张方向">
       <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
     </div>
-    <div class="group" id="columns" role="group" aria-label="栏数">
-      <span>栏数</span><button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button>
-    </div>
     <div class="group" id="pages" role="group" aria-label="页数">
       <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
     </div>
-    <span class="divider"></span>
-    <label>主题 <select id="theme" autocomplete="off"><option value="color">彩色分章</option><option value="classic">经典学院蓝</option><option value="bw">黑白极锐</option><option value="hand">手写底稿</option></select></label>
+    <div class="field"><span>栏数</span><div class="group" id="columns" role="group" aria-label="栏数">
+      <button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button>
+    </div></div>
     <label>行距 <select id="leading" autocomplete="off"><option value="normal">标准</option><option value="compact">紧凑</option><option value="dense">极密</option></select></label>
     <label>页边距 <select id="pad" autocomplete="off"><option value="7">标准 7mm</option><option value="5">紧凑 5mm</option><option value="3">考场 3mm</option><option value="2">极窄 2mm</option><option value="1">极限 1mm</option><option value="9">宽松 9mm</option></select></label>
+    <button id="preset-dense" type="button" aria-pressed="false" title="切换高密排版（1.05 行距 · 2mm 边距 · 4/6 栏），再次点击可恢复">高密排版</button>
+    <span class="divider"></span>
+    <label>主题 <select id="theme" autocomplete="off"><option value="color">彩色分章</option><option value="classic">经典学院蓝</option><option value="bw">黑白极锐</option><option value="hand">手写底稿</option></select></label>
   </div>
 </div>
 <div class="mobile-note">手机端可先预览和改稿，正式排版打印建议用电脑浏览器打开</div>
@@ -261,9 +288,15 @@ math[display=block] { margin: .35em auto; }
 </div>
 <div class="workspace">
   <aside class="editor">
+    <div class="templates" role="group" aria-label="看示例">
+      <button aria-pressed="true" title="舒适字号写满 1 页">概率与微积分</button>
+      <button aria-pressed="false" title="30 章、2.3 万字符写满 1 页">理科全科 · 高密</button>
+      <button aria-pressed="false" title="舒适字号写满 1 页">计算机网络</button>
+      <button aria-pressed="false" title="舒适字号写满 1 页">法学 / 管理</button>
+    </div>
     <div class="ai-bar">
-      <span>不会 Markdown？</span>
-      <button type="button" id="copy-ai-prompt" class="ai-primary">复制给 AI 的整理指令</button>
+      <span>不会 Markdown？让 AI 代劳</span>
+      <button type="button" id="copy-ai-prompt">复制给 AI 的整理指令</button>
       <button type="button" id="paste-ai">粘贴并自动排好</button>
     </div>
     <div id="ai-toast" class="ai-toast" role="status" aria-live="polite" hidden></div>
@@ -274,15 +307,9 @@ math[display=block] { margin: .35em auto; }
       </div>
       <textarea id="copy-fallback-text" readonly rows="5"></textarea>
     </div>
-    <div class="caption"><b>看示例</b><span>切换保留本次编辑</span></div>
-    <div class="templates" role="group" aria-label="看示例">
-      <button aria-pressed="true">概率 / 微积分</button>
-      <button aria-pressed="false">计算机网络</button>
-      <button aria-pressed="false">法学 / 管理</button>
-    </div>
     <div class="caption"><label for="source"><b>你的笔记（直接贴 AI 回复或改示例）</b></label><span class="editor-meta"><span id="count"></span><button type="button" id="import-md">导入 .md</button><input type="file" id="import-file" accept=".md,.txt,text/markdown,text/plain" hidden><button type="button" id="export-md">导出 .md</button><button type="button" id="reset-template">恢复默认</button></span></div>
     <textarea id="source" spellcheck="false" autocomplete="off"></textarea>
-    <div class="hint">直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。内容已自动保存在本机浏览器，刷新不丢失；建议定期「导出 .md」备份。</div>
+    <details class="hint"><summary>写法速览 · 内容自动保存在本机</summary><p>直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。刷新不丢失，建议定期「导出 .md」备份。</p></details>
   </aside>
   <div class="preview">
     <div class="caption status"><b>A4 预览</b><span id="print-tip" class="print-tip" hidden></span><output id="usage" aria-live="polite"></output></div>
@@ -297,9 +324,10 @@ math[display=block] { margin: .35em auto; }
 </div>
 <script>
 "use strict";
+// Each example fills a whole page: 0, 2 and 3 in the standard layout, 1 (DENSE_EXAMPLE) in the dense one.
 const drafts = [
 String.raw`# 概率统计与微积分 · 公式速查
-## 事件与条件
+## 事件与条件概率
 :::route 先圈出已知事件
 题干出现「在 B 发生的条件下」，分母取 $P(B)>0$。
 $$P(A|B)=\frac{P(A\cap B)}{P(B)}$$
@@ -311,59 +339,481 @@ $$P(A|B)=\frac{P(A\cap B)}{P(B)}$$
 :::
 若 $A_i$ 为有限正概率划分，且 $P(B)>0$，
 $$P(A_i|B)=\frac{P(B|A_i)P(A_i)}{\sum_j P(B|A_j)P(A_j)}$$
+- 加法 $P(A\cup B)=P(A)+P(B)-P(AB)$。
+- 减法 $P(A-B)=P(A)-P(AB)$。
+- 「至少一个」先算对立事件。
 :::trap 互斥与独立
 互斥看交集是否为空，独立看 $P(AB)=P(A)P(B)$。==两个正概率事件互斥时必不独立==。
 :::
 
-## 分布与数字特征
+## 常见分布
 | 分布 | 期望 | 方差 |
 | --- | --- | --- |
 | 二项 $B(n,p)$ | $np$ | $np(1-p)$ |
+| 几何 $G(p)$ | $1/p$ | $(1-p)/p^2$ |
 | 泊松 $P(\lambda)$ | $\lambda$ | $\lambda$ |
+| 均匀 $U(a,b)$ | $(a+b)/2$ | $(b-a)^2/12$ |
+| 指数 $E(\lambda)$ | $1/\lambda$ | $1/\lambda^2$ |
 | 正态 $N(\mu,\sigma^2)$ | $\mu$ | $\sigma^2$ |
 
-- 方差 $D(X)=E(X^2)-[E(X)]^2$。
-- ==若 $X,Y$ 独立==，则 $D(X+Y)=D(X)+D(Y)$。
+- 二项概率 $P(X=k)=C_n^k p^k(1-p)^{n-k}$。
+- 泊松概率 $P(X=k)=\lambda^k e^{-\lambda}/k!$。
+- 指数密度 $f(x)=\lambda e^{-\lambda x}$，$x>0$，具有无记忆性。
 - 标准化 $Z=(X-\mu)/\sigma$，要求 $\sigma>0$。
+- $n$ 大、$p$ 小时，二项用 $\lambda=np$ 的泊松近似。
 
+## 密度与函数变换
+- 分布函数 $F(x)=P(X\le x)$ 单调不减且右连续。
+- 归一化 $\int f(x)\,dx=1$，常用来定常数。
+- $P(a<X\le b)=F(b)-F(a)$。
+
+若 $y=g(x)$ 严格单调可导，反函数为 $h(y)$，则
+$$f_Y(y)=f_X(h(y))\,|h'(y)|$$
+不单调时先写 $P(g(X)\le y)$，再对 $y$ 求导。
+
+## 二维随机变量
+- 边缘密度 $f_X(x)=\int f(x,y)\,dy$。
+- 条件密度 $f(y|x)=f(x,y)/f_X(x)$，要求 $f_X(x)>0$。
+- 独立等价于 $f(x,y)=f_X(x)f_Y(y)$ 几乎处处成立。
+
+易错：先画出联合密度的非零区域，再定积分限。区域不是矩形时，两变量通常不独立。
+
+## 数字特征
+- 方差 $D(X)=E(X^2)-[E(X)]^2$。
+- 协方差 $C(X,Y)=E(XY)-E(X)E(Y)$。
+- 相关系数 $\rho=C(X,Y)/(\sigma_X\sigma_Y)$，且 $|\rho|\le 1$。
+- ==若 $X,Y$ 独立==，则 $D(X+Y)=D(X)+D(Y)$。
+
+一般情形要带上协方差项。
+$$D(X\pm Y)=D(X)+D(Y)\pm 2C(X,Y)$$
+
+易错：不相关只排除线性关系，一般推不出独立。联合正态时两者等价。
+
+## 极限定理
+切比雪夫不等式，要求方差有限且 $\varepsilon>0$。
+$$P(|X-\mu|\ge\varepsilon)\le\frac{\sigma^2}{\varepsilon^2}$$
+独立同分布，$0<\sigma^2<\infty$，当 $n$ 足够大时
+$$\frac{\bar{X}-\mu}{\sigma/\sqrt{n}}\approx N(0,1)$$
+二项变量正态近似取 $\mu=np$，$\sigma^2=np(1-p)$。
+
+## 抽样分布与估计
 :::formula 样本均值与方差
 前提：独立同分布，二阶矩有限，$n>1$。
 $$\bar{x}=\frac{1}{n}\sum_{i=1}^n x_i$$
 $$s^2=\frac{\sum_{i=1}^n(x_i-\bar{x})^2}{n-1}$$
 :::
+- 矩估计：令样本矩等于总体矩，解出参数。
+- 极大似然：写 $L(\theta)$，取对数，令导数为零。
+- 无偏指 $E(\hat\theta)=\theta$，无偏时方差小者更有效。
 
-## 区间估计
-正态总体，已知标准差 $\sigma$。若 $z$ 是标准正态的 $1-\alpha/2$ 分位数，双侧置信区间为
-$$\bar{x}\pm z\frac{\sigma}{\sqrt{n}}$$
+易错：似然方程无解时看端点。均匀分布 $U(0,\theta)$ 的极大似然估计是样本最大值。
 
-## 极限与导数
+## 区间估计与检验
+正态总体，$1-\alpha$ 双侧置信区间如下。
+| 已知条件 | 区间 |
+| --- | --- |
+| $\sigma$ 已知 | $\bar{x}\pm z_{\alpha/2}\,\sigma/\sqrt{n}$ |
+| $\sigma$ 未知 | $\bar{x}\pm t_{\alpha/2}\,s/\sqrt{n}$ |
+
+表中 $z_{\alpha/2}$、$t_{\alpha/2}$ 为上侧分位数，$t$ 的自由度为 $n-1$。
+1. 写出 $H_0$ 与 $H_1$，确定单侧或双侧。
+2. 选统计量，按 $\alpha$ 写拒绝域。
+3. 代入数据，给出结论。
+
+- 第一类错误：$H_0$ 为真却拒绝，概率至多 $\alpha$。
+- 第二类错误：$H_0$ 为假却未拒绝。
+
+## 极限与等价无穷小
 当 $x\to 0$ 时，以下无穷小等价。
 - $\sin x\sim x$，$1-\cos x\sim x^2/2$
 - $\ln(1+x)\sim x$，$e^x-1\sim x$
+- $\arctan x\sim x$，$(1+x)^a-1\sim ax$，$a\ne 0$
+
+两个重要极限：
+$$\lim_{x\to 0}\frac{\sin x}{x}=1$$
+$$\lim_{x\to\infty}\left(1+\frac{1}{x}\right)^x=e$$
 :::trap 相减时先展开
 首项抵消时要==保留更高阶项==，不能直接在差式里换成等价无穷小。
 :::
+
+## 导数与微分
 | 函数 | 导数 |
 | --- | --- |
+| $x^a$ | $ax^{a-1}$ |
 | $\ln x$ | $1/x$ |
 | $\sin x$ | $\cos x$ |
+| $\tan x$ | $1/\cos^2 x$ |
 | $e^{u(x)}$ | $e^u u'$ |
 | $\arctan x$ | $1/(1+x^2)$ |
+| $\arcsin x$ | $1/\sqrt{1-x^2}$ |
 
-## 定积分
+- 乘积 $(uv)'=u'v+uv'$，商 $(u/v)'=(u'v-uv')/v^2$。
+- 参数方程 $dy/dx=y'(t)/x'(t)$，要求 $x'(t)\ne 0$。
+- 幂指函数先取对数，再两边求导。
+
+## 中值定理与泰勒
+设 $f$ 在 $[a,b]$ 连续、在 $(a,b)$ 可导，则存在 $\xi$ 使
+$$f(b)-f(a)=f'(\xi)(b-a)$$
+常用展开，$x\to 0$：
+- $e^x=1+x+x^2/2+o(x^2)$
+- $\sin x=x-x^3/6+o(x^3)$
+- $\cos x=1-x^2/2+o(x^2)$
+- $\ln(1+x)=x-x^2/2+o(x^2)$
+
+极值点导数为零或不存在。拐点两侧凹凸性改变，$f''=0$ 只给出候选。
+
+## 积分方法
 :::route 看被积函数的结构
 1. 复合函数带内层导数，先试换元。
 2. 多项式乘指数或三角函数，试分部积分。
 :::
 $$\int_a^b u\,dv=[uv]_a^b-\int_a^b v\,du$$
-当 $n>-1$ 时，
-$$\int_0^1 x^n\,dx=\frac{1}{n+1}$$
+| 含有 | 代换 |
+| --- | --- |
+| $\sqrt{a^2-x^2}$ | $x=a\sin t$ |
+| $\sqrt{a^2+x^2}$ | $x=a\tan t$ |
+
+- 奇函数在对称区间上积分为零，偶函数取两倍。
+- 变限求导：$\int_a^x f(t)\,dt$ 的导数为 $f(x)$，$f$ 连续。
+- $\int_1^\infty x^{-p}\,dx$ 仅当 $p>1$ 时收敛。
+
+## 定积分应用
+- 面积 $\int_a^b|f(x)-g(x)|\,dx$。
+- 绕 $x$ 轴旋转体积 $\pi\int_a^b f^2(x)\,dx$。
+- 弧长 $\int_a^b\sqrt{1+f'(x)^2}\,dx$。
 
 ## 二元函数极值
 二阶偏导连续，在驻点计算 Hessian 矩阵。
 $$H=\begin{pmatrix}f_{xx}&f_{xy}\\f_{yx}&f_{yy}\end{pmatrix}$$
 - $\det H>0$，看 $f_{xx}$ 正取极小，负取极大。
-- ==$\det H<0$ 为鞍点==。等于零需另判。`,
+- ==$\det H<0$ 为鞍点==。等于零需另判。
+
+约束 $g(x,y)=0$ 下设 $L=f+\lambda g$，令各偏导为零。最值还要比较边界。
+
+## 二重积分
+- 先画区域，再选积分次序，内层限可含外层变量。
+- 含 $x^2+y^2$ 时用极坐标，==别漏面积元里的 $r$==。
+
+$$\iint_D f\,dA=\int_\alpha^\beta\int_0^{R(\theta)}f\,r\,dr\,d\theta$$
+
+## 无穷级数
+| 判别法 | 收敛条件 |
+| --- | --- |
+| $p$ 级数 | $p>1$ |
+| 几何级数 | $|q|<1$ |
+| 比值法 | 极限小于 1 |
+| 交错级数 | 绝对值单调趋零 |
+
+易错：通项趋零只是必要条件，调和级数通项趋零仍发散。幂级数的端点要单独代入判断。
+
+## 微分方程
+- 可分离：$dy/g(y)=f(x)\,dx$，并检查 $g(y)=0$ 的解。
+- 一阶线性 $y'+p(x)y=q(x)$，乘积分因子 $e^{\int p\,dx}$。
+
+二阶常系数齐次方程看特征根。
+| 特征根 | 通解 |
+| --- | --- |
+| $r_1\ne r_2$ | $C_1e^{r_1x}+C_2e^{r_2x}$ |
+| 二重根 $r$ | $(C_1+C_2x)e^{rx}$ |
+| $a\pm bi$ | $e^{ax}(C_1\cos bx+C_2\sin bx)$ |`,
+String.raw`# 理科全科 · 高密速查
+## 事件代数、计数与逆概率
+先确定等可能基本结果。$n$ 个不同球依次有放回抽 $r$ 次共 $n^r$ 种，无放回共 $n!/(n-r)!$ 种，忽略次序再除 $r!$ 得 $C_n^r$。相同球进 $k$ 个有标号盒，允许空盒有 $C_{n+k-1}^{k-1}$ 种，每盒至少一球有 $C_{n-1}^{k-1}$ 种（$n\ge k$）。独立随机投球时各占用向量通常不等可能。
+$P(A\cup B)=P(A)+P(B)-P(AB)$，三事件相加减两两交再加三者交。至少一次用补集，恰有一次可分成互斥路径。若 $P(B)>0$，则 $P(A|B)=P(AB)/P(B)$。连乘时每一项都以此前全部事件为条件。
+设 $H_i$ 互斥完备且概率正，观察到 $E$ 后，先求权重 $w_i=P(H_i)P(E|H_i)$，再求 $P(E)=\sum_i w_i$，后验 $P(H_i|E)=w_i/\sum_j w_j$。==比较后验大小只需比较权重==。重复检测给定病态后独立才可连乘似然。
+独立判据 $P(AB)=P(A)P(B)$，换成任一补事件仍独立。三事件相互独立还须两两独立且三重交概率等于三者之积。指标变量 $I_A$ 满足 $E I_A=P(A)$，计数期望可直接求和。
+易错：互斥且概率均正必不独立。无放回抽样各位置边际概率相同，条件概率随已抽结果改变。
+
+## 离散分布与抽样模型
+令 $q=1-p$，$0<p<1$。先辨认随机变量记录成功次数、试验总次数还是失败次数。表中末列依次为均值和方差。
+
+|模型及取值|概率质量|均值，方差|
+|---|---|---|
+|二项 $0\le k\le n$|$C_n^kp^kq^{n-k}$|$np,npq$|
+|几何 $k\ge1$|$q^{k-1}p$|$1/p,q/p^2$|
+|第 $r$ 次成功在 $k\ge r$|$C_{k-1}^{r-1}p^rq^{k-r}$|$r/p,rq/p^2$|
+|泊松 $k\ge0$|$e^{-\lambda}\lambda^k/k!$|$\lambda,\lambda$|
+
+总体 $N>1$ 中有 $M$ 件次品，无放回取 $n$ 件，$P(X=k)=C_M^k C_{N-M}^{n-k}/C_N^n$，下界 $\max(0,n+M-N)$，上界 $\min(n,M)$。取 $p=M/N$，均值 $np$，方差 $npq(N-n)/(N-1)$。
+独立泊松计数相加参数相加，给定总数 $m$ 后第一项服从二项分布，成功率为第一项参数占比。泊松过程速率 $a$ 时长 $t$ 对应 $\lambda=at$。==递推比== $P_{k+1}/P_k$ 对泊松为 $\lambda/(k+1)$，对二项为 $(n-k)p/[(k+1)q]$，可定位众数。
+易错：几何变量若数首次成功前的失败次数，取值从零起，均值减一，方差不变。
+
+## 连续分布、分位数与函数变换
+$F(x)=P(X\le x)$ 右连续，$P(a<X\le b)=F(b)-F(a)$。跳跃量 $F(x)-F(x^-)$ 为点质量。绝对连续时 $F(x)=\int_{-\infty}^x f(t)dt$，求归一化常数先圈定支撑集。分位数取满足 $F(x)\ge p$ 的最小 $x$。
+
+|分布|密度或标准化|均值，方差|
+|---|---|---|
+|均匀 $(a,b)$|$1/(b-a)$|$(a+b)/2,(b-a)^2/12$|
+|指数 $x>0$|$\lambda e^{-\lambda x}$|$1/\lambda,1/\lambda^2$|
+|正态 $N(\mu,\sigma^2)$|$Z=(X-\mu)/\sigma$|$\mu,\sigma^2$|
+
+标准正态 $\Phi(-z)=1-\Phi(z)$，双侧中央概率 $1-\alpha$ 的临界点为 $z_{1-\alpha/2}$。指数尾概率 $e^{-\lambda t}$，已等待 $s$ 后再等超过 $t$ 的条件概率仍为该值。独立指数变量最小值的速率为各速率和。
+$Y=g(X)$ 先求值域，再解不等式 $g(X)\le y$。分段单调可微且逆导存在时，$f_Y(y)=\sum_i f_X(x_i)|dx_i/dy|$，仅加支撑集内的根。==平方变换须查两支==，$y>0$ 时分子为 $f_X(\sqrt y)+f_X(-\sqrt y)$，分母 $2\sqrt y$。
+易错：递减变换会反转不等号。若函数在正概率区间上为常数，变换后可能出现点质量。
+
+## 联合密度、条件分布与次序统计量
+联合密度先画区域，竖切得到 $f_X(x)=\int f(x,y)dy$，横切得 $f_Y$。当 $f_X(x)>0$，条件密度为 $f(x,y)/f_X(x)$，对 $y$ 的积分须为一。独立当且仅当联合密度几乎处处等于边际密度乘积。三角形内常密度通常不能拆成独立边际。
+例：$0<y<x<1$ 内密度为 $2$，则 $f_X(x)=2x$，$f_Y(y)=2(1-y)$，给定 $X=x$ 后 $Y$ 在 $(0,x)$ 均匀，故 $E(Y|X=x)=x/2$。
+独立时和的密度 $f_{X+Y}(s)=\int f_X(x)f_Y(s-x)dx$。若两者均在 $(0,1)$，积分限为 $\max(0,s-1)$ 到 $\min(1,s)$，仅在 $0<s<2$ 计算。一般二维变换乘逆变换雅可比行列式绝对值，多支分别累加。
+连续独立同分布样本升序排列，最大值分布函数 $F^n$，最小值为 $1-(1-F)^n$。==次序统计量可转成计数问题==，第 $k$ 小不超过 $x$ 等价于至少 $k$ 个样本不超过 $x$，故其密度为
+$$f_{(k)}(x)=\frac{n!}{(k-1)!(n-k)!}F(x)^{k-1}[1-F(x)]^{n-k}f(x).$$
+易错：从联合分布函数求边际令另一坐标趋于正无穷，从联合密度求边际才对另一坐标积分。
+
+## 数字特征、相关性与极限定理
+$E[g(X)]=\int g(x)f(x)dx$，离散时改求和。$D(X)=E(X^2)-(EX)^2$，$C(X,Y)=E(XY)-EX\,EY$，$\rho=C(X,Y)/(\sigma_X\sigma_Y)$ 要求两方差有限且正。$D(aX+bY)=a^2D(X)+b^2D(Y)+2abC(X,Y)$。相关系数绝对值为一等价于几乎处处存在非退化线性关系。
+条件期望速算：$EX=E[E(X|Y)]$，$D(X)=E[D(X|Y)]+D[E(X|Y)]$。独立同分布单项均值 $\mu$、方差 $\sigma^2$，非负整数项数 $N$ 与序列独立，则随机和均值 $\mu EN$，方差 $\sigma^2 EN+\mu^2D(N)$。
+非负变量满足 $P(X\ge t)\le EX/t$，一般变量满足 $P(|X-\mu|\ge t)\le\sigma^2/t^2$，均取 $t>0$。独立同分布且方差有限时 $P(|\bar X-\mu|\ge\epsilon)\le\sigma^2/(n\epsilon^2)$，要求上界不超过 $\delta$ 可将 $\sigma^2/(\delta\epsilon^2)$ 向上取整。
+中心极限定理在独立同分布且 $0<\sigma^2<\infty$ 时给出 $\sqrt n(\bar X-\mu)/\sigma$ 依分布趋于标准正态。==整数计数用正态近似要核对连续性修正==，$P(a\le X\le b)$ 取边界 $a-0.5,b+0.5$ 再标准化。二项分布两侧期望计数很小时优先精确求和。
+易错：不相关一般推不出独立，例如对称均匀变量与其平方。联合正态时零协方差才足以推出独立。
+
+## 正态抽样分布与置信区间
+独立正态样本，$\bar X=\sum X_i/n$，$S^2=\sum(X_i-\bar X)^2/(n-1)$。离差平方和可用 $\sum X_i^2-n\bar X^2$。$\bar X$ 与 $S^2$ 独立，$Z=\sqrt n(\bar X-\mu)/\sigma$ 为标准正态，$U=(n-1)S^2/\sigma^2$ 服从 $\chi^2_{n-1}$。独立时 $Z/\sqrt{U/(n-1)}$ 服从 $t_{n-1}$。
+统一用左尾分位数，记 $l=\alpha/2,h=1-l,\nu=n-1$。==方差区间反解时大分位数放左端分母==。
+
+|目标|条件|置信度 $1-\alpha$ 的区间|
+|---|---|---|
+|均值|已知方差|$\bar X\pm z_h\sigma/\sqrt n$|
+|均值|未知方差|$\bar X\pm t_{\nu,h}S/\sqrt n$|
+|方差|均值未知|$[\nu S^2/\chi^2_{\nu,h},\nu S^2/\chi^2_{\nu,l}]$|
+
+独立两组正态样本方差相同，合并估计 $S_p^2=[(m-1)S_1^2+(n-1)S_2^2]/(m+n-2)$。均值差区间中心 $\bar X_1-\bar X_2$，半宽 $t_{m+n-2,h}S_p\sqrt{1/m+1/n}$。配对时先作同一对象之差，用差值的一样本区间。
+独立正态两样本的 $(S_1^2/S_2^2)/(\sigma_1^2/\sigma_2^2)$ 服从 $F_{m-1,n-1}$，倒数交换自由度。已知标准差估均值，半宽至多 $d$ 需 $n\ge(z_h\sigma/d)^2$。
+易错：单侧界用 $1-\alpha$ 分位。置信度描述重复抽样构造的区间覆盖固定真值的频率。
+
+## 矩估计、极大似然与估计量评价
+有 $k$ 个参数时选 $k$ 个能识别参数的矩，解 $n^{-1}\sum_i X_i^j=E_\theta X^j$。正态方差矩估计为 $n^{-1}\sum(X_i-\bar X)^2$，期望为 $(n-1)\sigma^2/n$。一般矩估计需检查解是否在参数空间内以及矩是否存在。
+独立观测的似然 $L(\theta)=\prod_i f_\theta(x_i)$，对数似然 $l=\sum_i\log f_\theta(x_i)$。先保留与参数有关的支撑限制，在可行域内部求 $l'=0$，再比较端点、驻点与无穷远极限。重参数化 $g(\theta)$ 可取 $g(\hat\theta)$ 为极大似然估计。
+指数速率模型 $l=n\log\lambda-\lambda\sum x_i$，解得 $\hat\lambda=1/\bar x$。均匀 $[0,\theta]$ 时 $L=\theta^{-n}$ 要求 $\theta\ge x_{(n)}$，故最大值点为样本最大值 $M$。由 $P(M\le t)=(t/\theta)^n$ 得 $EM=n\theta/(n+1)$，无偏修正为 $(n+1)M/n$。
+==均方误差同时计入偏差与波动==，$E(T-\theta)^2=D(T)+(ET-\theta)^2$。均方误差趋零可推出依概率相合。正则模型单个样本信息 $I(\theta)=E[(\partial_\theta\log f_\theta(X))^2]$，独立同分布时信息相加，无偏估计 $g(\theta)$ 的方差下界为 $[g'(\theta)]^2/[nI(\theta)]$。
+易错：参数控制支撑端点时常规信息下界的正则条件可能失效。伯努利全成功且参数空间为开区间时只有似然上确界。
+
+## 假设检验、列联表与一元回归
+先按备择定尾向。$H_1:\mu>\mu_0$ 时正态总体方差未知取 $T=(\bar X-\mu_0)/(S/\sqrt n)$，零假设边界下服从 $t_{n-1}$，拒绝域为 $T>t_{n-1,1-\alpha}$。记观测统计量为 $t_0$，零假设下分布连续且关于零对称时，双侧 $p$ 值为 $2P_0(T\ge|t_0|)$。==先定显著性水平==，再以 $p\le\alpha$ 拒绝。
+第一类错误为原假设真却拒绝，第二类为备择真却未拒绝，功效 $1-\beta$。已知 $\sigma$ 的右尾均值检验在真值 $\mu_1$ 下功效为 $1-\Phi(z_{1-\alpha}-(\mu_1-\mu_0)\sqrt n/\sigma)$。单比例大样本检验用零假设标准误 $\sqrt{p_0(1-p_0)/n}$。
+独立分类观测的 $r$ 行 $c$ 列独立性检验，期望数 $E_{ij}=$ 行合计乘列合计除总数，统计量 $\sum(O_{ij}-E_{ij})^2/E_{ij}$ 取卡方右尾，自由度 $(r-1)(c-1)$。拟合优度有 $k$ 类且常规估计 $s$ 个独立参数时自由度 $k-1-s$，稀疏计数慎用渐近近似。
+含截距线性回归定义 $S_{xy}=\sum(x_i-\bar x)(y_i-\bar y)$，斜率 $b=S_{xy}/S_{xx}$，截距 $\bar y-b\bar x$。独立同方差正态误差下 $s^2=(S_{yy}-bS_{xy})/(n-2)$，斜率标准误 $s/\sqrt{S_{xx}}$，检验用 $n-2$ 个自由度。
+给定 $x_0$，令 $h_0=1/n+(x_0-\bar x)^2/S_{xx}$，点预测 $\hat y_0=\bar y+b(x_0-\bar x)$。平均响应的双侧置信区间半宽为 $t_{n-2,1-\alpha/2}s\sqrt{h_0}$，独立新响应的预测区间将根号内改为 $1+h_0$。两者在样本横坐标均值处最窄，远离中心时变宽。
+易错：未拒绝不代表原假设为真。预测单个新观测的方差比估计同一点平均响应多一个误差方差。
+
+## 极限、泰勒展开与级数敛散性
+先代入辨型。$0/0$ 或无穷比可在去心邻域内分子分母可导、分母导数非零且导数比极限存在或趋无穷时用洛必达。乘积改商，根式差有理化，正底幂 $u^v=\exp(v\ln u)$ 先算指数。数列用函数法需证明相应实变量极限，递推数列先证单调有界再解不动点。
+$x\to0$ 常用展开，角度用弧度。$e^x=1+x+x^2/2+x^3/6+x^4/24+o(x^4)$，$\ln(1+x)=x-x^2/2+x^3/3-x^4/4+o(x^4)$，$(1+x)^a=1+ax+a(a-1)x^2/2+o(x^2)$。
+$\sin x=x-x^3/6+x^5/120+o(x^5)$，$\cos x=1-x^2/2+x^4/24+o(x^4)$，$\tan x=x+x^3/3+o(x^3)$，$\arctan x=x-x^3/3+o(x^3)$，$\arcsin x=x+x^3/6+o(x^3)$。
+==加减抵消须展开到首个非零项==。如 $(\tan x-\sin x)/x^3\to1/2$。复合时先估内层阶数，若 $u=O(x^2)$，求四阶只需外层到 $u^2$，内层一次项仍要保留到四阶。拉格朗日余项 $R_n=f^{(n+1)}(\xi)(x-a)^{n+1}/(n+1)!$，用区间内导数绝对值上界控误差。
+正项级数先查通项是否趋零，再试比较、比值或根值。若 $a_{n+1}/a_n\to q$，则 $q<1$ 收敛，$q>1$ 发散，$q=1$ 换判别法。$\sum n^{-p}$ 仅在 $p>1$ 收敛。交错级数项的绝对值单调趋零则收敛，截断误差不超过下一项绝对值；绝对值级数也收敛才称绝对收敛。
+幂级数 $\sum a_n(x-c)^n$ 在系数最终非零且比值极限存在时取 $R=\lim|a_n/a_{n+1}|$。半径内可逐项求导、积分，半径不变，端点须重新代回。例：$\sum_{n=1}^\infty x^n/n$ 在 $x=-1$ 条件收敛，在 $x=1$ 发散，区间内部对几何级数积分得和 $-\ln(1-x)$。
+易错：导数比振荡不能据此断定原比无极限。幂指函数底数里的等价替换误差经指数放大后可能不消失。
+
+## 一元微分、中值定理与曲线分析
+可导必连续，分段点先核连续再按左右差商判断。反函数在对应导数非零处有 $(f^{-1})'(y)=1/f'(x)$。参数曲线 $x=x(t),y=y(t)$ 在 $x'\ne0$ 时 $dy/dx=y'/x'$，二阶导数 $(y''x'-y'x'')/(x')^3$。隐式曲线 $F(x,y)=0$ 在 $F_y\ne0$ 时 $y'=-F_x/F_y$。
+闭区间连续、开区间可导时，存在 $\xi$ 使 $f(b)-f(a)=f'(\xi)(b-a)$。两端同值用罗尔。柯西中值定理给 $\Delta f\,g'(\xi)=\Delta g\,f'(\xi)$，写比值先验分母。证明存在 $f'+pf=0$ 的点可构造 $e^{\int p\,dx}f$ 使两端相等。
+若 $f'(x)$ 左正右负则极大，左负右正则极小。驻点处首个非零高阶导数为偶数阶，正则极小、负则极大，奇数阶则无极值。==闭区间最值候选含端点、驻点、不可导点==。拐点要求两侧凹凸性改变，$f''=0$ 仅给候选。
+曲率 $\kappa=|y''|/(1+y'^2)^{3/2}$，曲率半径为倒数。斜渐近线 $y=kx+b$ 分别在正负无穷处求 $k=\lim f(x)/x$，$b=\lim[f(x)-kx]$。若 $|f'|\le M$，则 $|f(x)-f(y)|\le M|x-y|$，常用来估根误差。
+易错：导函数在一点为零不保证极值，如 $x^3$。二阶导在一点为零也不保证拐点，如 $x^4$。
+
+## 积分技巧、反常积分与几何量
+分部积分 $\int u\,dv=uv-\int v\,du$。多项式乘指数或三角函数反复降次，对数和反三角优先求导。定积分换元上下限同时改，$I=\int_a^b f(x)dx=\int_a^b f(a+b-x)dx$，两式相加可消对称分母。周期函数跨完整周期的积分与起点无关。
+变限积分在被积函数及其参数偏导连续、上下限可导时满足
+$$\frac{d}{dt}\int_{a(t)}^{b(t)} f(x,t)dx=f(b(t),t)b'(t)-f(a(t),t)a'(t)+\int_{a(t)}^{b(t)} f_t(x,t)dx.$$
+
+|结构|换元或公式|限制|
+|---|---|---|
+|$\sqrt{a^2-x^2}$|$x=a\sin t$|$a>0,-\pi/2\le t\le\pi/2$|
+|$\sqrt{a^2+x^2}$|$x=a\tan t$|$a>0,-\pi/2<t<\pi/2$|
+|正弦余弦有理式|$u=\tan(x/2)$|跨奇数倍 $\pi$ 分段|
+
+$\int_1^\infty x^{-p}dx$ 当 $p>1$ 收敛，$\int_0^1 x^{-p}dx$ 当 $p<1$ 收敛。临界型 $\int_e^\infty dx/[x(\ln x)^q]$ 令 $t=\ln x$，收敛要求 $q>1$。==内部瑕点左右必须分别收敛==。非负函数可比较等价主项。
+绕横轴旋转截面为圆环时 $V=\pi\int_a^b(R^2-r^2)dx$，半径取到轴的距离。绕纵轴且区域在右侧用柱壳 $V=2\pi\int_a^b xh(x)dx$。弧长微元 $ds=\sqrt{1+y'^2}dx$，旋转面面积元 $2\pi r\,ds$。
+易错：跨旋转轴的截段可能形成实心圆盘，内径为零。换元开平方须考虑三角函数符号。
+
+## 多元微分、方向导数与约束极值
+二元极限先沿直线、抛物线试探反例，再用 $x=r\cos t,y=r\sin t$ 找与角度无关的趋零上界。可微定义为 $\Delta f=f_x\Delta x+f_y\Delta y+o(\sqrt{\Delta x^2+\Delta y^2})$。邻域内偏导存在且在该点连续足以推出可微。仅有各方向导数不能保证连续。
+可微时单位向量 $u$ 的方向导数 $D_u f=\nabla f\cdot u$，最大值 $\|\nabla f\|$，非零梯度给出最陡上升方向。等值面 $F(x,y,z)=c$ 在正则点 $P$ 的切平面为 $\nabla F(P)\cdot(X-P)=0$。若 $F_z\ne0$，则 $z_x=-F_x/F_z$。
+复合函数 $z=f(u,v)$ 有 $z_x=f_u u_x+f_v v_x$，二次求导时 $z_{xx}=f_{uu}u_x^2+2f_{uv}u_xv_x+f_{vv}v_x^2+f_u u_{xx}+f_v v_{xx}$，要求二阶连续可微。沿曲线全导数要包括显含自变量贡献。
+内点驻点记 $A=f_{xx},B=f_{xy},C=f_{yy}$。$AC-B^2>0$ 时按 $A$ 正负判极小或极大，小于零为鞍点，等于零回到增量符号。==约束极值要补查奇异点和边界==，在 $\nabla g\ne0$ 处联立 $\nabla f=\lambda\nabla g,g=0$。多约束要求各约束梯度线性无关。
+易错：给定方向 $(3,4)$ 先除以五。闭区域的边界若分段光滑，每段端点与交点也要比较函数值。
+
+## 重积分、曲线积分与通量
+二重积分先投影定外限，再作平行内变量轴的截线。交换次序按边界交点分区。极坐标 $dA=r\,dr\,d\theta$，圆 $x^2+y^2\le2ax$ 在 $a>0$ 时对应 $-\pi/2\le\theta\le\pi/2,0\le r\le2a\cos\theta$。椭圆换元 $x=ar\cos\theta,y=br\sin\theta$，正半轴长下雅可比 $abr$。
+柱坐标 $dV=r\,dr\,d\theta\,dz$，球坐标从正 $z$ 轴量极角 $\phi$，$z=\rho\cos\phi$，体积元 $\rho^2\sin\phi\,d\rho\,d\phi\,d\theta$。球内对称积分可将 $x^2$ 换作 $\rho^2/3$，要求其余因子旋转对称。对称区域中关于某坐标奇的项积分消失。
+第一类线积分沿参数代入 $ds=\sqrt{x'^2+y'^2+z'^2}dt$，反向不变。第二类代入 $dx=x'dt$ 等，反向变号。平面正向边界保持区域在左，外圈逆时针、内圈顺时针。场在区域及边界连续可微时用格林公式
+$$\oint_{\partial D}P\,dx+Q\,dy=\int_D(Q_x-P_y)dA.$$
+单连通域内 $P_y=Q_x$ 可找势函数，先对 $P$ 积分再用 $Q$ 定只含 $y$ 的项。空间闭曲面外通量等于体内散度 $P_x+Q_y+R_z$ 的积分。图面 $z=f(x,y)$ 向上通量被积式为 $-Pf_x-Qf_y+R$，对投影区域积分。
+易错：==补面后应减去补面的外向通量==。场在内部有奇点时须先挖洞，洞壁外法向指向洞内。
+
+## 常微分方程、初值与共振
+可分离方程 $y'=g(x)h(y)$ 先记下 $h(y)=0$ 对应常值解，再积 $\int dy/h(y)=\int g(x)dx+C$。齐次型 $y'=F(y/x)$ 令 $v=y/x$ 得 $xv'=F(v)-v$，定解区间避开 $x=0$。一阶线性 $y'+p(x)y=q(x)$ 取 $P=\int p\,dx$，则 $y=e^{-P}(\int qe^P dx+C)$。
+伯努利方程 $y'+py=qy^m$ 在 $m\ne0,1$ 且幂有定义的非零区间令 $u=y^{1-m}$，得 $u'+(1-m)pu=(1-m)q$。恰当方程 $Mdx+Ndy=0$ 在单连通域判 $M_y=N_x$，找 $U_x=M,U_y=N$ 后令 $U=C$。
+二阶常系数 $y''+ay'+by=f$，齐次解由 $r^2+ar+b=0$ 决定。
+
+|根|基本解一|基本解二|
+|---|---|---|
+|不同实根|$e^{r_1x}$|$e^{r_2x}$|
+|二重根|$e^{rx}$|$xe^{rx}$|
+|$\alpha\pm i\beta$|$e^{\alpha x}\cos\beta x$|$e^{\alpha x}\sin\beta x$|
+
+右端为 $e^{cx}$ 乘多项式与正余弦组合，特解同型，正余弦系数各设一份最高所需次数的完整多项式。==共振时整个试探式都要升幂==，按 $c+i\omega$ 的特征根重数 $s$ 整体乘 $x^s$。例如 $y''+y=\cos x$ 可取 $y_p=x\sin x/2$。先叠加通解再代初值。欧拉方程 $x>0$ 令 $t=\ln x$，$xy'=y_t,x^2y''=y_{tt}-y_t$。
+易错：齐次解中的常数不能吸收非齐次特解。分离时除以含未知量的因子会漏掉平衡解。
+
+## 行列式、逆矩阵与秩
+行交换一次行列式反号，单行乘 $c$ 行列式也乘 $c$，某行加另一行的倍数不变。沿零多的行展开，代数余子式 $C_{ij}=(-1)^{i+j}M_{ij}$，$\sum_j a_{ij}C_{kj}$ 在 $i=k$ 时等于行列式，否则为零。三角矩阵行列式为对角元之积，分块三角同理但对角块须方阵。
+$n$ 阶方阵满足 $\det(cA)=c^n\det A$，$\det(AB)=\det A\det B$。伴随矩阵为代数余子式矩阵的转置，$A\,\mathrm{adj}(A)=\det(A)I$。当 $n\ge2$，若 $r(A)$ 分别为 $n,n-1,\le n-2$，伴随矩阵秩分别为 $n,1,0$。
+求逆用 $[A,I]$ 同步行变换为 $[I,A^{-1}]$，$(AB)^{-1}=B^{-1}A^{-1}$。分块矩阵按行写作 $(A,B)$ 与 $(C,D)$，若 $A$ 可逆，消去左下块得行列式 $\det A\det(D-CA^{-1}B)$。==分块相乘的先后顺序不可调换==。
+秩等于最大非零子式阶数。$A$ 有 $n$ 列且 $B$ 有 $n$ 行时，$r(A)+r(B)-n\le r(AB)\le\min(r(A),r(B))$。由 $AB=0$ 得 $B$ 的列空间包含于 $A$ 的零空间。实矩阵有 $r(A^TA)=r(A)$，因 $x^TA^TAx=\|Ax\|^2$。
+易错：行列式对单行线性，对整个矩阵不满足加法分配。含参数消元遇可能为零的主元要分支，不能直接约掉。
+
+## 向量空间、方程组与正交投影
+设 $A$ 为 $m$ 行 $n$ 列，消元后主元数 $r$。$Ax=b$ 有解等价于 $r(A)=r([A,b])$，也等价于 $b$ 属于列空间。相容时 $r=n$ 唯一，否则有 $n-r$ 个自由变量。先把自由变量置零求特解，再在齐次系统中依次置一个为一、其余为零求基础解系。
+==列空间取原矩阵中对应主元的列==，行空间可取阶梯形非零行，零空间由齐次解张成。$U,V$ 为有限维子空间，$\dim(U+V)=\dim U+\dim V-\dim(U\cap V)$。求交空间可联立 $U$ 的基矩阵乘系数等于 $V$ 的基矩阵乘系数，再代回求向量。
+若基按列排成 $B,C$，则 $x=B[x]_B=C[x]_C$，故 $[x]_C=C^{-1}B[x]_B$。正交化时 $v_k=a_k-\sum_{j<k}(q_j^Ta_k)q_j$，$q_k=v_k/\|v_k\|$，出现零向量说明该列可由前面列表示。
+最小二乘极小化 $\|Ax-b\|^2$，残差与列空间正交，故 $A^TA\hat x=A^Tb$。列满秩时投影矩阵 $P=A(A^TA)^{-1}A^T$，有 $P^T=P,P^2=P$。若 $A=QR$ 且 $Q$ 列正交归一，则 $P=QQ^T$，解 $R\hat x=Q^Tb$ 可避免显式求逆。秩亏时拟合值仍唯一。
+易错：行变换保持列间线性关系，可能改变列空间本身。非方阵正交列只保证 $Q^TQ=I$，一般 $QQ^T\ne I$。
+
+## 特征分解、相似与二次型
+方阵解 $\det(\lambda I-A)=0$，对每个根求 $(A-\lambda I)x=0$ 的基础解系。特征值按代数重数求和为迹、求积为行列式。若 $Av=\lambda v$，则 $p(A)v=p(\lambda)v$，可逆时 $A^{-1}v=\lambda^{-1}v$。二阶方阵特征多项式为 $\lambda^2-\mathrm{tr}(A)\lambda+\det A$，代入矩阵本身得零矩阵，可降幂。
+相似 $B=P^{-1}AP$ 保持特征多项式、秩与各特征空间维数。可对角化要求特征多项式在所用数域完全分裂，且每个根的几何重数等于代数重数。==重根要查零空间维数==。按列排特征向量为 $P$，对角元同序排列得 $\Lambda$，则 $A^k=P\Lambda^kP^{-1}$。
+实对称矩阵不同特征值的特征向量正交，同一特征空间内可正交归一。取 $x=Qy$ 得 $x^TAx=\sum_i\lambda_i y_i^2$。一般实二次型先取对称部分 $(A+A^T)/2$，交叉项系数须平分到两处。合同 $B=P^TAP$ 在 $P$ 可逆时保持正负惯性指数，配平方后数正负平方项即可。
+正定等价于全部特征值正，也等价于各阶顺序主子式均正。负定要求第 $k$ 阶顺序主子式乘 $(-1)^k$ 为正。半正定要查所有主子式非负。对实对称矩阵，单位球上 $x^TAx$ 的最值为最大、最小特征值，在对应单位特征向量处取得。
+易错：只有正交变换才保证这里的合同同时为相似。仅凭迹和行列式相同不能推出相似，单位阵与非平凡同谱三角阵即可反驳。
+
+## 矩阵微积分、链式法则与奇异值
+列向量约定 $df=(\nabla_x f)^Tdx$，矩阵约定 $df=\mathrm{tr}[(\nabla_X f)^T dX]$。先作微分，利用迹循环移项把 $dX$ 放末尾，再转置读梯度。$d(AB)=(dA)B+A(dB)$，由 $AA^{-1}=I$ 得 $d(A^{-1})=-A^{-1}(dA)A^{-1}$。迹允许循环移位，不能任意换序。
+$\nabla_x(a^Tx)=a$，$\nabla_x(x^TAx)=(A+A^T)x$，$\nabla_x\|Ax-b\|^2=2A^T(Ax-b)$。向量映射 $y=g(x)$ 取 $J_{ij}=\partial y_i/\partial x_j$，反传 $\nabla_x f=J^T\nabla_y f$。若 $y=Ax+b$，则 $H_x=A^TH_yA$，非线性映射还须加 $\sum_i(\partial f/\partial y_i)H_{g_i}$。
+$F=\|AXB-C\|_F^2/2$，记 $E=AXB-C$，由 $dF=\mathrm{tr}(E^TA\,dX\,B)$ 得 $\nabla_X F=A^TEB^T$。$\det X>0$ 时 $d\ln\det X=\mathrm{tr}(X^{-1}dX)$，梯度 $(X^{-1})^T$。==最后按变量形状检查梯度行列数==。
+秩 $r$ 矩阵紧奇异值分解 $A=U\Sigma V^T$，正奇异值为 $A^TA$ 正特征值的平方根，$u_i=Av_i/\sigma_i$。伪逆 $V\Sigma^{-1}U^T$ 乘 $b$ 给出最小范数最小二乘解。截留前 $k$ 个最大奇异值，最优秩至多 $k$ 近似的平方 Frobenius 误差为 $\sum_{i>k}\sigma_i^2$。
+易错：$dX$ 不能像标量因子随意穿过矩阵。对称约束下同一非对角参数出现在两处，求该参数导数须合并两项。
+
+## 网络时延、分组交换与链路利用率
+长度 $L$ 比特，速率 $R$ 比特每秒，发送时延 $L/R$，传播时延 $d/v$。逐跳总时延为处理、排队、发送、传播之和。单位先统一，$1$ 字节为 $8$ 比特，链路兆位每秒按 $10^6$ 计，$1$ KiB 为 $1024$ 字节。报文经过 $k$ 台中间路由器通常有 $k+1$ 条链路。
+存储转发、无交叉流、等长 $N$ 包连续发送，忽略处理和排队，第一个包到齐用 $\sum_i(L/R_i+d_i/v_i)$，以后每包间隔为最慢链路发送时间。==总时间只给首包累加全程传播==，再加 $(N-1)L/\min_i R_i$。若净荷 $P$、首部 $H$、文件 $F$，包数为 $\lceil F/P\rceil$，末包不足长时逐跳递推发完时刻。
+对第 $i$ 跳第 $j$ 包，发送开始为前一跳该包到齐与本跳上包发完两者较晚时刻，发完再加 $L_j/R_i$，到齐还要加本跳传播。该递推可处理末包变短与链路速率不同的题。端到端有效吞吐还须乘净荷比例，竞争流平分同一瓶颈时按分配速率重算。
+停等协议令 $T=L/R$，单向传播 $\tau$，确认发送时间 $T_a$，忽略处理和丢包，利用率 $T/(T+2\tau+T_a)$。窗口 $W$ 包且确认通路无拥塞时，上限为 $\min(1,WT/(T+2\tau+T_a))$，满利用最小窗口取周期与 $T$ 比值向上取整。带宽时延积 $R\cdot RTT$ 表示往返时间内可发送的比特量。
+易错：题给 RTT 是否含数据发送时间决定能否再加 $T$。发送完成只表示最后一位离开发送端，到达还差传播时间。
+
+## 以太网交换、差错检测与滑动窗口
+交换机按入帧源 MAC 学习端口，按目的 MAC 查表。同 VLAN 内未知单播与广播向除入端口外的可转发端口泛洪，已知目的在入端口则过滤。交换端口隔离冲突域，VLAN 划分广播域。访问异网 IPv4 主机时，ARP 查询下一跳网关 MAC，跨路由器逐跳重写链路首部。
+经典半双工共享以太网为保证最远冲突能在发送时检测，最短发送时间至少为往返传播时间，$L_{\min}\ge2\tau R$。全双工交换链路不使用碰撞检测。无标签标准帧从目的地址到 FCS 为 $64$ 至 $1518$ 字节，首部 $14$、校验 $4$，载荷不足 $46$ 字节填充。算线速开销另计前导及定界共 $8$ 字节和帧间隙 $12$ 字节时间。
+CRC 生成多项式次数 $r$，发送前在数据后补 $r$ 个零，按模二长除取低 $r$ 位余数替换补零。接收整串相除非零则检错，零余数仍可能漏掉生成多项式的倍数型差错。最小汉明距离 $d$ 可检出至多 $d-1$ 位错，纠正至多 $\lfloor(d-1)/2\rfloor$ 位错。
+
+|协议|接收乱序帧|超时重传|
+|---|---|---|
+|停等|按交替位去重|当前帧|
+|回退 N 帧|通常丢弃，累计确认|从最早未确认帧起全部在途帧|
+|选择重传|窗口内缓存并逐帧确认|单独丢失帧|
+
+序号 $m$ 位，回退协议发送窗最多 $2^m-1$，选择重传要求发送窗加接收窗不超过 $2^m$，等窗时最多 $2^{m-1}$。==先看 ACK 编号表示已收到还是下一个期待==。
+易错：链路层重传逐跳生效，端到端可靠性另算。交换机从源地址学习，单看目的地址不能更新该主机的位置。
+
+## IPv4 子网、最长前缀与分片
+前缀长度 $p$ 表示高 $p$ 位网络号，地址块大小 $2^{32-p}$，起始地址按块大小对齐。地址与掩码按位与得网络地址，主机位全一得定向广播地址。普通广播子网可用主机数为块大小减二，点对点 /31 可用两端，/32 表示单个地址。VLSM 先按需求从大到小排，找最小 $h$ 使 $2^h-2$ 足够，分配对齐的 $/(32-h)$ 块。
+例：192.168.5.141/26 的末段掩码为 192，步长 64，网络地址末段 128，广播 191，可用 129 至 190。汇总路由取公共高位，若要求精确覆盖，两个等长相邻块还须在缩短一位后的边界对齐。==转发表先选匹配前缀最长项==，默认路由 /0 最后兜底。同一前缀多个候选才按路由来源与度量规则选择。
+IPv4 总长度含首部，IHL 单位为 $4$ 字节。设各片首部相同为 $H$ 字节，出接口 MTU 为 $M$，需分片且允许时，非末片最大数据量 $B=8\lfloor(M-H)/8\rfloor$。原始数据 $D$ 分成 $\lceil D/B\rceil$ 片，第 $i$ 片从零编号，偏移 $iB/8$，总长度为本片数据加 $H$。各片标识相同，除原报文最后一片外 MF 均为一。
+例：总长 4000，首部 20，MTU 1500，数据分为 1480、1480、1020，总长分别 1500、1500、1040，偏移 0、185、370。再分片时偏移仍相对原数据，最后子片继承父片 MF。若 DF 置位且超限，路由器丢弃并通常返回 ICMP 需分片差错。每次路由转发 TTL 至少减一，并更新 IPv4 首部校验和。
+易错：MTU 不含以太网首尾。分片偏移不计 IP 首部，单位为八字节。目的主机重组，途中路由器通常不重组。
+
+## TCP 字节流、拥塞控制与应用层计时
+TCP 序号按字节，ACK 为连续收到后下一个期待序号。若初始序号为 $x,y$，握手依次为 SYN $x$，SYN 加 ACK 取 $y,x+1$，末次纯确认取 $x+1,y+1$。SYN 和 FIN 各耗一个序号，纯 ACK 不耗。==乱序到达不会越过缺口推进累计确认==。若期待 101，先到 201 至 300 仍回 101，再收 101 至 200 可直接回 301。
+发送有效窗口为 $\min(rwnd,cwnd)$，新发额度再减未确认在途字节，负时按零。接收窗口保护接收缓存，拥塞窗口限制网络负载。经典 Reno 以 MSS 为单位，慢启动每个确认新数据的 ACK 通常增加一个段，理想每轮近似翻倍，达到门限后拥塞避免每轮约增一段。
+经典教材模型中三次重复 ACK 触发快速重传，门限取在途量一半且至少两个 MSS，快速恢复时窗口设为门限加三个 MSS，后续重复 ACK 可再膨胀，收到覆盖恢复点的新确认后回到门限。超时重传则降低门限，窗口退到一个 MSS，超时间隔指数退避。计算题按给定拥塞算法及轮次起点作图。
+平滑往返时间取 $S'=(1-\alpha)S+\alpha R$，偏差 $V'=(1-\beta)V+\beta|S-R|$，典型 $\alpha=1/8,\beta=1/4$，先用旧 $S$ 算偏差。超时估计 $S'+\max(G,4V')$，$G$ 为时钟粒度，另按题设取上下限。无时间戳消歧时避免用重传段测 RTT。
+忽略传输、TLS 和处理时间，DNS 串行查询时延求和。HTTP/1.1 新建 TCP 后取主页需约两个 RTT，再取 $m$ 个同源小对象，持续连接串行追加 $m$ 个 RTT，理想流水线追加一个 RTT，非持续串行追加 $2m$ 个 RTT。
+易错：主动关闭方通常在发最后 ACK 后进入 TIME_WAIT 等待两倍最大报文生存时间。收到对端 FIN 只关闭一个传输方向。
+
+## 进程状态、CPU 调度与周转指标
+就绪表示只缺 CPU，阻塞表示还在等事件。运行进程用完时间片回就绪，发起阻塞 I/O 进入等待，I/O 完成后进入就绪。进程切换须保存程序计数器、寄存器等上下文。同一进程的线程共享地址空间、代码、堆和打开文件，独有栈、寄存器与线程局部状态。系统调用进入内核不必然切换到另一进程。
+到达 $A$、首次运行 $S$、完成 $C$、总 CPU 服务 $B$，响应 $S-A$，周转 $T=C-A$，带权周转 $T/B$。只有就绪与运行两类驻留时间时等待为 $T-B$，有阻塞还应扣掉阻塞时长。平均带权周转先逐个求比再平均。吞吐量为完成数除统计时长，有效利用率为实际服务时间占比。
+
+|策略|选择依据|重选时机或风险|
+|---|---|---|
+|FCFS|按就绪先后|长作业导致护航效应|
+|SJF|最短下一段 CPU 时间|非抢占，长任务可能饥饿|
+|SRTF|最短剩余服务时间|新到达或唤醒时比较|
+|HRRN|最大 $(W+B)/B$|非抢占，等待提高优先级|
+|RR|队首运行至多一个时间片|未完成回队尾|
+
+画甘特图按到达、完成、时间片到期等事件推进。非抢占算法在当前运行段结束时才重选，优先级题先读清数值方向。RR 要记录片内新到达顺序，同一时刻入队规则按题设。若就绪队列为空，时钟跳到下次到达并标出空闲。==切换开销占墙钟时间，不抵扣作业剩余服务量==。
+例：甲在零时到达需八，乙在一时到达需二，SRTF 忽略切换，甲运行到一，乙到三，甲到十。周转为十和二，等待为二和零，首次响应均为零。非抢占先来先服务时乙等七，说明响应与周转可有不同排序。
+易错：时间片极大时 RR 接近 FCFS，极小时切换代价可能主导。最后一个作业结束后通常无需再计一次进程间切换。
+
+## 信号量、同步互斥与死锁避免
+互斥量保护共享状态，计数信号量表示可用资源或已发生事件。$P$ 原子申请一个单位，无可用单位则阻塞，$V$ 释放并可唤醒等待者。经典先减后判负的有符号实现中，负值绝对值表示等待数量，非负计数实现需另看等待队列。两个事件要求甲先于乙，初值零，甲完成后 $V$，乙开始前 $P$。
+容量 $N$ 的有界缓冲设空槽 $empty=N$、产品 $full=0$、互斥 $mutex=1$。生产者依次 $P(empty),P(mutex)$，放入，$V(mutex),V(full)$。消费者依次 $P(full),P(mutex)$，取出，$V(mutex),V(empty)$。==先等资源再进临界区==。若消费者持锁等待产品且队列空，生产者无法拿锁放入，形成死锁。
+条件变量等待要在持锁时循环检查谓词，等待操作原子释放锁并睡眠，醒来后重新获得锁再判断。通知本身不保存为可消费数量。读者优先方案用互斥量保护读者数，首个读者锁写资源，末个读者释放，持续到达的读者可能导致写者饥饿。
+死锁四必要条件为互斥、占有并等待、不可剥夺、循环等待。所有线程按同一严格次序申请不同锁可破坏循环等待。单实例资源分配图有环且按通常阻塞请求模型即死锁，多实例有环仅说明可能。饥饿时系统仍可能持续完成其他任务。
+银行家算法 $Need=Max-Allocation$，$Work=Available$。反复寻找未完成且各分量 $Need_i\le Work$ 的进程，模拟完成后 $Work$ 加回其当前分配量。全部完成则存在安全序列。新请求先查不超需求与当前可用，再试分配、查安全，不安全则撤销试分配并等待。
+易错：不安全状态表示不能保证所有进程按最大需求完成，未必已经死锁。检测当前死锁用实际未满足请求，不能混用最大剩余需求。
+
+## 分页地址转换、快表与页面置换
+按字节编址，页大小 $2^b$，虚拟地址 $A$ 的页号为 $\lfloor A/2^b\rfloor$，偏移为 $A\text{ mod }2^b$。查表得物理页框号 $f$ 后物理地址为 $f2^b+$ 偏移。页框与页大小相同。虚拟地址宽 $v$ 位，单级线性页表有 $2^{v-b}$ 个表项，表项大小还须容纳有效、保护、引用、修改等位。
+例：32 位虚拟地址、4 KiB 页、每项 4 字节，单级表占 4 MiB。每页容纳 1024 项，两级页表可分为 10 位目录、10 位页表索引、12 位偏移。稀疏分配只建立实际需要的下级表。连续区间 半开区间 [$a$, $a+L$) 在 $L>0$ 时跨页数为 $\lfloor(a+L-1)/2^b\rfloor-\lfloor a/2^b\rfloor+1$。
+串行查 TLB 用时 $t$，内存访问 $m$，命中率 $h$，无缺页且 $k$ 级页表每级访存一次时，平均时间 $t+[1+(1-h)k]m$。若缺页概率 $p$，正常路径耗时 $T$，完整缺页路径含重试耗时 $F$，则平均 $(1-p)T+pF$。脏牺牲页还要先写回。==快表未命中仍可能页已在内存==。
+
+|置换策略|淘汰依据|考题操作|
+|---|---|---|
+|OPT|下次使用最远|以后不用优先|
+|FIFO|最早装入|命中不改队列|
+|LRU|最近使用最远|每次命中更新次序|
+|Clock|指针遇引用位零|遇一清零再前移|
+
+空页框初次装入也计缺页，置换次数只数需要淘汰旧页的装入。FIFO 增加页框可能增加缺页，标准 LRU 和 OPT 具有栈性质。局部置换只选本进程页框，全局置换可能影响其他进程工作集。
+易错：偏移位数由每页可编址单位数决定。多级页表的访存次数还要算最后一次取数据，跨页访问须分别翻译。
+
+## 文件索引、空间分配与磁盘调度
+设磁盘块大小 $B$ 字节，块号 $p$ 字节，每个索引块可存 $K=\lfloor B/p\rfloor$ 个块号。索引节点含 $d$ 个直接指针及一、二、三级间接指针各一，最多寻址 $d+K+K^2+K^3$ 个数据块，文件长度还受长度字段和卷容量限制。索引块另占空间，不计文件有效字节。
+文件内偏移 $x$ 从零起，逻辑块号 $j=\lfloor x/B\rfloor$，块内偏移 $x\text{ mod }B$。若 $j<d$ 直接取块号，否则减去 $d$，不足 $K$ 走一级间接，再减 $K$ 后若余量 $u<K^2$，按 $\lfloor u/K\rfloor,\; u\text{ mod }K$ 走二级。索引节点已缓存而各索引块未缓存时，读一个二级间接数据块共三次磁盘块读取。
+例：$B=4096,p=4,d=12$，则 $K=1024$。非稀疏文件恰有 1037 个数据块，直接用 12 个，一级用 1024 个，二级用一个，另需一级索引块一个、二级根块一个及其下级块一个。==刚跨间接层边界会一次新增多个索引块==。位图管理 $N$ 块至少占 $\lceil N/8\rceil$ 字节。
+连续分配随机访问快但扩展受限且有外部碎片。链式分配易增长，定位第 $j$ 块通常需沿链。硬链接共享索引节点，删除目录项后若还有链接或打开引用，数据仍可能保留。符号链接存路径，可跨文件系统，目标移走后可能悬空。
+机械盘访问时间为寻道、旋转等待、传输之和，转速 $n$ 转每分钟，平均旋转等待 $30000/n$ 毫秒。磁头移动量累加相邻柱面差绝对值。SSTF 每次选当前最近，SCAN 到物理端点折返，LOOK 到该向最后请求折返，循环扫描单向服务。
+易错：C-SCAN 回跳期间虽不服务，按实际移动距离计时仍应算回跳。末请求完成后的空走是否计入取决于统计终点。
+
+## 线性结构、散列表与树的操作代价
+顺序表随机下标访问常数时间，中间插入需移动后缀，几何扩容时尾插摊还 $O(1)$，单次扩容仍为 $O(n)$。单链表已知前驱时插删常数时间，按值查找仍线性。循环队列数组长度 $m$，头指向首元素、尾指向下次写入，留一空位时长度 $(\text{rear}-\text{front}+m)\text{ mod }m$，满条件 $(\text{rear}+1)\text{ mod }m=\text{front}$。
+栈判合法出栈序列，按目标依次压入直到栈顶相符再弹出，输入耗尽仍不符即非法。表达式转后缀时，左结合运算符弹出优先级不低于自己的栈顶，右结合只弹严格更高的。后缀求值先弹的是右操作数。单调栈求右侧首个严格更大元素，扫描到新值时弹出所有严格较小的待定下标并填答案，每项最多进出各一次。
+散列装填因子 $\alpha=n/m$。线性探测依次查 $(h(k)+i)\text{ mod }m$，查找遇从未使用的空槽才可提前失败，墓碑仍须跨过。双重散列步长与表长互素才能遍历全表。链地址法在简单均匀散列下期望查找 $O(1+\alpha)$。手算成功平均查找长度按各键实际探测次数依题给概率加权。
+非空二叉树叶数 $n_0=n_2+1$，根在第一层时第 $i$ 层至多 $2^{i-1}$ 个结点。完全二叉树高 $\lfloor\log_2 n\rfloor+1$。零基堆下标 $i$ 的孩子为 $2i+1,2i+2$，末个非叶为 $\lfloor n/2\rfloor-1$。==自底向上建堆为线性时间==，因高度 $h$ 的结点数量按 $2^{-h}$ 衰减。
+二叉搜索树中序有序，删除双孩子结点可用右子树最小者替换后删原后继。AVL 插入在最低失衡祖先处，LL 右旋、RR 左旋、LR 先左后右、RL 先右后左。
+易错：互异键的前序和中序能唯一重建二叉树，前序和后序一般不能判断单孩子所在方向。
+
+## 排序、二分边界与动态规划
+比较排序决策树至少有 $n!$ 个叶，最坏比较次数至少 $\lceil\log_2(n!)\rceil$。计数排序按整数键范围 $K$ 开数组，耗时 $O(n+K)$，前缀计数后从右向左放入可保稳定。低位优先基数排序要求每一趟稳定。
+
+|常用实现|平均及最坏时间|稳定性与辅助空间|
+|---|---|---|
+|直接插入|均为 $O(n^2)$|稳定，常数，近有序有利|
+|简单选择|均为 $O(n^2)$|通常不稳定，常数|
+|二路归并|均为 $O(n\log n)$|相等取左则稳定，线性|
+|随机快排|期望 $O(n\log n)$，最坏平方|不稳定，普通递归最坏线性栈|
+|堆排序|均为 $O(n\log n)$|不稳定，迭代下沉常数空间|
+
+升序数组求首个不小于 $x$ 的位置，维护半开区间 [$l$, $r$)，初始 $l=0,r=n$。当 $l<r$，取 $m=l+\lfloor(r-l)/2\rfloor$，若 $a_m<x$ 置 $l=m+1$，否则 $r=m$。返回 $l$ 可为 $n$。改判 $a_m\le x$ 得首个严格大于位置，两结果相减为出现次数。二分答案先证明可行性单调，区分首个可行与最后可行。
+动态规划先写状态含义、初值、转移与遍历顺序。正整数重量 $w_i$、价值 $v_i$、容量 $C$，一维背包 $f[j]=\max(f[j],f[j-w_i]+v_i)$。==物品外循环时，零一背包倒序容量，完全背包正序容量==。倒序读取上一轮，正序允许同一物品再次使用。允许剩余容量时初值全零，恰装满则仅 $f[0]=0$，其余为负无穷，跳过不可达来源。
+最长公共子序列以两前缀长度为状态，任一长度零时答案零。末字符相同取左上加一，不同取上、左较大值。最长公共子串要求连续，不同则当前后缀长度归零，答案取全表最大。严格递增子序列维护各长度最小末尾，遇新数替换首个不小于它的位置，若不存在则追加，复杂度 $O(n\log n)$。
+易错：最小末尾数组各项可能来自不同时刻，不能直接当成原序列的一个最优子序列，要恢复路径需记录前驱和末尾下标。
+
+## 图遍历、最短路与最小生成树
+邻接表存储空间 $O(V+E)$，无向边通常记两次，度数和为 $2E$。邻接矩阵可常数时间查边，遍历所有邻接关系需 $O(V^2)$。BFS 入队即标记，首次发现距离为父距离加一，适合无权最少边数。多个源同时以零距离入队得最近源距离。非连通图遍历须从未访问顶点重新启动。
+有向无环图拓扑排序先统计入度，所有零入度点入队，每出一个点就删除其出边，终点入度减至零再入队。输出不足 $V$ 个则有环，剩余点也可能只是被环阻塞。若全程每步恰有一个候选且全部输出，则拓扑序唯一。DAG 最长路径可按拓扑序作最大化松弛，源为零，其余负无穷。
+松弛边 $(u,v)$ 时若 $d_u$ 有限且 $d_u+w_{uv}<d_v$，更新距离与前驱。==先辨负权、负环和查询范围，再选算法==。
+
+|算法|前提或用途|典型时间|
+|---|---|---|
+|BFS|等正权，按层扩展|$O(V+E)$|
+|Dijkstra|非负边，二叉堆取最小|$O((V+E)\log V)$|
+|Bellman-Ford|允许负边，单源|$O(VE)$|
+|Floyd|全源，允许负边|$O(V^3)$|
+
+Dijkstra 以最小有效距离出堆时定点，重复入堆实现跳过过期条目。Bellman-Ford 至多做 $V-1$ 轮全边松弛，额外一轮仍能改进说明存在源可达负环，从受影响顶点继续能到达的终点无有限最短距离。Floyd 初始化对角零、无边无穷、重边取小，负自环保留，中转点 $k$ 必须最外层，更新 $d_{ij}=\min(d_{ij},d_{ik}+d_{kj})$。
+无向连通带权图最小生成树含 $V-1$ 条边，可含负权。Kruskal 按权升序，若两端并查集根不同则合并并选边，排序主导 $O(E\log E)$。Prim 每次取已选集合与外部之间最轻边，更新外点到集合的最小单边权。割上唯一最轻边必在每棵最小生成树中，环上唯一最重边不在任何最小生成树中。
+易错：Prim 比较接入代价，Dijkstra 比较从源出发的累计距离。图不连通时 Kruskal 得到最小生成森林。
+
+## 机器学习损失、泛化与分类评估
+样本按行放入 $X$，线性模型预测 $Xw$。岭回归目标 $\|Xw-y\|^2/(2n)+\lambda\|w\|^2/2$，梯度 $X^T(Xw-y)/n+\lambda w$，令零得 $(X^TX+n\lambda I)w=X^Ty$。若截距单独处理且不惩罚，相应正则项置零。梯度下降 $w\leftarrow w-\eta\nabla L$，正定二次型固定步长满足 $0<\eta<2/\lambda_{\max}(H)$ 时收敛。
+二分类 $z=w^Tx+b$，$p=1/(1+e^{-z})$，对数几率 $\ln[p/(1-p)]=z$。标签 $y$ 取零或一，单样本交叉熵 $L=-y\ln p-(1-y)\ln(1-p)$，由 $dp/dz=p(1-p)$ 得 $\partial L/\partial z=p-y$，权重梯度 $(p-y)x$。阈值 $t$ 对应 $z\ge\ln[t/(1-t)]$。多分类先减最大分数 $m$，$p_i=e^{z_i-m}/\sum_j e^{z_j-m}$，独热标签交叉熵对分数梯度仍为 $p_i-y_i$。
+混淆矩阵先定正类。精确率 $P=TP/(TP+FP)$，召回率 $R=TP/(TP+FN)$，特异度 $TN/(TN+FP)$，$F_1=2TP/(2TP+FP+FN)$。ROC 横轴为假阳性率，纵轴为召回率。降低正类阈值，两率均不下降，精确率未必单调。宏平均先算每类再平均，微平均先汇总计数。分母为零须说明约定。
+==先划分数据，再在每个训练折内拟合预处理==。标准化用训练均值与标准差，验证集用于选超参数和阈值，测试集留到最后。同一对象的重复测量按对象分组切分，时序预测按时间向前验证。训练误差低而验证误差高提示高方差，可加强正则或增加样本。两者均高先查欠拟合和优化是否收敛。
+主成分分析先对训练矩阵各列中心化得 $X_c$，样本协方差 $C=X_c^TX_c/(n-1)$。按特征值降序取前 $k$ 个单位正交特征向量组成 $V_k$，低维坐标为 $X_cV_k$，重建为 $X_cV_kV_k^T$ 再加均值。累计解释方差比为前 $k$ 个特征值之和除全部特征值之和。不同量纲且不希望大尺度特征主导时先标准化。主成分方向的符号可整体反转，不改变投影与重建。
+易错：类别极不均衡时全判多数类也能有高准确率。若正例仅占百分之一，全判负准确率为百分之九十九，但正类召回率为零。
+`,
 String.raw`# 计算机网络 · 协议与报文
 ## 自顶向下封装
 :::flow
@@ -375,23 +825,48 @@ String.raw`# 计算机网络 · 协议与报文
 | 运输 | 端口号 | TCP、UDP |
 | 网络 | IP 地址 | 路由器 |
 | 链路 | MAC 地址 | 交换机 |
+| 物理 | 比特信号 | 集线器、中继器 |
 :::trap 逐跳变化
 普通路由转发时，链路层地址按跳改写，IPv4 的 TTL 递减。若无 NAT，源和目的 IP 通常保持不变。
 :::
 
-## TCP 建立连接
-:::seq
-客户端 <-> 服务端
--> SYN，seq = x
-<- SYN + ACK，seq = y，ack = x + 1
--> ACK，seq = x + 1，ack = y + 1
-:::
-SYN 和 FIN 各占一个序号。纯 ACK 不消耗序号，确认号表示下一期待字节。
-:::route 窗口与吞吐量
-发送窗口受拥塞窗口和接收窗口共同约束。
-$$W=\min(cwnd,rwnd)$$
-忽略丢包，窗口以字节计，窗口限制下的速率约为 $W/RTT$ 字节每秒。
-:::
+## 时延与吞吐
+- 发送时延 $L/R$，L 用比特，R 用比特每秒。
+- 传播时延 $d/v$，与报文长度无关。
+- 还要计入处理与排队时间。
+- 时延带宽积 $R\times RTT$，表示管道里能容纳的比特数。
+
+易错：存储转发时每一跳都要重新发送。提高带宽只缩短发送时延，不改变传播时延。
+
+## 物理层极限
+无噪声信道，$V$ 为离散电平数，$B$ 为带宽。
+$$C=2B\log_2 V$$
+有高斯噪声时用香农公式，$S/N$ 取功率比值。
+$$C=B\log_2(1+S/N)$$
+分贝换算：$30$ dB 对应 $S/N=1000$。两个公式都适用时取较小值。
+
+## 差错检测
+1. 生成多项式次数为 $r$，数据后补 $r$ 个零。
+2. 做模二除法，余数写成 $r$ 位。
+3. 余数替换补零后发送，接收方整除则认为无差错。
+
+最小汉明距离为 $d$，可检出 $d-1$ 位错，可纠正 $\lfloor(d-1)/2\rfloor$ 位错。
+
+## 滑动窗口协议
+| 协议 | 发送窗口上限 | 超时重传 |
+| --- | --- | --- |
+| 停等 | 1 | 当前帧 |
+| 回退 N 帧 | $2^m-1$ | 全部未确认帧 |
+| 选择重传 | $2^{m-1}$ | 仅超时帧 |
+
+表中 $m$ 为序号位数。令 $T=L/R$，忽略确认帧发送时间，窗口为 $W$ 帧时
+$$U=\min\left(1,\frac{WT}{T+RTT}\right)$$
+
+## 以太网与交换机
+- 半双工共享以太网用 CSMA/CD：先听后发，边发边听，冲突停发，随机退避。
+- ==最短帧发送时间不小于往返传播时延==，经典以太网为 64 字节。
+- 交换机按源 MAC 学习，按目的 MAC 转发，未知地址泛洪。
+- 交换机每个端口是一个冲突域，每个 VLAN 是一个广播域。
 
 ## 子网与转发
 :::fork
@@ -404,14 +879,113 @@ network = ip & mask
 broadcast = network | (~mask)
 ~~~
 IPv4 地址按 32 位运算。普通 /24 子网有 $2^8-2=254$ 个可用主机地址。
+| 前缀 | 掩码末段 | 可用主机 |
+| --- | --- | --- |
+| /25 | 128 | 126 |
+| /26 | 192 | 62 |
+| /27 | 224 | 30 |
+| /28 | 240 | 14 |
 :::trap 最长前缀匹配
-先对每条路由用其掩码匹配，再从命中的路由中选最长前缀。
+先对每条路由用其掩码匹配，再从命中的路由中选最长前缀。默认路由 0.0.0.0/0 最后兜底。
 :::
 
-## 时延拆解
-- 发送时延 $L/R$，L 用比特，R 用比特每秒。
-- 传播时延 $d/v$，与报文长度无关。
-- 还要计入处理与排队时间。`,
+## IP 分片
+- 首部 20 字节时，MTU 1500 的每片最多带 1480 字节数据。
+- 片偏移以 8 字节为单位，非末片的数据长度须为 8 的倍数。
+- 除最后一片外 $MF=1$。分片只在目的主机重组。
+- DF 置位又超过 MTU，路由器丢弃并返回 ICMP 差错。
+
+## 网络层配套协议
+| 协议 | 作用 | 要点 |
+| --- | --- | --- |
+| ARP | IP 查 MAC | 请求广播，响应单播 |
+| DHCP | 自动配置地址 | 发现、提供、请求、确认 |
+| NAT | 共享公网地址 | 改写地址与端口 |
+| ICMP | 差错与探测 | ping、traceroute |
+
+私有地址段：10.0.0.0/8、172.16.0.0/12、192.168.0.0/16。
+
+## 路由协议
+| 协议 | 算法 | 特点 |
+| --- | --- | --- |
+| RIP | 距离向量 | 跳数度量，16 为不可达 |
+| OSPF | 链路状态 | 全网拓扑，Dijkstra |
+| BGP | 路径向量 | 自治系统之间，重策略 |
+
+距离向量更新：
+$$D_x(y)=\min_v[c(x,v)+D_v(y)]$$
+
+易错：距离向量传播坏消息慢，可能无穷计数。毒性逆转只能避免两个节点间的环路。
+
+## TCP 建立连接
+:::seq
+客户端 <-> 服务端
+-> SYN，seq = x
+<- SYN + ACK，seq = y，ack = x + 1
+-> ACK，seq = x + 1，ack = y + 1
+:::
+SYN 和 FIN 各占一个序号。纯 ACK 不消耗序号，==确认号表示下一期待字节==。
+
+## TCP 释放连接
+:::seq
+主动方 <-> 被动方
+-> FIN，进入 FIN_WAIT_1
+<- ACK，被动方进入 CLOSE_WAIT
+<- FIN，被动方进入 LAST_ACK
+-> ACK，主动方进入 TIME_WAIT
+:::
+TIME_WAIT 等待 2MSL，保证最后的 ACK 可以重发，并让旧报文段在网络中消失。
+
+## 流量与拥塞控制
+:::route 窗口与吞吐量
+发送窗口受拥塞窗口和接收窗口共同约束。
+$$W=\min(cwnd,rwnd)$$
+忽略丢包，窗口以字节计，窗口限制下的速率约为 $W/RTT$ 字节每秒。
+:::
+- 慢启动：每个 RTT 拥塞窗口约翻倍，到门限为止。
+- 拥塞避免：每个 RTT 约增加一个 MSS。
+- ==超时==：门限减半，窗口降为 1 个 MSS，重新慢启动。
+- ==三次重复确认==：门限减半，Reno 从新门限继续线性增长。
+
+## TCP 与 UDP
+| 维度 | TCP | UDP |
+| --- | --- | --- |
+| 连接 | 面向连接 | 无连接 |
+| 可靠性 | 确认、重传、有序 | 尽力交付 |
+| 边界 | 字节流 | 保留报文边界 |
+| 首部 | 至少 20 字节 | 8 字节 |
+| 场景 | 网页、文件、邮件 | DNS、实时音视频 |
+
+易错：TCP 没有消息边界，应用层要自己用长度字段或分隔符拆包。
+
+## DNS 解析
+:::flow
+本机缓存 -> 本地域名服务器 -> 根与顶级域 -> 权威服务器
+:::
+- 主机到本地服务器通常是递归查询，其后多为迭代查询。
+- A 记录对应 IPv4，AAAA 对应 IPv6，CNAME 是别名，MX 指向邮件服务器。
+
+## HTTP 与 HTTPS
+| 状态码 | 含义 |
+| --- | --- |
+| 200 | 成功 |
+| 301 / 302 | 永久 / 临时重定向 |
+| 304 | 协商缓存命中 |
+| 403 / 404 | 禁止访问 / 未找到 |
+| 500 / 503 | 服务器错误 / 暂不可用 |
+
+- HTTP/1.1 默认持久连接，HTTP/2 在一个连接上多路复用，HTTP/3 基于 QUIC。
+- GET 语义上安全且幂等，PUT 幂等，POST 一般不幂等。
+- HTTPS 用证书验证身份，用密钥交换协商会话密钥，再以对称加密传输数据。
+
+## 打开网页的全过程
+1. DNS 把域名解析为 IP 地址。
+2. 与目标端口完成 TCP 三次握手。
+3. HTTPS 再完成 TLS 握手。
+4. 发送 HTTP 请求，接收响应。
+5. 浏览器解析页面，继续请求子资源。
+
+易错：算总时延时先数清 RTT 次数，再加发送时延。题目说忽略的部分不要重复计入。`,
 String.raw`# 法学与管理学 · 案例分析框架
 ## 法学 · 请求权分析
 :::route 先找主体
@@ -420,10 +994,31 @@ String.raw`# 法学与管理学 · 案例分析框架
 :::flow
 提出请求 -> 查找依据 -> 逐项涵摄 -> 检查抗辩
 :::
+检索顺序：合同请求权、缔约过失、无因管理、物权请求权、不当得利、侵权。
+
+易错：==先定请求，再找规范==。不要从法条出发罗列事实，也不要漏掉对方的抗辩。
+
+## 民事法律行为效力
+| 效力 | 典型情形 |
+| --- | --- |
+| 无效 | 无行为能力人实施、虚假意思表示、违背公序良俗、恶意串通 |
+| 可撤销 | 重大误解、欺诈、胁迫、显失公平 |
+| 效力待定 | 限制行为能力人超出能力订约、无权代理 |
+
+- 撤销权一般自知道事由起一年内行使，重大误解为九十日，胁迫自行为终止起算一年。
+- 自法律行为发生起五年内未行使，撤销权消灭。
+- 无效或被撤销后，返还财产、折价补偿，有过错方赔偿损失。
+
+:::trap 避免跳步
+合同成立与生效分开讨论。具体规则、例外及举证责任以考试指定法域和教材为准。
+:::
+
+## 违约与侵权
 | 维度 | 违约责任 | 侵权责任 |
 | --- | --- | --- |
 | 起点 | 合同义务 | 民事权益 |
 | 关注 | 履行是否符合约定 | 侵害行为与归责条件 |
+| 归责 | 一般不以过错为要件 | 过错为原则，另有法定例外 |
 | 证据 | 合同、交付记录 | 损害凭证、因果材料 |
 
 :::fork
@@ -431,9 +1026,72 @@ String.raw`# 法学与管理学 · 案例分析框架
 能 => 核对约定义务和履行情况
 不能 => 检查侵权等其他请求权基础
 :::
-:::trap 避免跳步
-合同成立与生效分开讨论。具体规则、例外及举证责任以考试指定法域和教材为准。
+- 违约救济：继续履行、采取补救措施、赔偿损失。
+- 赔偿含可得利益，以订约时能够预见的损失为限。
+- 守约方未采取适当措施致损失扩大，扩大部分不得请求赔偿。
+- 定金不超过主合同标的额的 20%，==定金与违约金只能择一主张==。
+
+## 代理
+- 有权代理：以被代理人名义，在权限内实施，效果归被代理人。
+- 无权代理：未经追认，对被代理人不发生效力。
+- 表见代理：相对人有理由相信行为人有代理权，代理行为有效。
+
+易错：判断表见代理要同时看权利外观和相对人是否善意无过失。
+
+## 三种履行抗辩权
+| 抗辩权 | 行使前提 |
+| --- | --- |
+| 同时履行 | 没有先后顺序，对方未履行 |
+| 先履行 | 有先后顺序，先履行方未履行 |
+| 不安 | 先履行方有确切证据证明对方可能丧失履约能力 |
+
+易错：行使不安抗辩权要先中止履行并及时通知。对方在合理期限内未恢复能力又未提供担保，才可解除。
+
+## 侵权责任构成
+1. **行为**　作为或违反作为义务的不作为。
+2. **损害**　人身、财产或精神上的不利后果。
+3. **因果**　先判事实上的条件关系，再判法律上的相当性。
+4. **过错**　故意或过失，过错推定时由行为人证明自己无过错。
+
+抗辩事由：受害人过错、第三人原因、不可抗力、自甘风险、正当防卫、紧急避险。
+
+## 物权变动
+| 对象 | 生效要件 |
+| --- | --- |
+| 不动产 | 原则上依法登记时生效 |
+| 动产 | 原则上交付时生效 |
+| 机动车、船舶 | 交付生效，未登记不得对抗善意第三人 |
+
+善意取得须同时满足：受让时善意、价格合理、已登记或已交付。遗失物适用特别规则。
+
+易错：==合同效力与物权变动分开判断==。房屋没有过户，买卖合同一般仍然有效。
+
+## 诉讼时效与证明
+- 普通诉讼时效为三年，自知道或应当知道受损及义务人起算。
+- 自权利受损超过二十年，法院一般不予保护。
+- 起诉、催告、义务人同意履行，会使时效中断并重新计算。
+- 民事一般规则是谁主张谁举证，标准为高度盖然性。
+- 刑事由控方举证，标准为排除合理怀疑。
+
+## 刑法 · 定罪步骤
+:::flow
+客观行为与结果 -> 违法阻却 -> 责任要素 -> 停止形态与共犯
 :::
+| 形态 | 判断 |
+| --- | --- |
+| 预备 | 尚未着手，因意志以外原因停止 |
+| 未遂 | 已着手，因意志以外原因未得逞 |
+| 中止 | 自动放弃或有效防止结果发生 |
+
+易错：想继续而不能，多为未遂。能继续而不想，多为中止。
+
+## 管理学 · 四项职能
+| 职能 | 核心问题 | 常用工具 |
+| --- | --- | --- |
+| 计划 | 做什么、为何做 | 目标管理、滚动计划 |
+| 组织 | 谁来做、如何协作 | 部门化、授权 |
+| 领导 | 如何影响人 | 激励、沟通 |
+| 控制 | 偏差在哪里 | 标准、反馈、纠偏 |
 
 ## 管理学 · 组织结构
 | 维度 | 职能制 | 事业部制 |
@@ -445,7 +1103,42 @@ String.raw`# 法学与管理学 · 案例分析框架
 :::route 选择结构
 - 产品单一、环境稳定，重点考察专业分工与效率。
 - 产品多元、市场差异大，重点考察授权与响应速度。
+- 项目多且要共享专家，可用矩阵制，同时明确双重汇报的分工。
 :::
+
+## 激励理论
+| 理论 | 关键主张 |
+| --- | --- |
+| 需要层次 | 识别当前最迫切的需要 |
+| 双因素 | 保健因素消除不满，激励因素带来满意 |
+| 期望 | 动力取决于期望、工具性和效价 |
+| 公平 | 比较自己与他人的投入产出比 |
+
+易错：工资、制度和工作条件在双因素理论里多属保健因素，改善后未必带来长期激励。
+
+## 战略与营销
+- **SWOT**　内部看优势、劣势，外部看机会、威胁，再交叉形成对策。
+- **五力**　现有竞争者、潜在进入者、替代品、供应商、购买者。
+- **通用战略**　成本领先、差异化、集中化。
+- **STP**　市场细分、目标市场选择、市场定位。
+- **4P**　产品、价格、渠道、促销，四项要与定位一致。
+
+## 领导与控制
+| 控制类型 | 时点 | 例子 |
+| --- | --- | --- |
+| 前馈 | 活动之前 | 原料检验、岗前培训 |
+| 现场 | 活动之中 | 巡视、实时监控 |
+| 反馈 | 活动之后 | 财务分析、绩效考核 |
+
+- 情境领导：下属成熟度由低到高，依次用告知、推销、参与、授权。
+- 目标设定用 SMART：具体、可衡量、可达成、相关、有时限。
+
+## 决策与计算
+盈亏平衡产量等于固定成本除以单位边际贡献。
+$$Q=\frac{F}{P-V}$$
+其中 $F$ 为固定成本，$P$ 为单价，$V$ 为单位变动成本，要求 $P>V$。
+- 决策树：从右向左算期望值，再减去方案投入。
+- 关键路径：==总工期由最长路径决定==，压缩非关键活动不缩短工期。
 
 ## 案例作答
 1. **事实**　引用具体数据或行为，圈出矛盾。
@@ -1192,8 +1885,14 @@ const columns = document.querySelectorAll("#columns button");
 const pageButtons = document.querySelectorAll("#pages button");
 const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
 const originals = [...drafts];
+const DENSE_EXAMPLE = 1;
+const STANDARD_LAYOUT = {leading: "normal", pad: "7", cols: "3"};
+// Title and length, not counting ==, of the half-page examples shipped before v2.3.0.
+const RETIRED_EXAMPLES = [["# 概率统计与微积分 · 公式速查", 1441], ["# 计算机网络 · 协议与报文", 839], ["# 法学与管理学 · 案例分析框架", 733]];
 let active = 0;
 let blocks = []; // Top-level elements of the rendered notes, in order.
+let beforeDense = null; // Layout to go back to when 高密排版 is switched off.
+const layouts = []; // Layout each draft was left in, by index.
 
 function currentCols() {
   const selected = [...columns].find(b => b.getAttribute("aria-pressed") === "true");
@@ -1239,6 +1938,26 @@ function setPad(value) {
   frame.style.setProperty("--pad", value + "mm");
 }
 
+function denseLayout() {
+  return {leading: "dense", pad: "2", cols: landscape() ? "6" : "4"};
+}
+
+function currentLayout() {
+  return {leading: leading.value, pad: pad.value, cols: currentCols()};
+}
+
+function setLayout(layout) {
+  setLeading(layout.leading);
+  setPad(layout.pad);
+  setCols(layout.cols);
+}
+
+// 高密排版 is on exactly when the three settings match, however they got there.
+function denseOn() {
+  const dense = denseLayout();
+  return leading.value === dense.leading && pad.value === dense.pad && currentCols() === dense.cols;
+}
+
 function saveState() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1251,30 +1970,47 @@ function saveState() {
       pad: pad.value,
       leading: leading.value,
       font: font.value,
-      theme: theme.value
+      theme: theme.value,
+      layouts,
+      beforeDense
     }));
   } catch {}
 }
 
+function isRetired(text) {
+  const plain = text.replaceAll("==", "");
+  return RETIRED_EXAMPLES.some(([title, length]) => plain.length === length && plain.startsWith(title + "\n"));
+}
+
+// Returns whether to keep the restored layout. False means the open draft should be laid out afresh.
 function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
     const saved = JSON.parse(raw);
     if (!saved || typeof saved !== "object") return false;
-    if (Array.isArray(saved.drafts) && saved.drafts.length === drafts.length) {
+    // Before v2.3.0 there were three examples, without the dense one.
+    const legacy = Array.isArray(saved.drafts) && saved.drafts.length === 3;
+    const slot = idx => legacy && idx >= DENSE_EXAMPLE ? idx + 1 : idx;
+    if (legacy || (Array.isArray(saved.drafts) && saved.drafts.length === drafts.length)) {
       saved.drafts.forEach((d, idx) => {
-        if (typeof d === "string") drafts[idx] = d;
+        if (typeof d === "string") drafts[slot(idx)] = d;
       });
     }
-    if (Number.isInteger(saved.active) && saved.active >= 0 && saved.active < drafts.length) {
-      active = saved.active;
+    if (Number.isInteger(saved.active) && saved.active >= 0 && slot(saved.active) < drafts.length) {
+      active = slot(saved.active);
     }
     if (typeof saved.text === "string") drafts[active] = saved.text;
-    // v1 saved untouched examples too. They differ from today's only by the == marks.
-    if (saved.theme === undefined) originals.forEach((text, idx) => {
-      if (drafts[idx] === text.replaceAll("==", "")) drafts[idx] = text;
-    });
+    // Old saves hold the old examples too. Swap those nobody edited for today's, keeping a copy of the save.
+    let refreshed = false;
+    if (legacy) {
+      try { localStorage.setItem(STORAGE_KEY + ":before-v230", raw); } catch {}
+      drafts.forEach((text, idx) => {
+        if (!isRetired(text)) return;
+        drafts[idx] = originals[idx];
+        if (idx === active) refreshed = true;
+      });
+    }
     if (["portrait", "landscape"].includes(saved.orient)) setOrient(saved.orient);
     if (["2", "3", "4", "5", "6"].includes(String(saved.cols))) setCols(String(saved.cols));
     if (["1", "2"].includes(saved.pages)) setPages(saved.pages);
@@ -1287,9 +2023,11 @@ function loadState() {
     if (["normal", "compact", "dense"].includes(saved.leading)) setLeading(saved.leading);
     if (["color", "classic", "bw", "hand"].includes(saved.theme)) setTheme(saved.theme);
     else if (saved.bw === true) setTheme("bw"); // The v1 high-contrast checkbox.
+    if (Array.isArray(saved.layouts)) saved.layouts.forEach((layout, idx) => { layouts[idx] = layout; });
+    if (saved.beforeDense && typeof saved.beforeDense === "object") beforeDense = saved.beforeDense;
     templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === active));
     source.value = drafts[active];
-    return true;
+    return !refreshed;
   } catch {
     return false;
   }
@@ -1407,6 +2145,7 @@ function measure() {
   printButton.title = message || "打印或存为 A4 PDF（弹窗中请选「实际大小」）";
   if (typeof updatePrintTip === "function") updatePrintTip(message);
   if (typeof updateRescue === "function") updateRescue(message);
+  if (typeof updateDenseToggle === "function") updateDenseToggle();
 }
 
 function autoFit() {
@@ -1452,17 +2191,36 @@ function render(persist = true) {
   if (persist) saveState();
 }
 
+// Built-in examples open in the one-page layout they were written for, edited ones in the layout they were left in.
+function openTemplate(index) {
+  active = index;
+  templates.forEach((b, idx) => b.setAttribute("aria-pressed", idx === index));
+  source.value = drafts[index];
+  source.scrollTop = 0;
+  beforeDense = null;
+  if (drafts[index] === originals[index]) {
+    setPages("1");
+    setLayout(index === DENSE_EXAMPLE ? denseLayout() : STANDARD_LAYOUT);
+  } else if (layouts[index]) {
+    setPages(layouts[index].pages);
+    setLayout(layouts[index]);
+  }
+  render(false);
+  autoFit();
+  scalePreview();
+}
+
 templates.forEach((button, index) => {
   button.onclick = () => {
-    active = index;
-    templates.forEach(b => b.setAttribute("aria-pressed", b === button));
-    source.value = drafts[index];
-    render();
+    layouts[active] = {...currentLayout(), pages: duplex() ? "2" : "1"};
+    openTemplate(index);
   };
 });
 orients.forEach(button => {
   button.onclick = () => {
+    const dense = denseOn();
     setOrient(button.value);
+    if (dense) setLayout(denseLayout()); // 4 columns upright, 6 across.
     measure();
     scalePreview();
     saveState();
@@ -1532,19 +2290,45 @@ source.ondrop = importFile.onchange = async event => {
   autoFit();
 };
 document.getElementById("reset-template").onclick = () => {
-  if (!confirm("把当前模板恢复为内置示例？你在此模板里的修改会丢失，另外两个模板不受影响。")) return;
+  if (!confirm("把当前模板恢复为内置示例？你在此模板里的修改会丢失，其他模板不受影响。")) return;
   source.value = originals[active];
   render();
+  openTemplate(active);
 };
-function applyDensePreset() {
-  setLeading("dense");
-  setPad("2");
-  setCols(landscape() ? "6" : "4");
-  autoFit();
+
+const presetDense = document.getElementById("preset-dense");
+
+// measure() calls this after every change, so the switch also follows the settings when they are edited by hand.
+function updateDenseToggle() {
+  const on = denseOn();
+  presetDense.setAttribute("aria-pressed", on);
+  if (!on) beforeDense = null;
 }
 
-const presetDenseBtn = document.getElementById("preset-dense");
-if (presetDenseBtn) presetDenseBtn.onclick = applyDensePreset;
+function layoutSummary() {
+  const spacing = {normal: "1.36", compact: "1.2", dense: "1.05"}[leading.value];
+  return `${spacing} 行距 · ${pad.value}mm 边距 · ${currentCols()} 栏`;
+}
+
+function applyDensePreset() {
+  if (!denseOn()) beforeDense = {...currentLayout(), font: font.value, over: !!overflow()};
+  setLayout(denseLayout());
+  autoFit();
+  showToast(`已开启高密：${layoutSummary()}（再点一次还原）`);
+}
+
+function leaveDensePreset() {
+  const before = beforeDense;
+  setLayout(before || STANDARD_LAYOUT);
+  if (before) font.value = before.font;
+  measure();
+  // The old size no longer fits if the notes grew meanwhile.
+  if (!before || (overflow() && !before.over)) autoFit();
+  else saveState();
+  showToast(`已还原为标准排版（${layoutSummary()}）`);
+}
+
+presetDense.onclick = () => denseOn() ? leaveDensePreset() : applyDensePreset();
 
 fit.onclick = autoFit;
 printButton.onclick = () => window.print();
@@ -1561,7 +2345,8 @@ new ResizeObserver(([entry]) => {
   canvasWidth = entry.contentRect.width;
   scalePreview();
 }).observe(document.querySelector(".canvas"));
-if (!loadState()) source.value = drafts[0];
+let openFresh = false;
+if (!loadState()) openFresh = true;
 
 const aiToast = document.getElementById("ai-toast");
 const copyFallback = document.getElementById("copy-fallback");
@@ -1848,7 +2633,7 @@ function updateRescue(message) {
       const btnDense = document.createElement("button");
       btnDense.type = "button";
       btnDense.className = "rescue-action";
-      btnDense.textContent = "切极密神纸";
+      btnDense.textContent = "切换高密排版";
       btnDense.onclick = () => applyDensePreset();
       row.appendChild(btnDense);
     }
@@ -1944,7 +2729,8 @@ function updateRescue(message) {
   } catch {}
 })();
 
-render(false);
+if (openFresh) openTemplate(active);
+else render(false);
 document.fonts.ready.then(measure);
 </script>
 </body>
