@@ -123,6 +123,11 @@ textarea.dragging { background: #eef4ef; box-shadow: inset 0 0 0 2px var(--green
 .status .group button { padding-inline: 8px; font-size: 12px; }
 #fit { padding: 4px 10px; background: var(--well); }
 #fit:hover { background: var(--well-deep); }
+#auto-pages { padding: 4px 8px; background: var(--well); color: var(--muted); font-size: 12px; line-height: 19.5px; }
+#auto-pages:hover { background: var(--well-deep); }
+#auto-pages[aria-pressed=true] { background: #e6efe9; color: var(--green); font-weight: 600; box-shadow: inset 0 0 0 1px #1b634b66; }
+#pages button { padding-inline: 8px; }
+#pages button.current { color: var(--green); font-weight: 600; } /* The number that 自动 has picked. */
 
 /* Shown over the blank sheet while there are no notes. */
 .stage { position: relative; }
@@ -262,7 +267,7 @@ math[display=block] { margin: .35em auto; }
   .duplex .paper-face::after { content: "第 " attr(data-page) " / " var(--page-count) " 页"; position: absolute; top: 100%; left: 0; right: 0; padding-top: 3mm; color: var(--muted); font-size: 17px; line-height: 1.2; text-align: center; }
   .paper-face.over, #paper.over { outline: 2px solid var(--red); }
   .paper-face.over::before {
-    content: "超出本页内容已折叠 · 点「自动铺满」或增加页数";
+    content: "超出本页内容已折叠 · 点「自动铺满」或「自动页数」";
     position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
     padding: 5mm 2mm 1.5mm;
     background: linear-gradient(transparent, rgba(251, 241, 236, .96) 62%);
@@ -272,6 +277,7 @@ math[display=block] { margin: .35em auto; }
   .sheet h2 { cursor: pointer; }
   .sheet h2:hover { text-decoration: underline dotted; }
   code.raw.flash { outline: 2px solid #b9842d; background: #f7ecd3; border-radius: 2px; }
+  @media (max-width: 1100px) { #font { width: 92px; } }
   @media (max-width: 760px) {
     body { height: auto; }
     .mobile-note { display: block; padding: 4px 8px; background: var(--well); color: var(--muted); font-size: 11px; text-align: center; }
@@ -288,6 +294,7 @@ math[display=block] { margin: .35em auto; }
     .editor { height: 58vh; min-height: 320px; }
     .canvas { padding-inline: 10px; }
     .status { flex-wrap: wrap; height: auto; padding-block: 8px; }
+    .size-control { flex: 0 1 auto; flex-wrap: wrap; }
   }
 }
 @media print {
@@ -338,7 +345,7 @@ math[display=block] { margin: .35em auto; }
           <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
         </div></div>
         <div class="setting"><span>页数</span><div class="group" id="pages" role="group" aria-label="页数">
-          <button aria-pressed="true" value="1">1</button><button aria-pressed="false" value="2">2</button><button aria-pressed="false" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button><button aria-pressed="false" value="7">7</button><button aria-pressed="false" value="8">8</button>
+          <button aria-pressed="false" value="auto" title="按内容自动选择最少且看得清的页数">自动</button><button aria-pressed="true" value="1">1</button><button aria-pressed="false" value="2">2</button><button aria-pressed="false" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button><button aria-pressed="false" value="7">7</button><button aria-pressed="false" value="8">8</button>
         </div></div>
         <div class="setting-note" id="pages-note"></div>
         <div class="setting"><span>栏数</span><div class="group" id="columns" role="group" aria-label="栏数">
@@ -410,6 +417,7 @@ math[display=block] { margin: .35em auto; }
       <div class="size-control">
         <label title="字号"><input type="range" id="font" min="3.0" max="9.5" step="0.05" value="8.5" aria-label="字号"><output id="size" for="font"></output></label>
         <button id="fit" title="把字号调到刚好放得下的最大值">自动铺满</button>
+        <button type="button" id="auto-pages" aria-pressed="false">自动页数</button>
       </div>
       <div class="group" id="theme-chips" role="group" aria-label="常用主题">
         <button type="button" aria-pressed="true" value="color">彩色</button><button type="button" aria-pressed="false" value="bw">黑白</button><button type="button" aria-pressed="false" value="hand">手写底稿</button>
@@ -2288,7 +2296,9 @@ const printButton = document.getElementById("print");
 const examples = document.querySelectorAll("#examples .example");
 const orients = document.querySelectorAll("#orient button");
 const columns = document.querySelectorAll("#columns button");
-const pageButtons = document.querySelectorAll("#pages button");
+const pageButtons = document.querySelectorAll("#pages button:not([value=auto])");
+const autoPagesOption = document.querySelector("#pages [value=auto]"); // In the 排版微调 card.
+const autoPagesToggle = document.getElementById("auto-pages"); // In the status bar.
 const themeChips = document.querySelectorAll("#theme-chips button");
 const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
 const MAX_PAGES = 8;
@@ -2303,6 +2313,9 @@ const MAX_RECENT = 12;
 const RETIRED_EXAMPLES = [["# 概率统计与微积分 · 公式速查", 1441, 0], ["# 计算机网络 · 协议与报文", 839, 2], ["# 法学与管理学 · 案例分析框架", 733, 3]];
 let blocks = []; // Top-level elements of the rendered notes, in order.
 let pageCount = 1; // Pages (sides of paper) to fill, 1 to MAX_PAGES.
+let autoPages = false; // Whether pageCount follows the notes. Picking a number of pages switches it off.
+let fontChosen = false; // With autoPages: the user set the size with the slider, so only the pages may change.
+let refitTimer = null; // Set while typing, until the pages are matched again.
 let beforeDense = null; // Layout to go back to when 极限高密 is switched off.
 let recent = []; // The user's earlier notes as {text, layout}, newest first.
 
@@ -2348,6 +2361,13 @@ function setPages(value) {
   frame.style.setProperty("--page-count", `"${pageCount}"`);
 }
 
+function setAutoPages(on) {
+  autoPages = on;
+  fontChosen = false;
+  clearTimeout(refitTimer);
+  refitTimer = null;
+}
+
 function setPad(value) {
   pad.value = value;
   frame.style.setProperty("--pad", value + "mm");
@@ -2388,6 +2408,8 @@ function saveState() {
     orient: landscape() ? "landscape" : "portrait",
     cols: currentCols(),
     pages: String(pageCount),
+    autoPages,
+    fontChosen,
     pad: pad.value,
     leading: leading.value,
     font: font.value,
@@ -2451,6 +2473,8 @@ function loadState() {
     if (["portrait", "landscape"].includes(saved.orient)) setOrient(saved.orient);
     if (["2", "3", "4", "5", "6"].includes(String(saved.cols))) setCols(String(saved.cols));
     setPages(saved.pages);
+    autoPages = saved.autoPages === true; // Saves from before v3.2 keep their fixed pages.
+    fontChosen = autoPages && saved.fontChosen === true;
     if (["1", "2", "3", "4", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));
     const parsedFont = Number(saved.font);
     if (saved.font !== undefined && Number.isFinite(parsedFont) &&
@@ -2673,6 +2697,7 @@ function measure() {
   if (typeof updatePrintTip === "function") updatePrintTip(message);
   if (typeof updateRescue === "function") updateRescue(message);
   if (typeof updateDensity === "function") updateDensity(message);
+  if (typeof updatePageMode === "function") updatePageMode(message);
 }
 
 function autoFit() {
@@ -2712,6 +2737,130 @@ function autoFit() {
   saveState();
 }
 
+// Smallest comfortable size for each line spacing. autoFit() then enlarges the text to fill the pages it gets.
+const FONT_GOALS = {normal: 5.8, compact: 5.2, dense: 4.2};
+const ONE_PAGE_MIN = 5; // See fitBestPages().
+
+// Lay the notes out on this many pages and return whether every page is tall enough.
+function fitsOn(pages, size) {
+  setPages(pages);
+  for (const {sheet} of activeFaces()) sheet.style.fontSize = size + "pt";
+  paginate();
+  return !activeFaces().some(tooTall);
+}
+
+// Every manual break inside the notes starts a page, so auto mode never drops one.
+function leastPages() {
+  const breaks = blocks.filter((block, i) => i > 0 && i < blocks.length - 1 && block.matches(".pagebreak")).length;
+  return Math.min(MAX_PAGES, breaks + 1);
+}
+
+// The fewest pages that hold the notes at this size, or MAX_PAGES if none do. One layout at the current page count
+// tells how many pages the text needs, so usually at most one or two more are tried. The caller lays out the result.
+function fewestPages(size) {
+  const start = pageCount, startFits = fitsOn(start, size), least = leastPages();
+  // Uneven columns waste a little room, so also try a page less when only 3% of a page is left over.
+  const needed = () => Math.min(MAX_PAGES, Math.max(least, Math.ceil(pageCount * averageUsed() / 100 - .03)));
+  let pages = needed(), missed = false;
+  while (!(pages === start ? startFits : fitsOn(pages, size)) && pages < MAX_PAGES) {
+    pages++;
+    missed = true;
+  }
+  // Nearly empty pages waste more and make the first estimate too high. Judge again from the fuller ones.
+  while (!missed && pages === pageCount && needed() < pages && fitsOn(pages - 1, size)) pages--;
+  setPages(pages);
+  return pages;
+}
+
+// Pick the page count from the notes and the density, then fill those pages.
+function fitBestPages() {
+  setAutoPages(true);
+  if (blocks.length) {
+    const goal = FONT_GOALS[leading.value];
+    const pages = fewestPages(goal);
+    // Two pages that stay unfilled even at the largest size are not worth it if one page is still legible.
+    const single = pages === 2 && leastPages() === 1 && fitsOn(2, font.max) && fitsOn(1, ONE_PAGE_MIN);
+    setPages(single ? 1 : pages);
+    font.value = goal;
+    autoFit();
+  } else {
+    setPages(1);
+    measure();
+    saveState();
+  }
+  scalePreview();
+}
+
+// Keep the size the user chose and change only the page count. The caller saves.
+function matchPagesForFont() {
+  clearTimeout(refitTimer);
+  refitTimer = null;
+  fontChosen = true;
+  fewestPages(font.value);
+  measure();
+  scalePreview();
+}
+
+// Match the pages again after the notes or the layout changed.
+function refitPages() {
+  if (!fontChosen) return fitBestPages();
+  matchPagesForFont();
+  saveState();
+}
+
+// Typing waits for a pause, and small edits that still fit leave the size alone.
+function refitAfterTyping() {
+  clearTimeout(refitTimer);
+  refitTimer = setTimeout(() => {
+    refitTimer = null;
+    if (!autoPages) return;
+    const loose = averageUsed() < 85 && (pageCount > leastPages() || Number(font.value) < Number(font.max));
+    if (fontChosen || overflow() || loose || pageCount < leastPages()) refitPages();
+    else measure();
+  }, 450);
+}
+
+// After a layout setting changed.
+function applyLayoutChange() {
+  if (autoPages) return refitPages();
+  measure();
+  saveState();
+}
+
+function autoPagesText() {
+  return `自动匹配 ${pageCount} 页（${paperUse(pageCount)}）`;
+}
+
+function toggleAutoPages(on) {
+  if (on) fitBestPages();
+  else {
+    setAutoPages(false);
+    measure();
+    saveState();
+  }
+  showToast(!on ? `已锁定 ${pageCount} 页，内容增减不再改变页数`
+    : blocks.length ? `${autoPagesText()}，字号 ${Number(font.value).toFixed(2)}pt` : "已开启自动页数，贴入笔记后自动匹配");
+}
+
+// measure() calls this last, so every way of changing the pages shows up in both controls.
+function updatePageMode(message) {
+  autoPagesToggle.setAttribute("aria-pressed", autoPages);
+  autoPagesToggle.title = autoPages ? `页数随内容自动增减，点击锁定当前 ${pageCount} 页` : `已锁定 ${pageCount} 页，点击自动匹配最佳页数`;
+  autoPagesOption.setAttribute("aria-pressed", autoPages);
+  pageButtons.forEach(b => {
+    const current = b.value === String(pageCount);
+    b.setAttribute("aria-pressed", current && !autoPages);
+    b.classList.toggle("current", current && autoPages);
+  });
+  if (autoPages) document.getElementById("pages-note").textContent = autoPagesText();
+  if (!refitTimer || !message) return;
+  // The pages are about to be matched, so do not alarm the user in the middle of a sentence.
+  usage.textContent = "正在匹配页数…";
+  usage.classList.remove("over");
+  rescueBar.hidden = true;
+  for (const {paper} of activeFaces()) paper.classList.remove("over");
+}
+
 function render(persist = true) {
   const example = drafts.indexOf(source.value);
   examples.forEach((b, idx) => b.setAttribute("aria-pressed", idx === example));
@@ -2732,7 +2881,7 @@ function render(persist = true) {
 // Call before anything replaces the whole text. The user's own notes move to the list in the 示例 card.
 function keepNotes() {
   addRecent(source.value, {
-    ...currentLayout(), pages: String(pageCount), orient: landscape() ? "landscape" : "portrait", font: font.value
+    ...currentLayout(), pages: String(pageCount), autoPages, fontChosen, orient: landscape() ? "landscape" : "portrait", font: font.value
   });
 }
 
@@ -2743,10 +2892,11 @@ function replaceNotes(text) {
   beforeDense = null;
 }
 
-// Examples open in the layout they were written for.
+// Examples open in the layout they were written for, with its fixed pages.
 function openExample(index) {
   const {density, pages} = EXAMPLE_LAYOUTS[index];
   replaceNotes(drafts[index]);
+  setAutoPages(false);
   setPages(pages);
   setLayout(densityLayout(density));
   render(false);
@@ -2759,6 +2909,8 @@ function openRecent(note) {
   replaceNotes(note.text);
   recent = recent.filter(other => other !== note);
   const {layout} = note;
+  setAutoPages(layout?.autoPages === true);
+  fontChosen = autoPages && layout.fontChosen === true;
   if (layout) {
     if (layout.orient) setOrient(layout.orient);
     setPages(layout.pages);
@@ -2772,8 +2924,11 @@ function openRecent(note) {
 
 function newBlank() {
   replaceNotes("");
+  setAutoPages(true);
+  setPages(1);
   font.value = 8.5;
   render();
+  scalePreview();
   source.focus();
 }
 
@@ -2840,42 +2995,45 @@ orients.forEach(button => {
     const density = currentDensity();
     setOrient(button.value);
     if (density) setLayout(densityLayout(density)); // 极限高密 has 4 columns upright, 6 across.
-    measure();
+    applyLayoutChange();
     scalePreview();
-    saveState();
   };
 });
 columns.forEach(button => {
   button.onclick = () => {
     setCols(button.value);
-    measure();
-    saveState();
+    applyLayoutChange();
   };
 });
 pageButtons.forEach(button => {
   button.onclick = () => {
+    setAutoPages(false);
     setPages(button.value);
     measure();
     scalePreview();
     saveState();
   };
 });
+autoPagesOption.onclick = () => toggleAutoPages(true);
+autoPagesToggle.onclick = () => toggleAutoPages(!autoPages);
 pad.onchange = () => {
   setPad(pad.value);
-  measure();
-  saveState();
+  applyLayoutChange();
 };
-source.oninput = () => render();
+source.oninput = () => {
+  if (autoPages) refitAfterTyping();
+  render();
+};
 font.oninput = () => {
-  measure();
+  if (autoPages) matchPagesForFont();
+  else measure();
   clearTimeout(fontSaveTimer);
   fontSaveTimer = setTimeout(saveState, 250);
 };
 font.onchange = saveState;
 theme.onchange = () => {
   setTheme(theme.value);
-  measure();
-  saveState();
+  applyLayoutChange();
 };
 themeChips.forEach(button => {
   button.onclick = () => {
@@ -2885,8 +3043,7 @@ themeChips.forEach(button => {
 });
 leading.onchange = () => {
   setLeading(leading.value);
-  measure();
-  saveState();
+  applyLayoutChange();
 };
 exportMd.onclick = () => {
   const link = document.createElement("a");
@@ -2915,8 +3072,8 @@ stage.ondrop = source.ondrop = importFile.onchange = async event => {
   const own = isOwn(source.value);
   replaceNotes(text);
   render();
-  autoFit();
-  if (own) showToast("已导入，刚才的笔记可在「示例」里找回");
+  fitBestPages();
+  showToast(`已导入，${autoPagesText()}` + (own ? "，刚才的笔记可在「示例」里找回" : ""));
 };
 
 const densityNote = document.getElementById("density-note");
@@ -2942,7 +3099,10 @@ function describeDensity(message, before) {
     else if (!change) parts.push(`字号 ${pt(size)}，没有变化`);
     else parts.push(`字号 ${pt(before.font)} → ${pt(size)}（${change > 0 ? `+${change}% 更清晰` : `−${-change}%`}）`);
   }
-  const spare = message ? 0 : spareCharacters();
+  const saved = before ? before.pages - pageCount : 0;
+  if (saved) parts.push(`${before.pages} 页 → ${pageCount} 页` + (saved > 0 ? `（省 ${saved} 页）` : ""));
+  else if (autoPages && blocks.length) parts.push(autoPagesText());
+  const spare = message || autoPages ? 0 : spareCharacters(); // Automatic pages have no fixed room to fill.
   if (spare >= 100) parts.push(`按 4.5pt 还能再贴约 ${spare >= 10000 ? (spare / 10000).toFixed(1) + " 万" : spare.toLocaleString("en-US") + " "}字符`);
   densityNote.textContent = parts.join(" · ");
   densityNote.classList.toggle("changed", parts.length > 1 && !!before);
@@ -2950,19 +3110,24 @@ function describeDensity(message, before) {
 
 // Switch the layout. A remembered one also gets its font size back, unless the notes have outgrown it.
 function switchLayout(layout, remembered) {
-  const before = {font: Number(font.value), over: !!overflow()};
+  const before = {font: Number(font.value), over: !!overflow(), pages: pageCount};
   setLayout(layout);
   if (remembered) font.value = remembered.font;
-  measure();
-  if (blocks.length && (!remembered || (overflow() && !remembered.over))) autoFit();
-  else saveState();
+  if (autoPages) {
+    fontChosen = !!remembered?.fontChosen;
+    refitPages();
+  } else {
+    measure();
+    if (blocks.length && (!remembered || (overflow() && !remembered.over))) autoFit();
+    else saveState();
+  }
   describeDensity(overflow(), before);
 }
 
 function applyDensity(name) {
   if (currentDensity() === name) return;
   const layout = densityLayout(name), before = beforeDense;
-  if (name === "dense") beforeDense = {...currentLayout(), font: font.value, over: !!overflow()};
+  if (name === "dense") beforeDense = {...currentLayout(), font: font.value, fontChosen, over: !!overflow()};
   switchLayout(layout, before && sameLayout(before, layout) ? before : null);
 }
 
@@ -2973,8 +3138,21 @@ function leaveDensity() {
 for (const [name, button] of presets) button.onclick = () =>
   name === "dense" && currentDensity() === "dense" ? leaveDensity() : applyDensity(name);
 
-fit.onclick = autoFit;
-printButton.onclick = () => window.print();
+fit.onclick = () => {
+  clearTimeout(refitTimer);
+  refitTimer = null;
+  fontChosen = false;
+  autoFit();
+};
+printButton.onclick = () => {
+  if (refitTimer && autoPages) {
+    clearTimeout(refitTimer);
+    refitTimer = null;
+    refitPages();
+    if (overflow()) return;
+  }
+  window.print();
+};
 
 // Change only the preview scale. The printed dimensions and font size stay fixed.
 let canvasWidth = Infinity;
@@ -3082,6 +3260,7 @@ function insertEditorText(text) {
     source.selectionStart = source.selectionEnd = s + text.length;
   }
   render();
+  if (autoPages) refitPages();
 }
 
 document.getElementById("copy-ai-prompt").onclick = () => {
@@ -3102,8 +3281,8 @@ document.getElementById("paste-ai").onclick = document.getElementById("empty-pas
   }
   keepNotes();
   replaceEditorText(normalizeAI(clip));
-  autoFit();
-  showToast("已自动清洗并排好，按 Ctrl+Z / ⌘Z 可撤销");
+  fitBestPages();
+  showToast(`已自动清洗，${autoPagesText()}，按 Ctrl+Z / ⌘Z 可撤销`);
 };
 
 source.addEventListener("paste", event => {
@@ -3113,8 +3292,8 @@ source.addEventListener("paste", event => {
   event.preventDefault();
   if (!source.value.trim() || (source.selectionStart === 0 && source.selectionEnd === source.value.length)) {
     replaceEditorText(cleaned);
-    autoFit();
-    if (cleaned !== plain) showToast("已自动整理 AI 格式并缩放到合适字号，按 Ctrl+Z / ⌘Z 可撤销");
+    fitBestPages();
+    showToast((cleaned !== plain ? "已自动整理 AI 格式，" : "") + `${autoPagesText()}，按 Ctrl+Z / ⌘Z 可撤销`);
   } else {
     insertEditorText(cleaned);
     if (cleaned !== plain) showToast("已自动整理粘贴内容的 AI 格式");
@@ -3267,7 +3446,8 @@ function updateRescue(message) {
       btnCompact.textContent = "改用紧凑行距";
       btnCompact.onclick = () => {
         setLeading("compact");
-        autoFit();
+        if (autoPages) fitBestPages();
+        else autoFit();
       };
       row.appendChild(btnCompact);
     }
@@ -3281,6 +3461,15 @@ function updateRescue(message) {
       row.appendChild(btnDense);
     }
 
+    if (overPct > 0 && !autoPages) {
+      const btnAuto = document.createElement("button");
+      btnAuto.type = "button";
+      btnAuto.className = "rescue-action";
+      btnAuto.textContent = "自动匹配最佳页数";
+      btnAuto.onclick = () => toggleAutoPages(true);
+      row.appendChild(btnAuto);
+    }
+
     // Offer one page more and, from an even number, also both sides of one more sheet.
     const more = pageCount % 2 ? [pageCount + 1] : [pageCount + 1, pageCount + 2];
     for (const pages of more.filter(count => count <= MAX_PAGES)) {
@@ -3289,6 +3478,7 @@ function updateRescue(message) {
       btnPages.className = "rescue-action";
       btnPages.textContent = pages === 2 ? "改用双面 2 页" : `加到 ${pages} 页` + (pages % 2 ? "" : `（${pages / 2} 张正反）`);
       btnPages.onclick = () => {
+        setAutoPages(false);
         setPages(pages);
         autoFit();
         scalePreview();
@@ -3374,8 +3564,14 @@ function updateRescue(message) {
 })();
 
 if (openFresh) openExample(drafts.includes(source.value) ? drafts.indexOf(source.value) : DEFAULT_EXAMPLE);
-else render(false);
-document.fonts.ready.then(measure);
+else {
+  render(false);
+  if (autoPages && overflow()) refitPages(); // The page was closed before the last edit was matched.
+}
+document.fonts.ready.then(() => {
+  measure();
+  if (autoPages && !refitTimer && overflow()) refitPages();
+});
 </script>
 </body>
 </html>
