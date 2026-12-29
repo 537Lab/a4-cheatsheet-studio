@@ -423,47 +423,61 @@ class StudioHardeningTests(unittest.TestCase):
             self.skipTest("node is required to execute studio.html paging checks")
         paging = "function duplex()" + self.html.split("function duplex()")[1].split("function autoFit()")[0]
         runner = r"""
-const blocks = INPUT.map(([kind, h]) => ({h, matches: s => s.split(", ").includes(kind)}));
-const over = [false, false];
-const faces = ["正面", "背面"].map((name, i) => ({
-  name,
+const blocks = INPUT.map(([kind, h]) => ({
+  h, home: null, textContent: "", matches: s => s.split(", ").includes(kind), getClientRects: () => [{height: h}],
+  remove() { if (this.home) this.home.children.splice(this.home.children.indexOf(this), 1); this.home = null; },
+  get nextSibling() { return this.home.children[this.home.children.indexOf(this) + 1] ?? null; }
+}));
+const pageCount = PAGES, over = Array(Math.max(2, pageCount)).fill(false), currentCols = () => "1";
+const faces = over.map((_, i) => ({
+  name: `第 ${i + 1} 页`,
   paper: {classList: {toggle: (_, on) => { over[i] = on; }}},
   area: {clientHeight: 100, clientWidth: 100, getBoundingClientRect: () => ({bottom: 100})},
   sheet: {
-    style: {}, kids: [], scrollWidth: 100,
-    replaceChildren(...kids) { this.kids = kids; },
-    get scrollHeight() { return this.kids.reduce((sum, b) => sum + b.h, 0); },
+    style: {}, children: [], scrollWidth: 100,
+    get firstChild() { return this.children[0] ?? null; },
+    insertBefore(block, next) {
+      block.remove();
+      this.children.splice(next ? this.children.indexOf(next) : this.children.length, 0, block);
+      block.home = this;
+    },
+    replaceChildren() { for (const block of [...this.children]) block.remove(); },
+    get scrollHeight() { return this.children.reduce((sum, b) => sum + b.h, 0); },
     getBoundingClientRect() { return {bottom: this.scrollHeight}; },
     querySelectorAll: () => []
   }
 }));
-const frame = {classList: {contains: () => PAGES === 2}};
 const font = {value: "8.5"}, usage = {classList: {toggle() {}}}, printButton = {};
 const document = {getElementById: () => ({})};
 """.replace("INPUT", json.dumps(blocks)).replace("PAGES", str(pages)) + paging + r"""
 measure();
 process.stdout.write(JSON.stringify({
-  usage: usage.textContent, over, disabled: printButton.disabled, counts: faces.map(f => f.sheet.kids.length)
+  usage: usage.textContent, over, disabled: printButton.disabled, counts: faces.map(f => f.sheet.children.length)
 }));
 """
         proc = subprocess.run([node, "-e", runner], capture_output=True, text=True, check=True)
         return json.loads(proc.stdout)
 
-    def test_two_page_split_and_independent_overflow(self):
+    def test_page_split_and_independent_overflow(self):
+        mark = (".pagebreak", 0)
         cases = (
-            # pages, blocks, blocks per side, status, red frames
+            # pages, blocks, blocks per page, status, red frames
             (1, [("p", 40), ("p", 40)], [2, 0], "1 页 · 已用 80%", [False, False]),
             (1, [("p", 60), ("p", 60)], [2, 0], "已超 1 页，请精简内容", [True, False]),
-            (2, [], [0, 0], "2 页 · 正面 0% / 背面 0%", [False, False]),
-            (2, [("p", 40)] * 3, [2, 1], "2 页 · 正面 80% / 背面 40%", [False, False]),
+            (2, [], [0, 0], "2 页 · 已用 0%", [False, False]),
+            (2, [("p", 40)] * 3, [2, 1], "2 页 · 已用 60%", [False, False]),
             # A heading or a formula lead-in moves over with what follows it.
-            (2, [("p", 80), ("h2", 10), ("p", 40)], [1, 2], "2 页 · 正面 80% / 背面 50%", [False, False]),
-            (2, [("p", 90), ("p", 5), (".display", 20)], [1, 2], "2 页 · 正面 90% / 背面 25%", [False, False]),
-            (2, [("p", 10), (".pagebreak", 0), ("p", 20)], [1, 2], "2 页 · 正面 10% / 背面 20%", [False, False]),
-            (2, [("p", 10), (".pagebreak", 0), ("p", 120)], [1, 2],
-             "2 页 · 正面 10% / 背面 120% · 背面已超页，请精简内容", [False, True]),
-            (2, [("p", 120), (".pagebreak", 0), ("p", 10)], [1, 2],
-             "2 页 · 正面 120% / 背面 10% · 正面已超页，请精简内容", [True, False]),
+            (2, [("p", 80), ("h2", 10), ("p", 40)], [1, 2], "2 页 · 已用 65%", [False, False]),
+            (2, [("p", 90), ("p", 5), (".display", 20)], [1, 2], "2 页 · 已用 58%", [False, False]),
+            (2, [("p", 10), mark, ("p", 20)], [1, 2], "2 页 · 已用 15%", [False, False]),
+            (2, [("p", 10), mark, ("p", 120)], [1, 2], "2 页 · 已用 65% · 第 2 页已超页，请精简内容", [False, True]),
+            (2, [("p", 120), mark, ("p", 10)], [1, 2], "2 页 · 已用 65% · 第 1 页已超页，请精简内容", [True, False]),
+            # Pages fill evenly instead of leaving the last ones empty.
+            (4, [("p", 10)] * 20, [5] * 4, "4 页 · 已用 50%", [False] * 4),
+            (8, [("p", 45)] * 16, [2] * 8, "8 页 · 已用 90%", [False] * 8),
+            # Text after a manual break shares the pages that are left; breaks beyond the last page do nothing.
+            (3, [("p", 30), mark] + [("p", 30)] * 4, [1, 3, 2], "3 页 · 已用 50%", [False] * 3),
+            (2, [("p", 10), mark, ("p", 10), mark, ("p", 10)], [1, 4], "2 页 · 已用 15%", [False, False]),
         )
         for pages, blocks, counts, status, over in cases:
             with self.subTest(pages=pages, blocks=blocks):
@@ -474,23 +488,23 @@ process.stdout.write(JSON.stringify({
                 self.assertEqual(res["disabled"], any(over))
 
     def test_page_and_margin_controls(self):
-        self.assertRegex(self.html, re.compile(
-            r'id="pages".*?aria-pressed="true" value="1">1 页（单面）</button>'
-            r'<button aria-pressed="false" value="2">2 页（双面）</button>', re.S))
+        group = self.html.split('id="pages"')[1].split("</div>")[0]
+        self.assertEqual(re.findall(r'<button aria-pressed="(\w+)" value="(\d)">(\d)</button>', group),
+                         [("true" if n == 1 else "false", str(n), str(n)) for n in range(1, 9)])
         self.assertRegex(self.html, r'<button id="fit"[^>]*>自动铺满</button>')
         self.assertIn('<option value="7">标准 7mm</option><option value="5">较窄 5mm</option><option value="4">紧凑 4mm</option>', self.html)
         self.assertIn("padding: var(--pad, 7mm);", self.html)
         save = self.html.split("function saveState()")[1].split("function loadState()")[0]
-        self.assertIn('pages: duplex() ? "2" : "1"', save)
+        self.assertIn("pages: String(pageCount)", save)
         self.assertIn("pad: pad.value", save)
         # Older saves have neither field and keep the defaults in the markup.
         load = self.html.split("function loadState()")[1].split("function duplex()")[0]
-        self.assertIn('if (["1", "2"].includes(saved.pages)) setPages(saved.pages);', load)
+        self.assertIn("setPages(saved.pages);", load)
         self.assertIn('if (["1", "2", "3", "4", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));', load)
         solver = self.html.split("function autoFit()")[1].split("function render(")[0]
         self.assertLess(solver.index("paginate();"), solver.index("if (overflow())"))
         rules = self.html.split("@media print")[1].split("</style>")[0]
-        self.assertIn(".duplex #paper { break-after: page; }", rules)
+        self.assertIn(".paper-face:has(+ .paper-face:not([hidden])) { break-after: page; }", rules)
 
     def test_file_drop_shares_the_guarded_import(self):
         self.assertIn("source.ondrop = importFile.onchange = async event => {", self.html)

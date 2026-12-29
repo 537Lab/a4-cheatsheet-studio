@@ -55,6 +55,7 @@ select:hover { background-color: var(--well-deep); }
 #tune { width: 328px; padding: 10px 16px; }
 .setting { justify-content: space-between; min-height: 42px; color: var(--muted); }
 .setting select { width: 150px; color: var(--text); }
+.setting-note { margin: -4px 0 6px; color: var(--muted); font-size: 12px; text-align: right; }
 
 input[type=range] { appearance: none; -webkit-appearance: none; height: 18px; margin: 0; background: transparent; cursor: pointer; }
 input[type=range]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--edge-strong); }
@@ -135,11 +136,9 @@ textarea.dragging { background: #eef4ef; box-shadow: inset 0 0 0 2px var(--green
 #empty-paste:hover { background: #d9e7df; }
 #frame { margin: 0 auto; counter-reset: chapter; }
 #papers { width: 210mm; transform-origin: top left; }
-#paper-back, #paper { width: 210mm; height: 297mm; padding: 7mm; padding: var(--pad, 7mm); background: white; }
-#paper-back { display: none; }
-.duplex #paper-back { display: block; }
+.paper-face, #paper-back, #paper { width: 210mm; height: 297mm; padding: 7mm; padding: var(--pad, 7mm); background: white; }
 .landscape #papers { width: 297mm; }
-.landscape #paper, .landscape #paper-back { width: 297mm; height: 210mm; }
+.landscape .paper-face, .landscape #paper, .landscape #paper-back { width: 297mm; height: 210mm; }
 .area { height: 100%; }
 .pagebreak { display: none; }
 .sheet {
@@ -254,9 +253,11 @@ math[display=block] { margin: .35em auto; }
   .preview { display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 40%, #eeeae1, var(--desk) 75%); }
   .stage { display: flex; flex: 1; min-height: 0; }
   .canvas { flex: 1; min-width: 0; overflow: auto; padding: 4px 24px 40px; }
-  #paper, #paper-back { box-shadow: 0 1px 2px rgba(28,25,20,.06), 0 12px 32px rgba(28,25,20,.10), 0 0 0 1px rgba(28,25,20,.06); }
-  #paper-back { margin-top: 8mm; }
-  #paper-back.over, #paper.over { outline: 2px solid var(--red); }
+  .paper-face { position: relative; box-shadow: 0 1px 2px rgba(28,25,20,.06), 0 12px 32px rgba(28,25,20,.10), 0 0 0 1px rgba(28,25,20,.06); }
+  .paper-face + .paper-face { margin-top: 13mm; }
+  /* The page number sits in the gap below each sheet, never on the paper. */
+  .duplex .paper-face::after { content: "第 " attr(data-page) " / " var(--page-count) " 页"; position: absolute; top: 100%; left: 0; right: 0; padding-top: 3mm; color: var(--muted); font-size: 17px; line-height: 1.2; text-align: center; }
+  .paper-face.over, #paper.over { outline: 2px solid var(--red); }
   .sheet h2 { cursor: pointer; }
   .sheet h2:hover { text-decoration: underline dotted; }
   code.raw.flash { outline: 2px solid #b9842d; background: #f7ecd3; border-radius: 2px; }
@@ -284,10 +285,10 @@ math[display=block] { margin: .35em auto; }
   .workspace, .preview, .stage, .canvas { display: block; margin: 0; padding: 0; overflow: visible; }
   #frame { width: auto !important; height: auto !important; margin: 0; }
   #papers { transform: none !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
-  /* 297mm can round past the page edge, and the forced break would then add a third page. */
-  .duplex #paper, .duplex #paper-back { height: 296.8mm; }
-  .landscape #paper, .landscape #paper-back { height: 209.8mm; }
-  .duplex #paper { break-after: page; }
+  /* 297mm can round past the page edge, and the forced break would then add an empty page. */
+  .duplex .paper-face, .duplex #paper, .duplex #paper-back { height: 296.8mm; }
+  .landscape .paper-face, .landscape #paper, .landscape #paper-back { height: 209.8mm; }
+  .paper-face:has(+ .paper-face:not([hidden])) { break-after: page; }
 }
 </style>
 <style id="page-orientation">@page { size: A4 portrait; margin: 0; }</style>
@@ -325,8 +326,9 @@ math[display=block] { margin: .35em auto; }
           <button aria-pressed="true" value="portrait">竖版</button><button aria-pressed="false" value="landscape">横版</button>
         </div></div>
         <div class="setting"><span>页数</span><div class="group" id="pages" role="group" aria-label="页数">
-          <button aria-pressed="true" value="1">1 页（单面）</button><button aria-pressed="false" value="2">2 页（双面）</button>
+          <button aria-pressed="true" value="1">1</button><button aria-pressed="false" value="2">2</button><button aria-pressed="false" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button><button aria-pressed="false" value="7">7</button><button aria-pressed="false" value="8">8</button>
         </div></div>
+        <div class="setting-note" id="pages-note"></div>
         <div class="setting"><span>栏数</span><div class="group" id="columns" role="group" aria-label="栏数">
           <button aria-pressed="false" value="2">2</button><button aria-pressed="true" value="3">3</button><button aria-pressed="false" value="4">4</button><button aria-pressed="false" value="5">5</button><button aria-pressed="false" value="6">6</button>
         </div></div>
@@ -370,7 +372,7 @@ math[display=block] { margin: .35em auto; }
 ## 第一章
 - 要点，公式写成 $x^2$
 易错：别漏前提条件"></textarea>
-    <details class="hint"><summary>写法速览 · 内容自动保存在本机</summary><p>直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 翻到背面。支持拖入 .md / .txt。刷新不丢失，建议定期「导出」备份。</p></details>
+    <details class="hint"><summary>写法速览 · 内容自动保存在本机</summary><p>直接粘贴 DeepSeek / ChatGPT / Kimi / 豆包回复会自动清理格式。用 # 分节，$…$ 或 \(…\) 写公式，<code>==重点==</code> 画荧光笔，<code>易错：</code> 或 <code>&gt; </code> 自动成提示框，<code>---</code> 画分隔线，单独一行 <code>===</code> 换到下一页。支持拖入 .md / .txt。刷新不丢失，建议定期「导出」备份。</p></details>
   </aside>
   <div class="preview">
     <div class="note">
@@ -381,8 +383,8 @@ math[display=block] { margin: .35em auto; }
     <div class="stage">
       <div class="canvas">
         <div id="frame" class="theme-color"><main id="papers">
-          <div id="paper"><div class="area"><div class="sheet"></div></div></div>
-          <div id="paper-back"><div class="area"><div class="sheet"></div></div></div>
+          <div id="paper" class="paper-face" data-page="1"><div class="area"><div class="sheet"></div></div></div>
+          <div id="paper-back" class="paper-face" data-page="2" hidden><div class="area"><div class="sheet"></div></div></div>
         </main></div>
       </div>
       <div id="empty" class="empty" hidden><div class="empty-card">
@@ -405,7 +407,7 @@ math[display=block] { margin: .35em auto; }
 </div>
 <script>
 "use strict";
-// The built-in examples. Each fills a whole page: 0, 2 and 3 in the standard layout, 1 (DENSE_EXAMPLE) in the dense one.
+// The built-in examples. Each fills the density and pages given for it in EXAMPLE_LAYOUTS.
 const drafts = [
 String.raw`# 概率统计与微积分 · 公式速查
 ## 事件与条件概率
@@ -597,7 +599,7 @@ $$\iint_D f\,dA=\int_\alpha^\beta\int_0^{R(\theta)}f\,r\,dr\,d\theta$$
 | $r_1\ne r_2$ | $C_1e^{r_1x}+C_2e^{r_2x}$ |
 | 二重根 $r$ | $(C_1+C_2x)e^{rx}$ |
 | $a\pm bi$ | $e^{ax}(C_1\cos bx+C_2\sin bx)$ |`,
-String.raw`# 理科全科 · 高密速查
+String.raw`# 理科全科 · 正反极密速查
 ## 事件代数、计数与逆概率
 先确定等可能基本结果。$n$ 个不同球依次有放回抽 $r$ 次共 $n^r$ 种，无放回共 $n!/(n-r)!$ 种，忽略次序再除 $r!$ 得 $C_n^r$。相同球进 $k$ 个有标号盒，允许空盒有 $C_{n+k-1}^{k-1}$ 种，每盒至少一球有 $C_{n-1}^{k-1}$ 种（$n\ge k$）。独立随机投球时各占用向量通常不等可能。
 $P(A\cup B)=P(A)+P(B)-P(AB)$，三事件相加减两两交再加三者交。至少一次用补集，恰有一次可分成互斥路径。若 $P(B)>0$，则 $P(A|B)=P(AB)/P(B)$。连乘时每一项都以此前全部事件为条件。
@@ -894,7 +896,318 @@ Dijkstra 以最小有效距离出堆时定点，重复入堆实现跳过过期�
 ==先划分数据，再在每个训练折内拟合预处理==。标准化用训练均值与标准差，验证集用于选超参数和阈值，测试集留到最后。同一对象的重复测量按对象分组切分，时序预测按时间向前验证。训练误差低而验证误差高提示高方差，可加强正则或增加样本。两者均高先查欠拟合和优化是否收敛。
 主成分分析先对训练矩阵各列中心化得 $X_c$，样本协方差 $C=X_c^TX_c/(n-1)$。按特征值降序取前 $k$ 个单位正交特征向量组成 $V_k$，低维坐标为 $X_cV_k$，重建为 $X_cV_kV_k^T$ 再加均值。累计解释方差比为前 $k$ 个特征值之和除全部特征值之和。不同量纲且不希望大尺度特征主导时先标准化。主成分方向的符号可整体反转，不改变投影与重建。
 易错：类别极不均衡时全判多数类也能有高准确率。若正例仅占百分之一，全判负准确率为百分之九十九，但正类召回率为零。
-`,
+
+## 复变函数、解析性与共轭调和
+复数 $z=x+iy=re^{i\theta}$，$r=\sqrt{x^2+y^2}$，主辐角 $-\pi<\arg z\le\pi$。欧拉公式 $e^{i\theta}=\cos\theta+i\sin\theta$，故 $\cos z=(e^{iz}+e^{-iz})/2$，$\sin z=(e^{iz}-e^{-iz})/(2i)$。$\text{Ln}\,z=\ln|z|+i(\arg z+2k\pi)$，幂 $z^\alpha=e^{\alpha\text{Ln}\,z}$。棣莫弗定理 $z^n=r^n(\cos n\theta+i\sin n\theta)$，$n$ 次根等分圆周。
+令 $f(z)=u+iv$。$z_0$ 可导必要条件是 C-R 方程 $u_x=v_y,u_y=-v_x$；若 $u,v$ 在 $z_0$ 可微（或偏导连续）且满足 C-R，则可导且 $f'=u_x+iv_x$。极坐标形式 $u_r=v_\theta/r,v_r=-u_\theta/r$。区域内处处可导称解析，此时 $u,v$ 均调和（$u_{xx}+u_{yy}=0$）。
+已知 $u$ 求共轭调和 $v$：由 $v_y=u_x$ 偏积分得 $v=\int u_x\,dy+g(x)$，再代 $v_x=-u_y$ 定 $g'(x)$，加实常数。==常数模长或纯实值的解析函数必为常数==。保角映射要求解析且 $f'(z_0)\ne0$，转角 $\arg f'(z_0)$，伸缩率 $|f'(z_0)|$。分式线性 $w=(az+b)/(cz+d)$（$ad-bc\ne0$）保圆周与对称点，由三组对应点定；$w=z+1/z$ 把单位圆压成 $x\in[-2,2]$。
+易错：单点满足 C-R 不保证解析，如 $|z|^2$ 仅在 $0$ 可导而处处不解析。最大模原理要求区域有界。
+
+## 柯西积分、劳朗级数与留数定理
+$f$ 在单连通域解析则 $\oint_C f(z)dz=0$。复连通域正向为外逆内顺。柯西积分公式：
+$$f^{(n)}(z_0)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-z_0)^{n+1}}dz.$$
+由 $|\int_C f\,dz|\le ML$ 推刘维尔定理：有界整函数必为常数。泰勒收敛半径为到最近奇点距离。环域 $R_1<|z-z_0|<R_2$ 内有唯一劳朗展开 $\sum_{n=-\infty}^\infty c_n(z-z_0)^n$，留数 $\text{Res}(f,z_0)=c_{-1}$。
+
+|奇点|负幂特征|留数速算|
+|---|---|---|
+|可去|无负幂|$\text{Res}=0$|
+|$m$ 级极点|止于 $-m$ 次|$\frac{1}{(m-1)!}\lim_{z\to z_0}[(z-z_0)^m f]^{(m-1)}$|
+|本性|无穷负幂|展劳朗读 $c_{-1}$|
+
+一阶极点 $f=P/Q$（$P(z_0)\ne0,Q(z_0)=0,Q'(z_0)\ne0$）时，==$\text{Res}=P(z_0)/Q'(z_0)$==。留数定理 $\oint_C f\,dz=2\pi i\sum\text{Res}(f,z_k)$；无穷远留数 $-\text{Res}(f(1/t)/t^2,0)$，全平面留数和为零。实有理反常积分（分母高 $\ge2$ 次且无实轴奇点）等于上半平面留数和乘 $2\pi i$；含 $e^{iax}$（$a>0$）高 $\ge1$ 次用约当引理；三角积分令 $z=e^{i\theta},d\theta=dz/(iz)$。
+易错：用分式求导前先查零点是否抵消降阶。无穷远留数别漏负号与 $1/t^2$。
+
+## 傅里叶级数、变换与卷积性质
+周期 $T$（$\omega_0=2\pi/T$）信号满足狄利克雷条件时，指数级数 $f(t)=\sum_{n=-\infty}^\infty c_n e^{in\omega_0 t}$，$c_n=\frac{1}{T}\int_T f(t)e^{-in\omega_0 t}dt$。偶函数无正弦，奇函数无余弦与直流；==半波奇对称仅含奇次谐波==。间断点收敛于左右极限均值。
+变换 $F(\omega)=\int_{-\infty}^\infty f(t)e^{-i\omega t}dt$，逆变换 $f(t)=\frac{1}{2\pi}\int_{-\infty}^\infty F(\omega)e^{i\omega t}d\omega$。
+
+|时域 $f(t)$|频域 $F(\omega)$|限制|
+|---|---|---|
+|$\delta(t)$|$1$|冲激平坦|
+|$1$|$2\pi\delta(\omega)$|直流谱线|
+|$e^{-at}u(t)$|$1/(a+i\omega)$|$\text{Re}(a)>0$|
+|$\text{rect}(t/\tau)$|$\tau\,\text{Sa}(\omega\tau/2)$|$\sin x/x$|
+|$e^{-a|t|}$|$2a/(a^2+\omega^2)$|$a>0$|
+
+性质：时移 $e^{-i\omega t_0}F$；频移 $F(\omega-\omega_0)$；尺度 $\frac{1}{|a|}F(\omega/a)$；微分 $(i\omega)^n F$；对偶 $F(t)\leftrightarrow 2\pi f(-\omega)$。卷积 $f*g\leftrightarrow FG$，乘积 $fg\leftrightarrow \frac{1}{2\pi}F*G$。帕塞瓦尔 $\int|f|^2dt=\frac{1}{2\pi}\int|F|^2d\omega$。周期变换为 $2\pi\sum c_n\delta(\omega-n\omega_0)$。
+易错：用 $\omega$ 时逆变换、频域卷积与直流变换别漏 $2\pi$。留意 $\text{sinc}$ 是否含 $\pi$。
+
+## 拉普拉斯变换、收敛域与系统函数
+双边 $F(s)=\int_{-\infty}^\infty f(t)e^{-st}dt$，单边自 $0^-$ 积分吸收初值。ROC 为不含极点的竖带：==右边信号在最右极点右侧==，左边在最左极点左侧，有限长绝对可积为全平面。
+常用单边对：$u(t)\leftrightarrow 1/s$；$e^{-at}u(t)\leftrightarrow 1/(s+a)$；$t^ne^{-at}u(t)\leftrightarrow n!/(s+a)^{n+1}$；$\sin(\omega t)u(t)\leftrightarrow \omega/(s^2+\omega^2)$；$\cos(\omega t)u(t)\leftrightarrow s/(s^2+\omega^2)$。微分性质：
+$$f'\leftrightarrow sF-f(0^-),\quad f''\leftrightarrow s^2F-sf(0^-)-f'(0^-).$$
+初值 $f(0^+)=\lim_{s\to\infty}sF(s)$（须真分式）；终值 $f(\infty)=\lim_{s\to0}sF(s)$，==要求 $sF(s)$ 极点均严格在左半平面==。
+系统函数 $H(s)=Y(s)/X(s)$。因果即 ROC 在最右极点右侧；BIBO 稳定即 ROC 含虚轴。因果且稳定等价于全部极点 $\text{Re}(p_k)<0$。逆变换做部分分式展开，重极点 $(s+a)^{-k}$ 配齐 $1$ 至 $k$ 次项。
+易错：虚轴有单极点或右半平面有极点时禁套终值定理。假分式先长除分离 $\delta(t)$ 项。
+
+## Z变换、零极点与离散系统
+双边 $X(z)=\sum_{n=-\infty}^\infty x[n]z^{-n}$，单边从 $n=0$ 起。ROC 为不含极点的圆环：右边 $|z|>R_+$，左边 $|z|<R_-$；单位圆 $|z|=1$ 处即 DTFT。
+常用对：$\delta[n]\leftrightarrow 1$；$u[n]\leftrightarrow \frac{z}{z-1}$；$a^nu[n]\leftrightarrow \frac{z}{z-a}$（$|z|>|a|$）；$na^nu[n]\leftrightarrow \frac{az}{(z-a)^2}$；$r^n\cos(\omega_0n)u[n]\leftrightarrow \frac{z^2-rz\cos\omega_0}{z^2-2rz\cos\omega_0+r^2}$。单边移位：
+$$x[n-1]\leftrightarrow z^{-1}X+x[-1],\quad x[n-2]\leftrightarrow z^{-2}X+z^{-1}x[-1]+x[-2].$$
+初值 $x[0]=\lim_{z\to\infty}X(z)$（因果）；终值 $x[\infty]=\lim_{z\to1}(1-z^{-1})X(z)$，前提极点均在单位圆内。==因果等价 ROC 含 $\infty$，稳定等价 ROC 含单位圆==；因果且稳定等价于 $|p_k|<1$。逆变换对 $X(z)/z$ 做部分分式展开再乘 $z$，按 ROC 选 $a^nu[n]$ 或 $-a^nu[-n-1]$。单位圆上到零点距之积除到极点距之积为幅频。
+易错：展开前忘除 $z$ 会移位错一拍。$z/(z-0.5)$ 在 $|z|>0.5$ 与 $|z|<0.5$ 对应不同序列。
+
+## 抽样定理、频谱混叠与数字滤波
+带限信号（$|\omega|>\omega_m$ 时 $X=0$）以周期 $T_s$（$\omega_s=2\pi f_s$）理想抽样得 $X_s(\omega)=\frac{1}{T_s}\sum_k X(\omega-k\omega_s)$。无混叠判据：==$f_s>2f_m$==。不满足时高频折返，视在频率为 $|f_0-kf_s|$ 落入 $0$ 至 $f_s/2$。理想恢复低通增益 $T_s$、截止介于 $\omega_m$ 与 $\omega_s-\omega_m$；零阶保持引入 $\text{Sa}(\omega T_s/2)$ 滚降与 $T_s/2$ 时延。
+$N$ 点 DFT 在 [$0$, $2\pi$) 等距采样，分辨率 $\Delta f=f_s/N=1/(NT_s)$；补零仅加密网格，不增真实分辨。FFT 降算至 $O(N\log_2 N)$。==线性卷积须补零至 $N\ge L_1+L_2-1$ 再做圆周卷积==。
+
+|结构|极点特征|相位与稳定性|
+|---|---|---|
+|FIR|仅在原点|可线性相位，必稳定|
+|IIR|有非零极点|非线性，需查 $|p|<1$|
+
+脉冲响应不变法易混叠（适低通）；双线性变换 $s=\frac{2}{T_s}\frac{1-z^{-1}}{1+z^{-1}}$ 无混叠、保稳，但畸变 $\Omega=\frac{2}{T_s}\tan(\omega/2)$，须预畸变截止频率。
+易错：混叠不可靠后续数字滤波恢复；补零不能缩短主瓣宽度。
+
+## 基尔霍夫定律、戴维南与最大功率
+集中参数电路忽略辐射与滞后。基尔霍夫电流定律（KCL）任一节点电流代数和为零 $\sum i=0$；电压定律（KVL）任一回路电压代数和为零 $\sum u=0$。采用关联参考方向时电阻 $u=Ri$，电容 $i=C\,du/dt$，电感 $u=L\,di/dt$，功率 $p=ui>0$ 为吸收功率。节点电压法以参考节点为基准列 KCL，遇无伴电压源用超节点或增设源电流变量；网孔电流法仅适用于平面电路。
+线性电路满足叠加定理：独立源逐个单独作用，其余电压源短路、电流源开路，受控源始终保留原位。==功率为二次量，不可直接叠加==。戴维南定理将任意含源线性一端口等效为 $U_{oc}$ 串联 $R_{eq}$；诺顿等效为 $I_{sc}$ 并联 $R_{eq}$，两者满足 $U_{oc}=I_{sc}R_{eq}$。求 $R_{eq}$ 有三法：无受控源时独立源置零算入端电阻；含受控源时用 $U_{oc}/I_{sc}$ 或加压求流法 $U_t/I_t$。
+最大功率传输定理：纯电阻负载接线性含源网络时，==当 $R_L=R_{eq}$ 取得最大功率 $P_{\max}=U_{oc}^2/(4R_{eq})$==，此时内部损耗与负载相等，效率仅百分之五十。互易定理仅适无受控源、无非互易元件的线性电阻网络。特勒根定理表明任意拓扑相同的两电路 $\sum u_k i'_k=0$。
+易错：算戴维南等效电阻时错把受控源置零。独立源置零是电压源短路、电流源开路，两者绝不可颠倒。求含受控源电阻时若 $U_{oc}=0$ 且 $I_{sc}=0$，只能用外加测试源法。
+
+## 正弦稳态、相量分析与交流功率
+正弦 $u=U_m\cos(\omega t+\psi)$ 有效值 $U=U_m/\sqrt2$，相量 $\bar U=U\angle\psi$（$j=\sqrt{-1}$）。微分乘 $j\omega$，积分除 $j\omega$。阻抗 $Z_L=j\omega L$（压超流 $90^\circ$），$Z_C=-j/(\omega C)$（流超压 $90^\circ$）；导纳 $Y=1/Z$，并联相加。复功率 $\bar S=\bar U\bar I^*=P+jQ$（$\varphi=\psi_u-\psi_i$）。
+
+|功率|算式|含义|
+|---|---|---|
+|有功 $P$|$UI\cos\varphi$|W，平均消耗|
+|无功 $Q$|$UI\sin\varphi$|var，感正容负|
+|视在 $S$|$UI=\sqrt{P^2+Q^2}$|VA，容量上限|
+
+功率因数 $\cos\varphi=P/S$，并联电容 $C=P(\tan\varphi_1-\tan\varphi_2)/(\omega U^2)$ 仅降线流不改负载电流。==共轭匹配 $Z_L=Z_{eq}^*$ 取最大功率 $U_{oc}^2/(4R_{eq})$==。对称三相：Y 形 $U_L=\sqrt3 U_P$（超前 $30^\circ$）、$I_L=I_P$；$\Delta$ 形 $U_L=U_P$、$I_L=\sqrt3 I_P$（滞后 $30^\circ$）；总有功 $P=\sqrt3 U_L I_L\cos\varphi$（相角）。理想变压器折算 $Z'_L=(N_1/N_2)^2 Z_L$。
+易错：异频正弦不能同图相加相量；算复功率别漏电流共轭。
+
+## 一二阶暂态、三要素与谐振电路
+换路定则：有限电流充电时电容电压连续 $u_C(0^+)=u_C(0^-)$，有限电压激励时电感电流连续 $i_L(0^+)=i_L(0^-)$。一阶 RC 或 RL 电路在直流激励下适用三要素公式：
+$$f(t)=f(\infty)+[f(0^+)-f(\infty)]e^{-t/\tau},\quad t\ge0.$$
+其中 RC 时间常数 $\tau=R_{eq}C$，RL 为 $\tau=L/R_{eq}$，$R_{eq}$ 是从储能元件两端看入且独立源置零的等效电阻。零输入响应由初值衰减，零状态响应由激励建立，全响应等于二者之和；$t=5\tau$ 时暂态衰减超过百分之九十九。
+二阶串联 RLC 特征方程 $s^2+(R/L)s+1/(LC)=0$，定义衰减系数 $\alpha=R/(2L)$ 与谐振角频率 $\omega_0=1/\sqrt{LC}$。$\alpha>\omega_0$ 过阻尼（两不等负实根，无振荡）；$\alpha=\omega_0$ 临界阻尼（重负实根，最快无超调）；$\alpha<\omega_0$ 欠阻尼（共轭复根，衰减振荡，角频率 $\omega_d=\sqrt{\omega_0^2-\alpha^2}$）。并联 RLC 时 $\alpha=1/(2RC)$。
+RLC 串联谐振条件 $\omega_0 L=1/(\omega_0 C)$，即 $\omega_0=1/\sqrt{LC}$，此时总阻抗纯阻且最小 $Z=R$，电流达最大且与电压同相。品质因数 $Q=\omega_0 L/R=1/(\omega_0 CR)=\frac{1}{R}\sqrt{L/C}$，==谐振时电容电感电压为电源 $Q$ 倍==。通频带 $BW=\omega_0/Q=R/L$。并联谐振阻抗纯阻且最大（理想导纳零），电容电感支路电流为总电流 $Q$ 倍。
+易错：三要素中的 $f(0^+)$ 若是非状态变量（如电阻电压或电感电压），必须根据 $0^+$ 等效电路现算，不能直接套 $0^-$ 值。含冲激源激励时电容电压或电感电流会发生跳变。
+
+## 反馈控制、稳态误差与劳斯判据
+闭环 $T(s)=G/(1+GH)$，开环 $L=GH$。梅森公式 $T=\frac{1}{\Delta}\sum P_k\Delta_k$，$\Delta=1-\sum L_i+\sum L_iL_j-\dots$。二阶标准欠阻尼（$0<\zeta<1$）：$t_p=\pi/(\omega_n\sqrt{1-\zeta^2})$，$\sigma\%=e^{-\pi\zeta/\sqrt{1-\zeta^2}}\times100\%$，2% 调整时间 $t_s\approx4/(\zeta\omega_n)$（5% 取 $3/(\zeta\omega_n)$）。
+劳斯判据：系数须全同号无缺项。==首列全正稳定，变号次数等于右半极点数==。首项零其余非零代 $\epsilon\to0^+$；全行零由上行建辅助多项式求导替代。单位反馈（前提闭环稳定）按开环积分个数 $v$ 查稳态误差：
+
+|型别|阶跃|斜坡|抛物线|
+|---|---|---|---|
+|$0$ 型|$1/(1+K_p)$|$\infty$|$\infty$|
+|$1$ 型|$0$|$1/K_v$|$\infty$|
+|$2$ 型|$0$|$0$|$1/K_a$|
+
+$K_p=\lim_{s\to0}L$，$K_v=\lim_{s\to0}sL$，$K_a=\lim_{s\to0}s^2L$。非单位反馈须先求误差传函再套终值定理。
+易错：未验闭环稳定就套误差表会出错；梅森公式易漏两两不接触回路。
+
+## 根轨迹规则、频域特性与伯德图
+根轨迹是 $1+K^*GH=0$ 随 $0\le K^*<\infty$ 变化的闭环极点轨迹。相角 $\sum\angle(s-z_i)-\sum\angle(s-p_j)=(2k+1)\pi$，幅值 $K^*=\prod|s-p_j|/\prod|s-z_i|$。分支数等于极点数 $n$，起极点终零点及 $n-m$ 条渐近线；==实轴右侧零极点总数为奇属根轨迹==；渐近线倾角 $(2k+1)\pi/(n-m)$，交点 $(\sum p_j-\sum z_i)/(n-m)$；分离点解 $\sum\frac{1}{s-p_j}=\sum\frac{1}{s-z_i}$；虚轴交点代 $s=j\omega$ 或劳斯全零行。
+伯德图纵轴 $L=20\lg|L(j\omega)|$（dB）与相角 $\phi$。积分斜率 $-20$ dB/dec；惯性拐点 $1/T$ 后变 $-20$；二阶拐点 $\omega_n$ 后变 $-40$。奈奎斯特判据 $Z=P-N$（$N$ 为逆时针绕 $(-1,j0)$ 圈数）。最小相位稳定裕度：$|L(j\omega_c)|=1$ 处==相位裕度 $\gamma=180^\circ+\phi(\omega_c)>0$==；$\phi(\omega_g)=-180^\circ$ 处幅值裕度 $-20\lg|L(j\omega_g)|>0$。
+易错：超前校正升相角裕度，滞后压高频升稳态；分离点务必验实轴奇偶规则。
+
+## 状态空间、能控能观与极点配置
+线性定常连续系统 $\dot x=Ax+Bu,y=Cx+Du$（$x$ 为 $n$ 维状态向量）。状态转移矩阵 $\Phi(t)=e^{At}=L^{-1}[(sI-A)^{-1}]$，满足 $\Phi(0)=I$、$\Phi(t_1+t_2)=\Phi(t_1)\Phi(t_2)$、$\dot\Phi=A\Phi$。响应公式：
+$$x(t)=e^{At}x(0)+\int_0^t e^{A(t-\tau)}Bu(\tau)d\tau.$$
+系统传递函数矩阵 $G(s)=C(sI-A)^{-1}B+D$，特征多项式 $\det(sI-A)=0$；注意非最小实现时存在零极点对消，内部稳定要求 $A$ 的全部特征值实部严格为负。
+状态能控判据：能控性矩阵 $Q_c=[B,AB,A^2B,\dots,A^{n-1}B]$，==系统完全能控等价于 $\text{rank}(Q_c)=n$==。状态能观判据：能观性矩阵 $Q_o=[C;CA;\dots;CA^{n-1}]$，完全能观等价于 $\text{rank}(Q_o)=n$。约当标准型下无重特征值时（对角型），能控要求 $B$ 无全零行，能观要求 $C$ 无全零列。若系统完全能控且无零极点对消，则最小实现维数等于 $n$；卡尔曼对偶性指 $(A,B)$ 能控等价于 $(A^T,B^T)$ 能观。
+状态反馈 $u=-Kx+v$ 闭环矩阵为 $A-BK$。==能任意配置全部 $n$ 个闭环极点充要条件为 $(A,B)$ 完全能控==。单输入系统可用阿克曼公式 $K=[0,\dots,0,1]Q_c^{-1}\alpha_d(A)$（$\alpha_d$ 为期望特征多项式）。全维状态观测器 $\dot{\hat x}=A\hat x+Bu+L(y-C\hat x)$ 误差矩阵为 $A-LC$，极点可任意配置充要条件为 $(A,C)$ 完全能观。分离原理允许反馈阵 $K$ 与观测器增益 $L$ 独立设计。
+易错：状态反馈不改变系统能控性，但可能破坏能观性；输入-输出稳定（BIBO）推不出内部渐近稳定，若不可控或不可观模态不稳定则发散。
+
+## 布尔代数、卡诺图与组合逻辑
+布尔代数满足交换、结合、分配律 $A+BC=(A+B)(A+C)$。核心恒等式：吸收律 $A+AB=A$，$A+\bar AB=A+B$；冗余项 $AB+\bar AC+BC=AB+\bar AC$；德摩根定律 $\overline{A+B}=\bar A\bar B$，$\overline{AB}=\bar A+\bar B$。与非（NAND）和或非（NOR）各构成功能完备集。标准最小项 $m_i$ 是使该项为 $1$ 的唯一变量组合，任意函数可写最小项之和 $\sum m$ 或最大项之积 $\prod M$。
+卡诺图按格雷码排布（相邻仅差一位），$2,3,4$ 变量最常用。画圈化简规则：每圈必须含 $2^k$ 个 $1$（矩形可首尾卷绕）；圈尽可能大以消更多变量，且圈数尽量少；所有 $1$ 必须被覆盖，==无关项 $d$（don't-care）按需圈入或忽略==；圈内须包含至少一个未被别圈覆盖的本质主蕴含项才必要。
+冒险与竞争：门延迟差异导致输入跳变瞬间输出产生毛刺。静态 1 型冒险发生在两相邻 $1$ 圈相切而未交叠时，静态 0 型同理；==添加连接两相邻圈的冗余项可消除静态冒险==。
+
+|常用组合器件|核心功能|扩展方法|
+|---|---|---|
+|译码器 $n$-to-$2^n$|独热译码或实现任意函数|使能端级联扩展位数|
+|多路选择器 MUX|$2^n$ 选 $1$ 数据路由|低位接选择端，高位接数据|
+|全加器 FA|$S=A\oplus B\oplus C_{in}$|串行进位或超前进位 CLA|
+
+超前进位令产生项 $G_i=A_iB_i$，传播项 $P_i=A_i\oplus B_i$，则 $C_{i+1}=G_i+P_iC_i$，展平逻辑可将进位延迟降为常数级。
+易错：卡诺图列顺序务必用 00, 01, 11, 10 而非二进制自然序。函数异或 $A\oplus B$ 在卡诺图呈棋盘格分布，无法直接圈简。
+
+## 触发器、时序电路与状态机化简
+同步时序电路所有触发器共用时钟边沿。常用触发器特征方程决定次态 $Q^*$：
+
+|类型|特征方程 $Q^*$|翻转条件或约束|
+|---|---|---|
+|D 触发器|$D$|直接采样，无禁态|
+|JK 触发器|$J\bar Q+\bar K Q$|$J=K=1$ 翻转|
+|T 触发器|$T\oplus Q$|$T=1$ 翻转|
+|SR 触发器|$S+\bar RQ$|约束 $SR=0$|
+
+JK 触发器可改接为 T（$J=K=T$）或 D（$J=D,K=\bar D$）。时序分析步骤：写出激励方程与输出方程，代入特征方程得次态方程，列出状态转移表/图并判断能否自启动（检查无效状态经若干拍能否回到有效循环）。异步计数器逐级触发但有纹波累积延迟，同步计数器全并时钟速度更快。
+有限状态机分两类：==米利（Mealy）型输出依赖当前状态和当前输入，摩尔（Moore）型输出仅依赖当前状态==。通常同等序列检测下 Mealy 比 Moore 少一个状态，但输入毛刺可能直通输出。状态化简用隐含表或划分法合并等价状态（输出相同且同输入下转移至等价状态），再做二进制或独热（One-Hot）编码。
+最高时钟频率由建立时间 $t_{su}$ 与保持时间 $t_h$ 约束。==建立时间约束 $T_{clk}\ge t_{cq}+t_{comb,\max}+t_{su}-t_{skew}$==（$t_{skew}$ 为接收减发送时钟偏斜）；保持时间约束 $t_{cq,\min}+t_{comb,\min}\ge t_h+t_{skew}$，与时钟周期无关！违背保持时间不能靠降频解决，必须插缓冲延时。
+易错：异步清零/置位端优先级高于时钟边沿，画波形时易漏。算建立时间取最慢路径，算保持时间务必取最快路径。
+
+## 定浮点表示、补码与IEEE754
+$n$ 位二进制补码表示范围 $[-2^{n-1},2^{n-1}-1]$，零编码唯一。真值求负补码为按位取反加一。补码加减统一用加法器：$[X-Y]_补=[X]_补+[-Y]_补$（模 $2^n$ 截断）。溢出判据三法：正正得负或负负得正；双符号位（变形补码）两符号位不等（01 正溢，10 负溢）；单符号位时最高数值位进位 $C_{n-1}$ 与符号位进位 $C_n$ 异或为 $1$。移码偏置通常为 $2^{n-1}$，用于方便浮点阶码大小比较，补码符号位取反即得同偏置移码。
+IEEE 754 浮点格式为 $(-1)^s\times(1.f)\times 2^{E-b}$。==单精度（32位）为 1 符号 + 8 阶码 + 23 尾数，偏置 $b=127$==；双精度（64位）为 1 + 11 + 52，偏置 $b=1023$。按阶码 $E$ 全零、常规、全一区分特殊值：
+
+|阶码 $E$|尾数 $f$|表示含义与数值|
+|---|---|---|
+|$0$|$0$|正负零 $\pm0$|
+|$0$|非 $0$|非规格化数 $(-1)^s\times 0.f\times 2^{1-b}$|
+|$1$ 至 $2^k-2$|任意|规格化数 $(-1)^s\times 1.f\times 2^{E-b}$|
+|全 $1$|$0$ / 非 $0$|$\pm\infty$ / NaN（非数）|
+
+规格化数单精度最小正值 $2^{-126}$，最大约 $3.4\times10^{38}$，渐进下溢靠非规格化数填补 $0$ 到最小规格化数空隙。浮点加减五步：对阶（小阶向大阶看齐，尾数右移防溢出）、尾数加减、规格化（左规减阶，右规加阶）、舍入（默认就近舍入到偶数）、溢出判断（上溢置 $\infty$，下溢变 $0$ 或非规格化）。
+易错：IEEE 754 尾数隐含前导 1，非规格化数指数是 $1-b$ 而非 $-b$。单精度有效十进制位约 7 位，大数加极小数易发生吞噬丢失精度。
+
+## 指令流水线、冒险处理与分支预测
+经典五段流水线：取指 IF、译码 ID、执行 EX、访存 MEM、写回 WB。理想吞吐率 1 条指令/周期（CPI=1），加速比 $S=k$（$k$ 为段数，忽略段间锁存开销与不平衡）。时钟周期受制于最慢流水段延迟 $T_{clk}=\max(t_i)+t_{reg}$。实际每条指令平均周期 $CPI=1+\text{stall}/N$，主频提升不等于性能提升，须看程序总执行时间 $IC\times CPI/f$。
+三大冒险及化解：结构冒险（硬件争用，如单口内存同时取指访存）通过哈佛分离结构或资源复制消除；数据冒险分 RAW（真相关）、WAR（反相关）、WAW（输出相关），==旁路/转发（Forwarding）可消除绝大多数 ALU 到 ALU 的 RAW 停顿==，但 load-use 冒险仍须插入 1 个气泡（或靠编译器指令重排填充）；控制冒险由分支目标与结果滞后引起，常用分支延迟槽、静态预测（向后跳预测跳、向前跳预测不跳）及动态预测缓解。
+动态分支预测：1 位预测器在双层循环末易连续错两次；==2 位饱和计数器（强/弱跳转与不跳转）必须错两次才翻转状态==，循环稳定性大幅提升。结合分支历史寄存器与模式历史表（两级自适应/gshare）可利用全局与局部相关性。分支目标缓冲（BTB）在 IF 阶段直接缓存 PC 对应目标地址，消除目标计算开销。
+乱序执行（Tomasulo）：用保留站与寄存器重命名彻底消除 WAR、WAW 假相关，按数据流就绪乱序发射，靠重排序缓冲（ROB）保证按序提交与精确异常。超标量每周期发射多条指令，受真相关、访存带宽与分支误预测惩罚限制。
+易错：转发不能从未来传回过去，load 指令在 MEM 末才得数据，下一条 EX 立即用必停 1 拍。异常指令之后的乱序完成结果在提交前必须丢弃。
+
+## Cache映射、替换写策略与一致性
+主存地址按位划分为 Tag | Index | Offset（从高到低）。块大小为 $B=2^b$ 字节则偏移占 $b$ 位；总组数为 $S=2^s$ 则组索引占 $s$ 位；剩余高位为标志位 Tag。==Cache 数据容量不含 Tag、有效位及脏位开销==，总存储位数须把这些元数据一并相加。
+
+|映射方式|组数 $S$|地址比较次数与冲突特征|
+|---|---|---|
+|直接映射|块总数 $M$|$1$ 次，易发生抖动冲突|
+|$k$ 路组相联|$M/k$|$k$ 次，折中命中与成本|
+|全相联|$1$|全表并行，仅容量/强制缺失|
+
+平均访存时间 $AMAT=t_{hit}+r_{miss}\times p_{miss}$（$t_{hit}$ 为命中时间，$r_{miss}$ 为缺失率，$p_{miss}$ 为缺失惩罚）。三大缺失（3C）：强制（冷启动）、容量（工作集超容量）、冲突（组相联不足）。替换算法常用 LRU（最近最少用）、FIFO（可能产生反常现象）、随机及伪 LRU；写策略分直写（Write-Through，配写缓冲同步更新下级）与回写（Write-Back，设脏位，替换时才写回）。写缺失配合写分配（多配回写）或非写分配（多配直写）。
+多核 Cache 一致性常用监听式 MSI/MESI 协议（已修改 Modified、独占 Exclusive、共享 Shared、无效 Invalid）。==MESI 靠 E 态区分独占干净块，本地写时可直接升 M 而免发总线作废广播==。总线监听读缺失时若他核持有 M 态，须介入拦截并刷回/转发数据。伪共享指不同核读写同一 Cache 行内不相关的独立变量，引发反复行迁移与性能骤降，可用字节填充对齐缓解。
+易错：直写配写分配反而少见，考题计算 Cache 总容量时务必核清题干是否要求计入 Valid 位、Dirty 位及 Tag 位。
+
+## 存储层次、总线仲裁与中断DMA
+存储金字塔按快小贵到慢大廉排：寄存器、Cache、DRAM 主存、SSD/HDD 辅存。DRAM 靠电容存电荷需定期刷新（集中、分散或异步），==刷新耗时属死时间须从可用带宽扣除==；地址线常分时复用行/列地址，低位交叉编址可多体流水提升带宽。
+总线为分时共享通路，峰值带宽 $=f_{bus}\times W_{data}$。同步总线共用时钟，异步靠全互锁握手。仲裁三法：链式查询（接线定优先级、易单点故障）、计数器定时查询（轮询可变序）、独立请求（每设备专线、最快但线多）。PCIe 改用点对点差分串行包交换。
+
+|I/O 控制方式|CPU 干预|适用场景|
+|---|---|---|
+|程序查询|忙等轮询|极简单低速|
+|中断驱动|每字/字节进 ISR|中低速异步|
+|DMA|仅起止打断 CPU|高速大块传输|
+
+DMA 争用主存三法：停止 CPU、周期窃取（每字偷一访存周期）、交替访问。中断响应须关中断防重入，或按屏蔽字允许高优先级嵌套；向量中断由硬件直给入口地址，免软件逐个查询。
+易错：周期窃取中若 CPU 与 DMA 并发申总线，通常 DMA 优先以防外设缓冲溢出。算有效吞吐须扣除协议头与刷新死时间。
+
+## 关系代数、SQL语法与查询优化
+关系代数五大基本算子：选择 $\sigma_P(R)$（水平筛选行）、投影 $\pi_A(R)$（垂直取列并去重）、并 $\cup$、差 $-$、笛卡尔积 $\times$。衍生算子：交 $R\cap S=R-(R-S)$；自然连接按同名列等值合并并去重复列；==除运算 $R\div S$ 找与 $S$ 中全部元组都配对的 $R$ 投影键==，常用 $\pi_X(R)-\pi_X((\pi_X(R)\times S)-R)$ 表达。外连接保留未匹配行并补 NULL。
+SQL 执行逻辑顺序区别于书写顺序：FROM/JOIN $\to$ WHERE $\to$ GROUP BY $\to$ HAVING $\to$ SELECT $\to$ DISTINCT $\to$ ORDER BY $\to$ LIMIT。WHERE 筛选分组前单行且不可用聚合函数；HAVING 筛选分组后统计结果。三值逻辑中任何与 NULL 的常规比较均得 UNKNOWN，WHERE 仅保留 TRUE，判空必须用 IS NULL。==COUNT(*) 计所有行，COUNT(col) 自动跳过 NULL==。NOT IN 子查询若含任一 NULL 则结果恒为空集，改用 NOT EXISTS 更安全。
+查询优化基于等价代数变换与代价估计：核心启发式是==选择尽早下推、投影尽早下推、先做高选择率连接、避免生成庞大笛卡尔积==。物理连接三大实现：嵌套循环（有索引时效率高）、排序归并（输入有序或需排序时优）、散列连接（无序等值大表最快，仅需 $O(B_R+B_S)$ 近似 I/O）。代价估计常依赖直方图估计选择率，利用多列联合索引遵守最左前缀匹配原则。
+易错：SQL 结果默认保留重复元组（Multiset），与关系代数集合语义不同，需显式写 DISTINCT。相关子查询若未去相关化可能退化为逐行执行。
+
+## 函数依赖、范式分解与保真判据
+设关系模式 $R(U)$ 与函数依赖集 $F$。属性闭包 $X^+$ 用不动点法迭代添加左部已含于结果集的右部直至不变。若 $X^+=U$ 且无真子集闭包为 $U$，则 $X$ 为候选码；==仅现左部或未现的属性必在所有候选码中==，仅现右部必不在。最小依赖集（正则覆盖）$F_c$ 要求右部单属性、无多余依赖、左部无冗余属性。
+范式逐级消解冗余与插删改异常（先求全部候选码区分主属性与非主属性）：
+
+|范式|判据（非平凡 $X\to Y$）|消除异常|
+|---|---|---|
+|1NF|属性原子不可再分|嵌套重复组|
+|2NF|无非主属性部分依赖码|局部冗余|
+|3NF|$X$ 为超码或 $Y$ 为主属性|传递依赖|
+|BCNF|$X$ 必为超码|含主属性冲突|
+
+分解质量看无损连接与保持依赖。==二元分解 $(R_1,R_2)$ 无损充要条件为 $(R_1\cap R_2)\to(R_1-R_2)$ 或 $(R_1\cap R_2)\to(R_2-R_1)$ 属 $F^+$==。多元无损用 Chase 表格法检验能否推出全无下标行。3NF 合成法（由 $F_c$ 按左部分表，缺码则补一码表）兼顾无损与保持依赖；BCNF 分解必无损但可能丢依赖。若某依赖 $A\to B$ 分解后跨表且无原表包含 $AB$，则该依赖未保持。
+易错：求候选码极易遗漏“左右均出现”的组合属性；仅两属性的关系模式必满足 BCNF。
+
+## 事务ACID、并发异常与MVCC锁
+事务四性：A 原子性（Undo 回滚）、C 一致性（总目标）、I 隔离性（锁/MVCC）、D 持久性（Redo 预写）。三大异常：脏读（未提交）、不可重复读（同行改值）、幻读（范围增减行）。
+
+|隔离级|脏读|不可重复读|幻读|
+|---|---|---|---|
+|读未提交|有|有|有|
+|读已提交|无|有|有|
+|可重复读|无|无|大多防（MVCC+间隙锁）|
+|可串行化|无|无|无|
+
+冲突可串行化：对写-读、读-写、写-写冲突跨事务建有向边 $T_i\to T_j$，==前驱图无环即冲突可串行化==。两阶段封锁（2PL）分增长期（只加）与收缩期（只放），保冲突可串行化；严格 2PL 排他锁持至提交/回滚，避级联回滚但仍可能死锁。死锁靠超时、等待图检测或时间戳预防（Wait-Die/Wound-Wait）。
+MVCC 令快照读无锁不阻塞写：行隐含事务 ID 与回滚指针串起 Undo 版本链。ReadView 记活跃列表与水位，已提交且非活跃版本可见，否则回溯旧版。==当前读（如 FOR UPDATE 及增删改）必读最新提交版并加锁==。
+易错：严格 2PL 仍会死锁；可串行化不要求等价于提交时间先后序。
+
+## B+树索引、ARIES日志与故障恢复
+B+ 树是磁盘友好的多路平衡搜索树，所有记录指针（或行数据）均存叶节点且叶节点构成有序双向链表，范围扫描仅需沿叶链顺序读取。设阶数 $m$（或每页扇出），非根内部节点至少含 $\lceil m/2\rceil$ 个孩子、至多 $m$ 个孩子，树高仅 $O(\log_B N)$（千万行通常 3–4 层）。聚簇索引叶节点直存数据行，二级索引叶存主键值，回表查询需多走一次聚簇索引；覆盖索引免回表。
+预写日志（WAL）铁律：==修改数据页落盘前，对应日志记录必须先持久化到磁盘==（pageLSN 不大于已刷盘 flushedLSN）。常用 Steal（允许未提交脏页刷盘，需 Undo）配 No-Force（提交时不必刷数据页，仅刷日志，需 Redo）。检查点（Checkpoint）记录活跃事务与脏页表，缩短崩溃恢复扫描范围。
+ARIES 崩溃恢复严格分三阶段：
+1. Analysis（分析）：从最近检查点正向扫日志，重建崩溃瞬间的活跃事务表（ATT）与脏页表（DPT），确定重做起点 RecLSN；
+2. Redo（重做）：==从 DPT 最小 RecLSN 起正向重放所有已写日志（含已回滚事务，重现历史）==，仅当页 pageLSN < log.LSN 时执行；
+3. Undo（回滚）：反向扫描未提交活跃事务的日志，逐条撤销并写入补偿日志记录（CLR），保证恢复过程再次崩溃仍具幂等性。
+易错：B 树非叶节点也存数据导致扇出小、树更高，范围查询需中序回溯。Redo 必须重做所有修改（包括待回滚事务）后再 Undo，否则可能破坏已提交与未提交交错页的物理一致。
+
+## 词法正则、FIRST与LL/LR分析
+词法分析将字符流转为 Token 流，流程为正则表达式 $\to$ Thompson 构造 NFA $\to$ 子集构造 DFA $\to$ Hopcroft 最小化 DFA（合并等价状态）。DFA 运行无回溯、时间线性，遵循最长匹配与规则优先原则。语法分析分自顶向下（LL）与自底向上（LR）。
+自顶向下需先消除左递归（如 $A\to A\alpha|\beta$ 改 $A\to\beta A',A'\to\alpha A'|\epsilon$）与提取左公因子。核心集合：FIRST($\alpha$) 是由 $\alpha$ 推导出首终结符集合（可空则含 $\epsilon$）；FOLLOW($A$) 是句型中紧跟 $A$ 后的终结符集合（开始符号含 $）。==LL(1) 判据：同左部任意两候选 $\alpha,\beta$ 的 FIRST 不交，且若 $\alpha$ 可推出 $\epsilon$ 则 FIRST($\beta$) 与 FOLLOW($A$) 不交==。
+自底向上移进-归约（Shift-Reduce）靠项目集规范族构建 DFA 状态机。四类 LR 族对比如下：
+
+|分析器|归约触发集合|能力与状态规模|
+|---|---|---|
+|LR(0)|无条件归约|最弱，易现移进/归约冲突|
+|SLR(1)|FOLLOW($A$)|小表，局部前瞻不足|
+|LALR(1)|合并同核展望符|实用主流（Yacc/Bison）|
+|LR(1)|精确向前看 1 符|最强，状态数庞大|
+
+规范 LR(1) 涵盖范围满足 LL(1) $\subset$ SLR(1) $\subset$ LALR(1) $\subset$ LR(1)。出现二义文法（如悬空 else）时任何 LR(k) 均产生冲突，需改写文法或用优先级/结合性消解。
+易错：计算 FOLLOW 时千万别漏把开始符号的结束符放进去，且若 $B\to \alpha A\beta$ 中 $\beta$ 可推空，须把 FOLLOW($B$) 并入 FOLLOW($A$)。FOLLOW 集合中绝不含 $\epsilon$。
+
+## 对称非对称加密、哈希与数字签名
+对称加密加解密同钥，速度快，适合大批量载荷。AES（分组 128 位，密钥 128/192/256 位）为主流。==ECB 模式明文同块得密文同块会泄漏结构，绝不可用于敏感数据==；CBC 靠随机 IV 链式异或（需填充）；CTR 将块密码转为流密码可并行；GCM 同时提供加密与认证标签（AEAD，防篡改）。
+非对称加密（公钥公开、私钥保密）解决密钥分发与身份认证，但慢几个数量级，常与对称加密结合成混合加密。RSA 选大素数 $p,q$，模 $N=pq$，欧拉函数 $\varphi(N)=(p-1)(q-1)$，取 $e$ 与 $\varphi(N)$ 互素并求逆 $ed\equiv1$（mod $\varphi(N)$）。加密 $c=m^e\text{ mod }N$，解密 $m=c^d\text{ mod }N$。DH 密钥交换基于离散对数难题，双方传 $g^a,g^b$ 得共享密钥 $g^{ab}\text{ mod }p$（无认证易受中间人攻击）。ECC 同安全强度下密钥远短于 RSA。
+密码学哈希（如 SHA-256）须满足三性：抗原像（单向）、抗第二原像、抗碰撞（生日攻击使找到任意碰撞仅需约 $2^{n/2}$ 次尝试）。数字签名与加密用钥完全相反：==发送方用自己私钥对消息摘要签名，接收方用发送方公钥验签==，提供完整性、身份认证与不可抵赖性。证书（X.509）由 CA 私钥签发，绑定实体公钥与身份，防中间人冒充。
+易错：纯 RSA 教材式加密是确定性且具有乘法同态性，生产必须使用 OAEP 填充，签名需 PSS 填充。MAC（如 HMAC）提供完整与认证但因共享密钥不具备不可抵赖性。
+
+## 插值拟合、误差余项与数值积分
+已知 $n+1$ 个互异节点 $(x_i,y_i)$，存在唯一次数不超过 $n$ 的插值多项式。拉格朗日基函数 $l_k(x)=\prod_{j\ne k}\frac{x-x_j}{x_k-x_j}$ 满足 $l_k(x_i)=\delta_{ki}$；牛顿插值用差商递增，方便新增节点。插值截断误差余项：
+$$R_n(x)=\frac{f^{(n+1)}(\xi)}{(n+1)!}\prod_{i=0}^n(x-x_i).$$
+等距高次插值在端点易发生龙格（Runge）震荡，应改用切比雪夫节点或分段三次样条（二阶导连续、自然边界两端二阶导为零）。最小二乘拟合不强求过样本点，通过正规方程 $A^TAc=A^Ty$ 最小化残差平方和，若 $A$ 条件数大则改用 QR 分解。
+数值积分用低次插值替代被积函数，代数精度指能精确积分的最高多项式次数。
+
+|求积公式|区间权重与代数精度|复化误差阶|
+|---|---|---|
+|梯形公式|$\frac{h}{2}(f_0+f_1)$，精度 $1$|$O(h^2)$|
+|辛普森公式|$\frac{h}{6}(f_0+4f_{1/2}+f_1)$，精度 $3$|$O(h^4)$|
+|高斯 $n$ 点|正交多项式根，精度 $2n-1$|极速指数收敛|
+
+复化辛普森要求子区间总数为偶数。龙贝格积分在复化梯形上做理查森外推，每次对半加密逐步消去 $h^2,h^4,\dots$ 主误差项，高效提升精度。
+易错：辛普森公式节点为奇数个（即子区间数为偶数）。千万别把拉格朗日插值误差和泰勒展开余项混淆，前者乘节点连乘积而后者为 $(x-x_0)^{n+1}$。
+
+## 非线性求根、收敛阶与数值ODE
+求 $f(x)=0$ 近似根。二分法在连续且 $f(a)f(b)<0$ 时必收敛，每步区间减半（线性收敛速率 0.5），经 $k$ 步误差至多 $(b-a)/2^{k+1}$。不动点迭代 $x_{k+1}=g(x_k)$ 局部收敛条件为 $|g'(x^*)|<1$，越小越快。牛顿法 $x_{k+1}=x_k-f(x_k)/f'(x_k)$，==在单根处二阶收敛（每次有效数字翻倍）==，重根退化为线性；割线法免求导，收敛阶为黄金比约 $1.618$。若迭代满足 $|e_{k+1}|\le C|e_k|^p$，称 $p$ 阶收敛。
+常微分方程初值问题 $y'=f(t,y),y(t_0)=y_0$。显式欧拉 $y_{n+1}=y_n+hf(t_n,y_n)$ 局部截断误差 $O(h^2)$、全局 $O(h)$（一阶）；后退欧拉为隐式，每步需解方程但无条件稳定。经典四阶龙格-库塔（RK4）每步算 4 次斜率加权平均，全局误差 $O(h^4)$。
+数值稳定性测模型方程 $y'=\lambda y$（$\text{Re}(\lambda)<0$），要求递推因子 $|R(h\lambda)|\le 1$。显式欧拉要求 $|1+h\lambda|\le 1$，实负 $\lambda$ 时必须 $h\le 2/|\lambda|$。==刚性（Stiff）方程含悬殊快慢时间尺度，显式法受限于极小步长，必须用 A-稳定隐式法（如梯形/BDF）==。线性多步法满足 Dahlquist 等价定理：相容且零稳定等价于收敛。
+易错：牛顿法在初值远离根或 $f'(x)\approx0$ 时可能发散或震荡。把“局部截断误差 $O(h^{p+1})$”误写成“全局误差阶”，实际累加 $N\propto 1/h$ 步会降一阶为 $O(h^p)$。
+
+## 凸集凸函数、约束最优与KKT条件
+集合 $C$ 为凸集指任意 $x,y\in C$ 和 $\theta\in[0,1]$ 有 $\theta x+(1-\theta)y\in C$。凸集交集仍凸，仿射像与逆像保凸。函数 $f$ 凸要求定义域凸且满足詹森不等式 $f(\theta x+(1-\theta)y)\le\theta f(x)+(1-\theta)f(y)$。一阶判据：$f(y)\ge f(x)+\nabla f(x)^T(y-x)$；二阶判据：海塞矩阵 $\nabla^2 f(x)$ 半正定（特征值全 $\ge0$，全正定则严格凸）。==凸优化问题任意局部极小必为全局极小==。
+考虑标准约束优化：最小化 $f_0(x)$，受限于不等式 $f_i(x)\le 0$ 与等式 $h_j(x)=0$。拉格朗日函数 $L(x,\lambda,\nu)=f_0(x)+\sum\lambda_i f_i(x)+\sum\nu_j h_j(x)$。KKT 四大条件：
+1. 原始可行：$f_i(x^*)\le 0,h_j(x^*)=0$；
+2. 对偶可行：$\lambda_i^*\ge 0$；
+3. 互补松弛：$\lambda_i^* f_i(x^*)=0$；
+4. 稳定条件：$\nabla_x L(x^*,\lambda^*,\nu^*)=0$。
+
+==对任意满足约束规范（如 LICQ）的局部最优 KKT 为必要条件；对凸问题（且满足 Slater 条件）KKT 为全局最优充要条件==。互补松弛表明非活跃不等式约束（$f_i<0$）对应乘子必为零，删除后最优解不变。
+易错：把非负乘子方向写反（最小化配 $\le 0$ 时 $\lambda\ge0$）。非凸问题满足 KKT 的点可能只是局部极大点或鞍点。
+
+## 拉格朗日对偶、梯度与牛顿优化
+对偶函数 $g(\lambda,\nu)=\inf_x L(x,\lambda,\nu)$ 是关于 $(\lambda,\nu)$ 的仿射函数逐点下确界，因此==无论原问题是否凸，对偶问题最大化 $g$（受限 $\lambda\ge0$）恒为凸优化==。弱对偶总成立：$d^*\le p^*$，差值 $p^*-d^*$ 称对偶间隙。强对偶 $d^*=p^*$ 一般不成立，但原问题凸且满足 Slater 条件（存在严格内点使 $f_i(x)<0$ 且等式满足）时强对偶成立。
+无约束光滑极小迭代。假设 $f$ 光滑且梯度 $L$-利普希茨连续，梯度下降 $x_{k+1}=x_k-\eta\nabla f(x_k)$ 取定步长 $\eta=1/L$，非凸得平稳点，凸问题达 $O(1/k)$ 速率，若同时 $\mu$-强凸则线性收敛，速率取决于条件数 $\kappa=L/\mu$。==病态狭长山谷（$\kappa$ 极大）使普通梯度下降剧烈之字震荡==，可用动量法、Nesterov 加速（升至 $O(1/k^2)$）或预处理缓解。线搜索常用 Armijo 回溯准则保证充分下降。
+牛顿法利用二阶泰勒近似：$x_{k+1}=x_k-[\nabla^2 f(x_k)]^{-1}\nabla f(x_k)$。仿射不变且在强凸极值邻域二次收敛，但每步解线性方程耗 $O(n^3)$ 且非凸处海塞阵可能非正定。拟牛顿法（如 BFGS）仅用一阶梯度差拟正定海塞逆阵，兼顾超线性收敛与较低开销。近端梯度法处理“光滑 + 非光滑（如 $L_1$ 范数）”目标，软阈值算子诱发稀疏解。
+易错：忘了凸问题中若原变量有隐含定义域约束，求 $\inf_x L$ 时不能盲目直接求导置零。牛顿步直接应用于非凸函数可能朝鞍点或极大值方向移动。
+
+## 信息熵、KL散度与反向传播
+离散分布 $P$ 的香农熵 $H(P)=-\sum p_i\log p_i$ 刻画不确定度，均匀分布熵最大 $\log K$。联合熵满足链式法则 $H(X,Y)=H(X)+H(Y|X)$。交叉熵 $H(P,Q)=-\sum p_i\log q_i=H(P)+D_{KL}(P\|Q)$。==KL 散度 $D_{KL}(P\|Q)=\sum p_i\log(p_i/q_i)\ge0$（吉布斯不等式），取等当且仅当 $P=Q$==。注意 KL 不对称：$D_{KL}(P\|Q)$ 倾向覆盖 $P$ 所有众数，反向 $D_{KL}(Q\|P)$ 倾向单峰锁模。互信息 $I(X;Y)=H(X)-H(X|Y)=D_{KL}(P_{XY}\|P_X P_Y)\ge0$。
+深度神经网络通过计算图反向传播（BP）高效求全部参数梯度（本质是反向模式自动微分）。设损失标量 $L$，层输出 $z=Wx+b$、激活 $a=\sigma(z)$，上游回传 $\delta=\partial L/\partial a$，则局部链式规则给出：
+$$\frac{\partial L}{\partial z_j}=\delta_j\sigma'(z_j),\quad \frac{\partial L}{\partial W}=\frac{\partial L}{\partial z}x^T,\quad \frac{\partial L}{\partial x}=W^T\frac{\partial L}{\partial z}.$$
+常用激活函数导数：Sigmoid 为 $\sigma(1-\sigma)$（最大仅 0.25，深层易梯度消失）；Tanh 为 $1-\tanh^2 z$；ReLU 正半轴导恒为 1（缓消失但负半轴易神经元死亡）。批归一化（BatchNorm）与残差跳跃连接（ResNet 的 $x+F(x)$ 提供恒等梯度通道）极大改善深层可训练性。
+易错：交叉熵与 KL 的对数底若用自然对数单位是 nat，用底 2 才是 bit。多层反向传播时对残差汇聚节点必须把所有下游分支梯度**相加**而非覆盖。
+
+## 静电场、麦克斯韦与热力学定律
+库仑力 $\vec F=\frac{1}{4\pi\epsilon_0}\frac{q_1q_2}{r^2}\hat r$。电势与场强 $\vec E=-\nabla\phi$，静电平衡导体内场强零、全等势。电容 $C=Q/U$，储能 $W=\frac{1}{2}CU^2=\frac{1}{2}\epsilon_0E^2V$。麦克斯韦方程组（积分形式）：
+
+|名称|核心公式|意义|
+|---|---|---|
+|电高斯|$\oint\vec E\cdot d\vec A=Q_{in}/\epsilon_0$|电荷生散度|
+|磁高斯|$\oint\vec B\cdot d\vec A=0$|无磁单极子|
+|法拉第|$\oint\vec E\cdot d\vec l=-d\Phi_B/dt$|变磁生电|
+|安培-麦|$\oint\vec B\cdot d\vec l=\mu_0(I_{in}+\epsilon_0d\Phi_E/dt)$|流与变电生磁|
+
+电磁波速 $c=1/\sqrt{\mu_0\epsilon_0}$，坡印廷矢量 $\vec S=\vec E\times\vec H$。热力学第一定律 $dU=\delta Q-\delta W$（对外做功 $W>0$），准静态功 $\delta W=PdV$。理想气体 $PV=nRT$：等温 $Q=W=nRT\ln(V_2/V_1)$；绝热 $Q=0,PV^\gamma=\text{常数}$（$\gamma=C_p/C_v$）。==第二定律：孤立系统熵增 $dS=\delta Q_{rev}/T\ge0$==，卡诺效率上限 $\eta_C=1-T_L/T_H$（绝对温标 K）。
+易错：法拉第定律别漏负号；卡诺公式禁代摄氏度；先统一功的符号约定。`,
 String.raw`# 计算机网络 · 协议与报文
 ## 自顶向下封装
 :::flow
@@ -1946,10 +2259,10 @@ function markdown(text) {
 const source = document.getElementById("source");
 const frame = document.getElementById("frame");
 const papers = document.getElementById("papers");
-const faces = [["正面", "paper"], ["背面", "paper-back"]].map(([name, id]) => {
-  const paper = document.getElementById(id);
-  return {name, paper, area: paper.querySelector(".area"), sheet: paper.querySelector(".sheet")};
-});
+const faces = [...papers.children].map(faceOf); // Pages 1 and 2. activeFaces() adds the others when needed.
+function faceOf(paper) {
+  return {name: `第 ${paper.dataset.page} 页`, paper, area: paper.querySelector(".area"), sheet: paper.querySelector(".sheet")};
+}
 const font = document.getElementById("font");
 const pad = document.getElementById("pad");
 const fit = document.getElementById("fit");
@@ -1966,12 +2279,18 @@ const columns = document.querySelectorAll("#columns button");
 const pageButtons = document.querySelectorAll("#pages button");
 const themeChips = document.querySelectorAll("#theme-chips button");
 const STORAGE_KEY = "a4-cheatsheet-studio:draft:v1";
-const DENSE_EXAMPLE = 1;
+const MAX_PAGES = 8;
+const DEFAULT_EXAMPLE = 0; // Shown on the first visit.
+// How each example in drafts opens. An example written for both sides takes pages: 2.
+const EXAMPLE_LAYOUTS = [
+  {density: "normal", pages: 1}, {density: "dense", pages: 2}, {density: "normal", pages: 1}, {density: "normal", pages: 1}
+];
 const DENSITIES = {normal: "标准", compact: "紧凑", dense: "极限高密"}; // Named after the line spacing each one uses.
 const MAX_RECENT = 12;
 // Title and length, not counting ==, of the half-page examples shipped before v2.3.0, and the example replacing each.
 const RETIRED_EXAMPLES = [["# 概率统计与微积分 · 公式速查", 1441, 0], ["# 计算机网络 · 协议与报文", 839, 2], ["# 法学与管理学 · 案例分析框架", 733, 3]];
 let blocks = []; // Top-level elements of the rendered notes, in order.
+let pageCount = 1; // Pages (sides of paper) to fill, 1 to MAX_PAGES.
 let beforeDense = null; // Layout to go back to when 极限高密 is switched off.
 let recent = []; // The user's earlier notes as {text, layout}, newest first.
 
@@ -2009,9 +2328,12 @@ function setLeading(value) {
   frame.classList.toggle("dense", value === "dense");
 }
 
+// Anything but 1 to 8, such as a damaged save, means one page.
 function setPages(value) {
-  pageButtons.forEach(b => b.setAttribute("aria-pressed", b.value === value));
-  frame.classList.toggle("duplex", value === "2");
+  pageCount = /^[1-8]$/.test(value) ? Number(value) : 1;
+  pageButtons.forEach(b => b.setAttribute("aria-pressed", b.value === String(pageCount)));
+  frame.classList.toggle("duplex", pageCount > 1);
+  frame.style.setProperty("--page-count", `"${pageCount}"`);
 }
 
 function setPad(value) {
@@ -2050,7 +2372,7 @@ function saveState() {
       recent,
       orient: landscape() ? "landscape" : "portrait",
       cols: currentCols(),
-      pages: duplex() ? "2" : "1",
+      pages: String(pageCount),
       pad: pad.value,
       leading: leading.value,
       font: font.value,
@@ -2082,7 +2404,7 @@ function loadState() {
     if (!raw) return false;
     const saved = JSON.parse(raw);
     if (!saved || typeof saved !== "object") return false;
-    const text = typeof saved.text === "string" ? saved.text : drafts[0];
+    const text = typeof saved.text === "string" ? saved.text : drafts[DEFAULT_EXAMPLE];
     const retired = retiredExample(text);
     source.value = retired ? drafts[retired[2]] : text;
     if (Array.isArray(saved.recent)) recent = saved.recent.filter(note => note && typeof note.text === "string");
@@ -2095,7 +2417,7 @@ function loadState() {
     }
     if (["portrait", "landscape"].includes(saved.orient)) setOrient(saved.orient);
     if (["2", "3", "4", "5", "6"].includes(String(saved.cols))) setCols(String(saved.cols));
-    if (["1", "2"].includes(saved.pages)) setPages(saved.pages);
+    setPages(saved.pages);
     if (["1", "2", "3", "4", "5", "7", "9"].includes(String(saved.pad))) setPad(String(saved.pad));
     const parsedFont = Number(saved.font);
     if (saved.font !== undefined && Number.isFinite(parsedFont) &&
@@ -2112,12 +2434,36 @@ function loadState() {
   }
 }
 
+// More than one page.
 function duplex() {
-  return frame.classList.contains("duplex");
+  return pageCount > 1;
 }
 
 function activeFaces() {
-  return duplex() ? faces : faces.slice(0, 1);
+  while (faces.length < pageCount) {
+    const paper = document.createElement("div");
+    paper.className = "paper-face";
+    paper.dataset.page = faces.length + 1;
+    paper.innerHTML = '<div class="area"><div class="sheet"></div></div>';
+    papers.append(paper);
+    faces.push(faceOf(paper));
+  }
+  return faces.slice(0, pageCount);
+}
+
+// The sheets of paper that this many pages take.
+function paperUse(pages) {
+  if (pages === 1) return "单张单面";
+  return pages % 2 ? `${(pages + 1) / 2} 张 A4，末张单面` : `${pages / 2} 张 A4 正反面`;
+}
+
+// How full a page is, in percent. Above 100 it overflows.
+function usedPercent({sheet, area}) {
+  return 100 * sheet.scrollHeight / area.clientHeight;
+}
+
+function averageUsed() {
+  return activeFaces().reduce((sum, face) => sum + usedPercent(face), 0) / pageCount;
 }
 
 // The columns balance at their natural height. Only their parent is fixed to A4.
@@ -2125,30 +2471,99 @@ function tooTall({sheet, area}) {
   return sheet.scrollHeight > area.clientHeight || sheet.getBoundingClientRect().bottom > area.getBoundingClientRect().bottom;
 }
 
-function split(count) {
-  faces[0].sheet.replaceChildren(...blocks.slice(0, count));
-  faces[1].sheet.replaceChildren(...blocks.slice(count));
+// starts holds the index of the first block on each page. Only blocks that change page are moved,
+// because every moved block has to be styled and laid out from scratch.
+function place(starts) {
+  activeFaces().forEach(({paper, sheet}, page) => {
+    const wanted = blocks.slice(starts[page] ?? blocks.length, starts[page + 1] ?? blocks.length);
+    const keep = new Set(wanted);
+    for (const child of [...sheet.children]) if (!keep.has(child)) child.remove();
+    let next = sheet.firstChild;
+    for (const block of wanted) {
+      if (block === next) next = next.nextSibling;
+      else sheet.insertBefore(block, next);
+    }
+    paper.hidden = false;
+  });
+  for (const {paper, sheet} of faces.slice(pageCount)) {
+    paper.hidden = true;
+    sheet.replaceChildren();
+  }
 }
 
-// Two pages split at the first manual break, else the front takes as many blocks as fit.
-function paginate() {
-  // Scale first: the page split depends on the scaled heights.
-  split(blocks.length);
-  scaleDisplayMath(faces[0]);
-  if (!duplex()) return;
-  const forced = blocks.findIndex(block => block.matches(".pagebreak"));
-  if (forced >= 0) return split(forced);
-  let lo = 1, hi = blocks.length;
-  while (lo < hi) {
-    const mid = Math.ceil((lo + hi) / 2);
-    split(mid);
-    if (tooTall(faces[0])) hi = mid - 1;
-    else lo = mid;
+// Runs of blocks that share a page: headings and formula lead-ins stay with the block that follows them.
+// A manual break forces a new page while there are pages left; later breaks are ignored.
+function pageUnits() {
+  const units = [];
+  let breaks = 0;
+  for (let from = 0, to; from < blocks.length; from = to) {
+    to = from + 1;
+    while (to < blocks.length && !blocks[to].matches(".pagebreak") && (blocks[to - 1].matches("h1, h2, h3") ||
+           (blocks[to - 1].matches("p") && blocks[to].matches(".display")))) to++;
+    const forced = from > 0 && blocks[from].matches(".pagebreak") && ++breaks < pageCount;
+    units.push({from, to, forced});
   }
-  // Keep headings and formula lead-ins with the block that follows them.
-  while (lo > 1 && lo < blocks.length && (blocks[lo - 1].matches("h1, h2, h3") ||
-         (blocks[lo - 1].matches("p") && blocks[lo].matches(".display")))) lo--;
-  split(lo);
+  return units;
+}
+
+// Page starts that keep the fullest page as empty as possible, given the size of every block.
+function spread(units, sizes) {
+  const weights = units.map(({from, to}) => sizes.slice(from, to).reduce((sum, size) => sum + size, 0));
+  const cut = limit => {
+    const starts = [0];
+    let used = 0;
+    units.forEach(({from, forced}, i) => {
+      if (forced || (used && used + weights[i] > limit)) {
+        starts.push(from);
+        used = 0;
+      }
+      used += weights[i];
+    });
+    return starts;
+  };
+  let lo = 0, hi = 1.001 * weights.reduce((sum, weight) => sum + weight, 0);
+  for (let i = 0; i < 30; i++) {
+    const mid = (lo + hi) / 2;
+    if (cut(mid).length > pageCount) lo = mid;
+    else hi = mid;
+  }
+  return cut(hi);
+}
+
+// Fill all pages evenly. The result depends only on the notes and the settings, never on the previous split,
+// so a size found by autoFit() still fits after a reload.
+function paginate() {
+  if (!duplex()) {
+    place([0]);
+    scaleDisplayMath(faces[0]);
+    return;
+  }
+  const units = pageUnits(), sides = activeFaces();
+  // Any split will do for measuring, since all columns are equally wide. Going by text length is already close.
+  place(spread(units, blocks.map(block => block.textContent.length + 1)));
+  for (const face of sides) scaleDisplayMath(face); // Scale first: the split depends on the scaled heights.
+  const sizes = blocks.map(block => {
+    const height = [...block.getClientRects()].reduce((sum, rect) => sum + rect.height, 0);
+    return block.matches("h1") ? height * Number(currentCols()) : height; // A title spans all columns.
+  });
+  // Heights leave out margins and the ends of uneven columns. Correct them by how full each page really gets.
+  let starts = spread(units, sizes), best = starts, bestPeak = Infinity;
+  for (let round = 0; round < 5; round++) {
+    place(starts);
+    const used = sides.map(usedPercent), peak = Math.max(...used);
+    if (peak < bestPeak) [best, bestPeak] = [starts, peak];
+    if (!sides.some(tooTall)) return;
+    if (averageUsed() > 100) break; // Too much text for any split.
+    used.forEach((percent, page) => {
+      const from = starts[page] ?? blocks.length, to = starts[page + 1] ?? blocks.length;
+      const total = sizes.slice(from, to).reduce((sum, size) => sum + size, 0);
+      if (total) for (let i = from; i < to; i++) sizes[i] *= percent / total;
+    });
+    const next = spread(units, sizes);
+    if (String(next) === String(starts)) break;
+    starts = next;
+  }
+  if (best !== starts) place(best);
 }
 
 // Width available to a formula or table. Cells grow with their content, so they are held to the column.
@@ -2210,14 +2625,14 @@ function problem(face) {
 }
 
 function measure() {
-  for (const {sheet} of faces) sheet.style.fontSize = font.value + "pt";
+  for (const {sheet} of activeFaces()) sheet.style.fontSize = font.value + "pt";
   document.getElementById("size").textContent = Number(font.value).toFixed(2) + " pt";
+  document.getElementById("pages-note").textContent = `${pageCount} 面 · ${paperUse(pageCount)}`;
+  document.getElementById("fit").title = `自动调整字号铺满当前 ${pageCount} 页`;
   paginate();
   const message = overflow();
-  const used = faces.map(({sheet, area}) => Math.ceil(100 * sheet.scrollHeight / area.clientHeight) + "%");
-  usage.textContent = duplex()
-    ? `2 页 · 正面 ${used[0]} / 背面 ${used[1]}` + (message && " · " + message)
-    : message || `1 页 · 已用 ${used[0]}`;
+  const used = `${pageCount} 页 · 已用 ${Math.ceil(averageUsed())}%`;
+  usage.textContent = duplex() ? used + (message && " · " + message) : message || used;
   usage.classList.toggle("over", !!message);
   for (const face of activeFaces()) face.paper.classList.toggle("over", !!problem(face));
   printButton.disabled = !!message;
@@ -2232,21 +2647,30 @@ function autoFit() {
   let lo = Math.round(font.min * 20), hi = Math.round(font.max * 20);
   const max = hi;
   let best = lo;
+  // Every try lays out all pages, so try few sizes: first the current one, then the one its fill suggests
+  // (text area grows with the square of the size), then 1, 2, 4… steps away, never beyond the middle of the range.
+  let target = Math.round(font.value * 20), last = 0, tries = 0;
   while (lo <= hi) {
-    const mid = Math.floor((lo + hi) / 2);
-    for (const {sheet} of faces) sheet.style.fontSize = mid / 20 + "pt";
+    const middle = Math.floor((lo + hi) / 2);
+    const mid = tries < 2 ? Math.min(hi, Math.max(lo, target))
+      : target > last ? Math.min(target, middle) : Math.max(target, middle);
+    for (const {sheet} of activeFaces()) sheet.style.fontSize = mid / 20 + "pt";
     paginate();
     if (overflow()) hi = mid - 1;
     else {
       best = mid;
       lo = mid + 1;
     }
+    target = tries ? mid + (best === mid ? 1 : -1) * 2 ** (tries - 1)
+      : Math.floor(mid * Math.sqrt(100 / averageUsed()));
+    last = mid;
+    tries++;
   }
   // Line breaks make fitting slightly uneven, so a larger size can fit again.
   // The search ends with best + 1 known to fail; try the two steps above it.
   for (const step of [best + 2, best + 3]) {
     if (step > max) break;
-    for (const {sheet} of faces) sheet.style.fontSize = step / 20 + "pt";
+    for (const {sheet} of activeFaces()) sheet.style.fontSize = step / 20 + "pt";
     paginate();
     if (!overflow()) best = step;
   }
@@ -2275,7 +2699,7 @@ function render(persist = true) {
 // Call before anything replaces the whole text. The user's own notes move to the list in the 示例 card.
 function keepNotes() {
   addRecent(source.value, {
-    ...currentLayout(), pages: duplex() ? "2" : "1", orient: landscape() ? "landscape" : "portrait", font: font.value
+    ...currentLayout(), pages: String(pageCount), orient: landscape() ? "landscape" : "portrait", font: font.value
   });
 }
 
@@ -2286,11 +2710,12 @@ function replaceNotes(text) {
   beforeDense = null;
 }
 
-// Examples open in the one-page layout they were written for.
+// Examples open in the layout they were written for.
 function openExample(index) {
+  const {density, pages} = EXAMPLE_LAYOUTS[index];
   replaceNotes(drafts[index]);
-  setPages("1");
-  setLayout(densityLayout(index === DENSE_EXAMPLE ? "dense" : "normal"));
+  setPages(pages);
+  setLayout(densityLayout(density));
   render(false);
   autoFit();
   scalePreview();
@@ -2363,14 +2788,15 @@ function listRecent() {
 }
 
 examples.forEach((button, index) => {
+  const {density, pages} = EXAMPLE_LAYOUTS[index];
   button.querySelector("small").textContent =
-    `${drafts[index].length.toLocaleString("en-US")} 字符 · ${index === DENSE_EXAMPLE ? "极限高密" : "舒适"} 1 页`;
+    `${drafts[index].length.toLocaleString("en-US")} 字符 · ${density === "dense" ? "极限高密" : "舒适"} ${pages} 页`;
   button.onclick = () => {
     openExample(index);
     openPanel(null);
   };
 });
-document.getElementById("empty-example").onclick = () => openExample(0);
+document.getElementById("empty-example").onclick = () => openExample(DEFAULT_EXAMPLE);
 document.getElementById("new-blank").onclick = () => {
   const own = isOwn(source.value);
   newBlank();
@@ -2476,7 +2902,7 @@ function describeDensity(message, before) {
   const parts = [`${DENSITIES[currentDensity()] || "自定义"}（${pad.value}mm 边距 · ${spacing} 行距 · ${currentCols()} 栏）`];
   if (before && blocks.length) {
     const change = Math.round((size / before.font - 1) * 100);
-    if (message) parts.push("还是放不下，可精简内容或改用双面");
+    if (message) parts.push("还是放不下，可精简内容" + (pageCount < MAX_PAGES ? "或增加页数" : ""));
     else if (before.over) parts.push(`原来放不下，现在 ${pt(size)} 排得下`);
     else if (!change) parts.push(`字号 ${pt(size)}，没有变化`);
     else parts.push(`字号 ${pt(before.font)} → ${pt(size)}（${change > 0 ? `+${change}% 更清晰` : `−${-change}%`}）`);
@@ -2581,9 +3007,11 @@ document.getElementById("mathml-banner-close").onclick = () => { mathmlBanner.hi
 function buildAIPrompt() {
   const dense = leading.value === "dense";
   const keep = "保留公式、推导条件与关键表格，不要主动压缩删减";
+  const sides = {1: "单面", 2: "双面"}[pageCount] || paperUse(pageCount);
+  const words = perPage => (perPage * pageCount).toLocaleString("en-US");
   const target = dense
-    ? (duplex() ? "2 页（双面），24,000–36,000 字" : "1 页（单面），12,000–18,000 字") + `（${keep}）`
-    : duplex() ? "2 页（双面，约 5000 字）" : "1 页（单面，约 2500 字）";
+    ? `${pageCount} 页（${sides}），${words(12000)}–${words(18000)} 字（${keep}）`
+    : `${pageCount} 页（${sides}，约 ${2500 * pageCount} 字）`;
   return [
     `请把下面发给你的复习资料整理成允许携带的 A4 考场速查纸，目标篇幅：${target}。`,
     "输出要求：",
@@ -2720,8 +3148,7 @@ const forcedMinPt = (() => {
 // How many more characters would fit at 4.5pt, judging by how densely these notes set now.
 function spareCharacters() {
   const count = source.value.length;
-  const sides = activeFaces();
-  const used = sides.reduce((sum, f) => sum + f.sheet.scrollHeight / f.area.clientHeight, 0) / sides.length;
+  const used = averageUsed() / 100; // Of all pages together, so the result covers every page.
   if (count < 200 || !used) return 0; // Too little text to judge the density.
   const usedAtTarget = used * (4.5 / Number(font.value)) ** 2;
   return Math.floor(count * (1 / usedAtTarget - 1) / 100) * 100;
@@ -2819,18 +3246,19 @@ function updateRescue(message) {
       row.appendChild(btnDense);
     }
 
-    if (!duplex()) {
-      const btn2p = document.createElement("button");
-      btn2p.type = "button";
-      btn2p.className = "rescue-action";
-      btn2p.textContent = "改用双面 2 页";
-      btn2p.onclick = () => {
-        setPages("2");
+    // Offer one page more and, from an even number, also both sides of one more sheet.
+    const more = pageCount % 2 ? [pageCount + 1] : [pageCount + 1, pageCount + 2];
+    for (const pages of more.filter(count => count <= MAX_PAGES)) {
+      const btnPages = document.createElement("button");
+      btnPages.type = "button";
+      btnPages.className = "rescue-action";
+      btnPages.textContent = pages === 2 ? "改用双面 2 页" : `加到 ${pages} 页` + (pages % 2 ? "" : `（${pages / 2} 张正反）`);
+      btnPages.onclick = () => {
+        setPages(pages);
         autoFit();
         scalePreview();
-        saveState();
       };
-      row.appendChild(btn2p);
+      row.appendChild(btnPages);
     }
 
     const btnShrink = document.createElement("button");
@@ -2910,7 +3338,7 @@ function updateRescue(message) {
   } catch {}
 })();
 
-if (openFresh) openExample(Math.max(0, drafts.indexOf(source.value)));
+if (openFresh) openExample(drafts.includes(source.value) ? drafts.indexOf(source.value) : DEFAULT_EXAMPLE);
 else render(false);
 document.fonts.ready.then(measure);
 </script>
